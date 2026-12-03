@@ -1,3 +1,4 @@
+import {cropValid,validateRules,validateProfiles} from './review.mjs';
 export const TYPES = {single:'Multiple choice',multiple:'Select all that apply',selectN:'Select a number',numeric:'Numeric answer',unsupported:'Needs manual setup'};
 export const uid = () => globalThis.crypto.randomUUID();
 export function blankQuestion(number = 1) {
@@ -40,6 +41,7 @@ export function scoreExam(exam,answers) {
 }
 export function validateBackup(data) {
   if(data?.format!=='exam-studio'||data.version!==1||!Array.isArray(data.exams)||data.exams.length>100) throw Error('This is not a supported Exam Studio backup.');
+  if(data.layoutProfiles!==undefined)validateProfiles(data.layoutProfiles);
   for(const e of data.exams) {
     if(typeof e.title!=='string'||!e.title.trim()||!Array.isArray(e.questions)||e.questions.length>500) throw Error('An exam in this backup is invalid.');
     if(new Set(e.questions.map(q=>q.id)).size!==e.questions.length) throw Error('Duplicate question IDs in backup.');
@@ -47,8 +49,15 @@ export function validateBackup(data) {
       if(typeof q.id!=='string'||!Object.hasOwn(TYPES,q.type)||typeof q.prompt!=='string'||typeof q.rationale!=='string'||typeof q.context!=='string'||!Array.isArray(q.options)||q.options.length>26||!Array.isArray(q.answer)||!Array.isArray(q.pages)||!Array.isArray(q.issues)) throw Error('A question in this backup is invalid.');
       if(q.options.some(o=>typeof o.label!=='string'||typeof o.text!=='string')||q.answer.some(a=>typeof a!=='string')||q.issues.some(a=>typeof a!=='string')||q.pages.some(p=>!Number.isInteger(p)||p<1)) throw Error('Invalid question data in backup.');
       if(!['string','number'].includes(typeof q.numericAnswer)||typeof q.keyConfirmed!=='boolean'||typeof q.reviewed!=='boolean'||!(q.tolerance===null||Number.isFinite(q.tolerance))||!(q.selectCount===null||Number.isInteger(q.selectCount))) throw Error('Invalid answer settings in backup.');
+      if(q.contextIds!==undefined&&(!Array.isArray(q.contextIds)||q.contextIds.some(id=>typeof id!=='string'||!e.contexts?.some(c=>c.id===id))))throw Error('Invalid shared information reference.');
+      if(q.exhibits!==undefined&&(!Array.isArray(q.exhibits)||q.exhibits.length>20||q.exhibits.some(x=>!Number.isInteger(x.page)||x.page<1||x.page>250||typeof x.title!=='string'||!cropValid(x.rect))))throw Error('Invalid exhibit crop in backup.');
+      if(q.exhibitCrop!==undefined&&!cropValid(q.exhibitCrop))throw Error('Invalid exhibit crop in backup.');
+      for(const key of ['documentId','sectionId','sectionTitle','identity','sourceType','keyStatus'])if(q[key]!==undefined&&typeof q[key]!=='string')throw Error('Invalid source identity.');
       if(q.exhibitPage!==undefined&&(!Number.isInteger(q.exhibitPage)||q.exhibitPage<1)) throw Error('Invalid exhibit page in backup.');
     }
+    if(e.importSettings!==undefined)validateRules(e.importSettings);
+    if(e.contexts!==undefined&&(!Array.isArray(e.contexts)||e.contexts.length>100||new Set(e.contexts.map(c=>c.id)).size!==e.contexts.length||e.contexts.some(c=>typeof c.id!=='string'||typeof c.title!=='string'||typeof c.text!=='string')))throw Error('Invalid shared information in backup.');
+    if(e.coverage!==undefined&&(!Array.isArray(e.coverage)||e.coverage.length>100000||e.coverage.some(c=>typeof c.id!=='string'||typeof c.text!=='string'||typeof c.role!=='string'||typeof c.reason!=='string'||!Number.isInteger(c.page)||c.page<1||c.page>250||!(c.questionId===null||typeof c.questionId==='string'))))throw Error('Invalid source coverage data.');
     for(const s of [e.source,e.keySource].filter(Boolean)) if(typeof s.name!=='string'||typeof s.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s.base64)) throw Error('Invalid PDF data in backup.');
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {

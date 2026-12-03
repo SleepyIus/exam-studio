@@ -1,6 +1,6 @@
 # Prototype verification — December 3, 2026
 
-## Automated checks
+## Initial prototype automated checks
 
 Run `node --test tests/*.test.mjs` (Node.js 24 was used). Eighteen tests cover:
 
@@ -12,7 +12,7 @@ Run `node --test tests/*.test.mjs` (Node.js 24 was used). Eighteen tests cover:
 
 `tests/make_fixtures.py` creates five nonclinical PDFs with ReportLab and extracts independent word coordinates with pdfplumber. The committed snapshots let the Node tests run without Python dependencies. These tests exercise structural parsing, not clinical correctness.
 
-## Observed browser checks
+## Initial prototype observed browser checks
 
 Verified through the actual interface at a local HTTP server:
 
@@ -31,8 +31,50 @@ The browser automation's download wait was unusually slow, but the file download
 
 ## Limits of this verification
 
-- Real user nursing PDFs and clinical answer correctness have not been validated.
+- Batch 1 has evaluated 12 real sample files for import fidelity (see the checkpoint below). Clinical answer correctness has not been validated.
 - Full manual split/merge/exhibit flows, storage-quota exhaustion, encrypted PDFs, and multiple browser engines have not been exhaustively exercised.
 - Mobile-specific viewport testing has not been completed.
 - OCR and advanced NGN interactions are not implemented. Recognition of those layouts is heuristic, so review remains mandatory.
 - Local previews and the published site use separate browser storage. Export/restore is the transfer mechanism.
+
+## Private real-sample baseline, batch 1
+
+At the user's request, evaluated the 12 starter files with the unchanged importer and paused before batch 2. Private report: `samples/evaluation/batch-01/report.txt`; raw and reviewed results are beside it. Outcomes: 3 minor-cleanup imports, 6 major recognition/key failures, 2 unsupported/mixed-format documents, 1 oversized scan, and no fully clean conversion. All 11 size-eligible files were extracted in full; this was an importer-engine evaluation, not a repeat of browser interaction checks for each document.
+
+Used the same bundled PDF.js and extraction/parser/validation functions with filesystem asset URLs adapted for Node. Compared against independent hash-matched PyMuPDF text and rendered page spot checks. Full-field checks covered the two 80-question versions and the 20-question Kahoot file. Matching supplied key text does not validate its clinical correctness. This private evaluation does not add user documents to the automated fixture suite.
+
+## Private real-sample baseline, batch 2
+
+Resumed on the activated AI-authored-exam queue at the user's request. Twelve files / 528 pages were processed with unchanged app code; source SHA-256 hashes matched the catalog. Private evidence: `samples/evaluation/batch-02/`; report: `report.txt`.
+
+Independent reference checks found 40 consecutive question headings and 40 rationale/key headings per file. All 480 main question entries across versions were missed; three matrix rows per PDF became false question records instead. All 36 candidates failed validation, no keys were confirmed, and no unsupported records were flagged despite advanced source formats. This is a boundary-recognition failure affecting basic as well as advanced question labels (267 basic / 213 advanced labels).
+
+Five pairs match after version-label/whitespace normalization of independent extracted text. The 12 files cover seven topic groups in one layout family. Twenty-four pages were rendered, with matrix pages visually inspected for each topic group. No claim of clinical correctness, independent-sample accuracy, or new browser/UI testing is made. At that checkpoint evaluation paused before Batch 3 with 76 pending files; the later completion checkpoint below supersedes that queue state.
+
+## Private real-sample baseline, completion
+
+The user authorized completing all remaining batches without pauses. Batches 3-9 processed 76 retained originals / 3,001 pages with the same production importer and Node asset adapter. Every original passed its checksum and extraction checks. The rationale companion was extracted in full and probed with the separate-key parser, not counted as an exam or attached to an unrelated exam.
+
+Independent cached PyMuPDF text supplied reference heading sequences and source counts for every exam version. An age continuation in Form A was explicitly excluded from the source question count after text/visual review; intentional original-ID gaps in the two assembled exams were preserved. Matching source starts is reported separately from complete-question fidelity. Twenty-four pages from 19 files were rendered with Poppler and visually inspected across representative formats and specific failures.
+
+Full question-number/prompt/choice/type comparisons on four additional 80-question versions found six contaminated final choices in each, at Q15, Q30, Q45, Q60, Q70 and Q75. Whitespace and printed type labels were normalized; independently identified page/section furniture was excluded from reference fields. All other compared fields matched. In the three keyed versions, 78 of 80 key-letter associations matched the source and two were missing (Q16/Q76); no supplied rationale bodies were attached. None of these candidates was confirmed for grading.
+
+The other files have structural and selected-content failure evidence, not exhaustive every-field/exhibit gold standards. Observed defects include missed slash starts, matrix/answer-sheet/rationale records, checkbox choice loss, unrecognized key tables, source-ID ambiguity and final questions absorbing answer material. The rationale companion produces a false question-2 numeric key of 11 from the contents range `2-11`; this is reported as an unsupported attachment case, not an exam conversion.
+
+Final scope: 94 files, 92 exam versions plus two companions, 3,685 pages, 4,863 main question entries across versions, zero fully clean exam conversions. Three questions-only versions need limited choice cleanup; three additional versions recover most questions but lose keys/rationales; 86 other exam versions have substantial import failures. Source eligibility, advanced interaction support and automatic recognition remain separate dimensions. The 94 files form 67 normalized full-text groups, not independent layout samples.
+
+Evidence: `samples/evaluation/baseline-report.txt`, `baseline-summary.json`, `normalized-text-groups.json` and per-batch reports. The active queue is complete; historical/proposed queues and production hashes are preserved. This phase adds no public fixtures, application changes, deployment, clinical validation or per-document browser retest.
+
+## Prototype 02 verification
+
+`node --test tests/*.test.mjs`: **49 passed, 0 failed**. New tests use synthetic text/position fixtures; no user PDF text is committed. They cover slash, word, plain and punctuated headings; font-size variants; checkbox choices; numeric continuations; cover counts and footer removal; geometric key cells and rationales; time/range rejection; structured-key separation; document/section ambiguity; exact coverage accounting; stage isolation; rule validation; preview/apply/undo; stale-preview rejection; crop validation; and backup round trips with new metadata. A field metric deliberately catches content differences despite equal question counts.
+
+Browser QA used the actual synthetic sample PDF through bundled PDF.js on localhost. Observed: six questions/all four interactions, five unconfirmed candidate keys, preserved rationales, coverage inspection, literal correction preview/apply/undo, import-rule preview/application and profile saving, shared text limited to questions 1–2, a cropped source heading shared only with questions 1–2, no shared text/exhibit on question 3, confirmations, all four response controls, save/reload/resume with numeric response retained, and submission yielding 5/5 with one explicitly ungraded question. Exported JSON passed `validateBackup`; browser restoration retained the source PDF, 48 coverage blocks, crop coordinates, links, layout settings/profiles, and completed attempt. Marking a coverage block as reviewed extra text removed it from the unassigned count. No browser console errors were captured. Existing synthetic library entries were preserved.
+
+Private re-evaluation replayed the original full-page cached PDF.js geometry for all 94 retained files. It did not repeat PDF rendering or clinical review for every document. All 92 exam versions now have the independently established expected question count (4,863 across versions), compared with 10/92 before. The two companions are evaluated separately. Candidate types are parser classifications, not validated interaction accuracy.
+
+Independent cached PyMuPDF text supplied the existing full-field reference procedure for four conventional 80-question files. All 320 numbers/prompts/choice sets/types and all 240 supplied key associations match after the same whitespace/type-label/furniture normalization. The prior 24 contaminated choices and six missing keys in these four files are resolved. All 240 supplied rationale bodies are present; full body equality was not asserted. Versions are related and not independent layouts.
+
+The pediatric companion now produces 85 basic key candidates plus two structured, explicitly unreadable entries; those two no longer flow into the preceding rationale. The multi-exam rationale companion remains unreliable for automatic attachment and requires manual source identification. No key was automatically confirmed in any of the 94-file replays.
+
+New private evidence: `samples/evaluation/improvement-01/{raw-results.json,field-comparison.json,report.txt}`. Historical baseline reports and queues were preserved. Remaining limits include full-corpus prompt/choice/rationale/exhibit fidelity, unknown layouts, scan OCR, advanced controls, automatic case linking, and clinical correctness.

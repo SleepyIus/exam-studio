@@ -4,7 +4,7 @@ Last updated: December 3, 2026.
 
 ## User's goal
 
-Classmates create practice exams in PDFs with different designs. The user wants one simple, reusable tool that turns those documents into interactive exams and eventually supports the question formats encountered in ATI practice. Different designs mean different layouts, not necessarily different file extensions.
+The user and classmates create or assemble nursing practice exams with different AI tools, then save them as PDFs. Layouts vary between tools and between creators using the same tool. The user wants one simple, reusable tool that turns those documents into interactive exams and eventually supports the question formats encountered in ATI practice. Different designs mean different layouts, not necessarily different file extensions. Source authorship and the app's no-AI importer requirement are separate concerns.
 
 ## Decisions established in the conversation
 
@@ -39,7 +39,7 @@ Show responses and key-based results. Preserve source rationales. Leave question
 - Select a specified number of answers.
 - Numeric entry.
 
-Later additions: matrix/grid, drop-down, ordering, drag-and-drop, text/table highlighting, hot spots, bow-ties, and shared case-study/trend information. These remain planned, not implemented.
+Later additions: matrix/grid, drop-down, ordering, drag-and-drop, text/table highlighting, hot spots, bow-ties, and automatic case-study/trend reconstruction. These remain planned. Shared case text and cropped exhibits can now be linked manually to selected questions.
 
 ## Rules and validation
 
@@ -53,34 +53,100 @@ Scanned PDFs and visually complex NGN questions may require manual setup. Never 
 
 Use synthetic PDFs with different designs: one column, two columns, wrapped choices, page-spanning questions, separate answer keys, and ambiguous numbering. Compare exact expected question text, options, types, and key mappings. Verify grading, unanswered questions, ungraded questions, save/reload, and export/import. Check the full interface in a browser.
 
-The user's local nursing files were searched on December 3, 2026. The private `samples/nursing/` library now contains 847 byte-distinct PDFs: 109 exams/quizzes, 638 books/slides/study-question files, 56 worksheets/question excerpts, 2 companion keys, and 42 candidates needing review. `index.html` is searchable; `START_HERE.md` selects contrasting sample designs. `manifest.json` preserves source locations, checksums, question-page hints, key markers, and candidate companion associations. All copied PDFs match their original SHA-256 hashes. Overlapping excerpts and annotated/re-rendered versions remain separate.
+The user's local nursing files were searched on December 3, 2026. The initial broad collection contained 847 PDFs. The first pertinence filter produced **134 exams, quizzes, and substantial clinical question sets, plus 1 matched companion key** in `samples/nursing/`. That 135-file library is now preserved as historical discovery and baseline evidence. It retains exams previously classified among study material, including 16 forty-question topic exams. The earlier 712 removed files were duplicate sample copies; matching external originals were verified before removal and remain untouched. The later provenance curation deletes no files.
 
-The search enumerated 10,588 PDF-named paths, grouped local duplicates, and extracted text from 4,559 PDFs (118,442 pages). It did not inspect 199 cloud placeholders or protected app libraries. Image-only nursing question collections were added through selected visual checks; uncertain scans are flagged. The audit is a discovery aid, not a guarantee of exhaustive question recognition. No clinical answers or key mappings were validated. Continue to use synthetic fixtures for automated tests; actual samples and their private index remain excluded from Git. Import reliability on these materials is still unverified.
+`index.html` is searchable; `START_HERE.md` selects 12 contrasting examples. `manifest.json` preserves source locations, checksums, question-page hints, key markers, candidate companion associations, and prototype limitations. `omitted-files.json` records exclusions. All 135 retained files match their recorded SHA-256 hashes. Distinct answered/unanswered and re-rendered versions remain separate. Three files exceed the 20 MB import limit, and scanned or advanced-format exams remain useful examples without implying current automatic support.
+
+The search enumerated 10,588 PDF-named paths, grouped local duplicates, and extracted text from 4,559 PDFs (118,442 pages). It did not inspect 199 cloud placeholders or protected app libraries. Image-only nursing question collections were added through selected visual checks; unconfirmed candidates were omitted during the later filter. The audit is a discovery aid, not a guarantee of exhaustive question recognition. No clinical answers or key mappings were validated. Continue to use synthetic fixtures for automated tests; actual samples and their private index remain excluded from Git. The first 12-file baseline evaluation has now exposed substantial recognition limits; it does not establish a corpus-wide accuracy rate.
 
 ## Open decisions
 
 - Numeric matching now uses an editable absolute tolerance (default zero); any automatic rounding policy remains undecided.
 - Prototype multiple-response scoring uses exact-set matching. Partial credit and future NGN scoring remain undecided.
-- Prototype correction supports add/remove/split/merge and whole-page exhibits. Image cropping, tables, and linked cases remain future work.
+- Prototype correction supports add/remove/split/merge, cropped exhibits, and explicit shared-information links. Automatic table interpretation, automatic case-stage reconstruction, and advanced controls remain future work.
 - Whether classmates will eventually use the app, and whether cross-device synchronization is needed.
 
 ## Implementation state
 
-The user resumed implementation on December 3, 2026 with “We can proceed now.” Prototype 01 is implemented in `dist/` as static HTML/CSS/JavaScript with bundled PDF.js 5.4.624. No backend, AI service, model call, or secret is required. The registered private Sites project is retained in `.openai/hosting.json` for publication.
+The user resumed implementation on December 3, 2026 with “We can proceed now.” Prototype 01 was implemented in `dist/` as static HTML/CSS/JavaScript with bundled PDF.js 5.4.624. No backend, AI service, model call, or secret is required. The registered private Sites project is retained in `.openai/hosting.json` for publication.
 
 The library, PDF import review, all four initial question interactions, exam navigation, local persistence, results, retry, and JSON export/restore are working. Backups retain source PDFs, corrections, active/latest attempts, and recent score summaries. Every question must be reviewed; missing keys remain ungraded. Numeric tolerance defaults to zero, and multiple-response scoring is exact match rather than ATI partial credit.
 
 Recognition rules cover numbered prompts, common choice labels, inline choices, two-column ordering, repeated headers/footers, page-spanning text, and answer-key sections or separate key files. Ambiguous and unassigned text is surfaced for review. Full source PDFs remain accessible; attaching pages as exhibits is manual. No OCR or advanced NGN interaction has been implemented.
 
-Eighteen automated checks pass using synthetic material. Browser verification exercised actual PDF.js import, all four interactions, save/reload/resume, flags, submission, ungraded questions, export/restore, and a two-column PDF. The private nursing library remains excluded from automated tests and publication. Reliability on those actual designs has not yet been established.
+Eighteen automated checks passed using synthetic material during implementation. Browser verification exercised actual PDF.js import, all four interactions, save/reload/resume, flags, submission, ungraded questions, export/restore, and a two-column PDF. The private nursing library remains excluded from automated tests and publication. The full refined 94-file baseline is now complete and documents substantial recognition failures; no importer fixes have yet been applied.
 
 ## Next iteration
 
-1. Have the user try the sample and confirm whether the workflow matches their intent.
-2. Evaluate a small, representative selection from the private sample library locally, with expected question boundaries and source-key associations checked by a person.
-3. Refine parsing rules for observed layouts; add synthetic regression fixtures reproducing each structural failure without copying private clinical material.
-4. Decide whether OCR, more advanced interactions, image-region exhibits, or cross-device sync are priorities. Preserve the no-AI requirement.
+1. Keep expanding independent field-level references across layout families; matching question counts alone is not sufficient.
+2. Prioritize additional interaction controls separately from automatic PDF recognition: matrix, ordering, drop-down, and bow-tie need explicit data models and grading decisions.
+3. Improve incomplete or ambiguous multi-exam keys, table/exhibit associations, and case-stage boundaries using synthetic regression fixtures based on observed structures.
+4. Consider local OCR, offline installation, and synchronization only as separately scoped features; no AI calls are required by this prototype.
 
 ## Codex project
 
 The local project is **Practice Exam Studio** (project ID `0373ea37-dddf-48e2-adbc-f88d12efdc8c`). Its folder is attached, and the existing planning/build chat (ID `01a23cfa-6339-7bf0-b9c3-e5854c420886`) is in that project. Keep project organization separate from application storage and hosting.
+
+## Batch evaluation checkpoint — December 3, 2026
+
+The user explicitly requested testing all samples in groups of 12 and chose to pause after each report. Batch 1 used the 12 starter files (11 exam/question documents and one companion key), with source hashes verified. Eleven files passed the size gate and had every page extracted; the 45.64 MiB scan was rejected by the 20 MiB gate. The application source remains unchanged.
+
+Observed dispositions: 0 completely clean conversions, 3 mostly intact imports needing cleanup, 6 major recognition/key failures, 2 unsupported/mixed-format documents, and 1 size-blocked scan. These are file-level outcomes for a deliberately varied sample, not a statistical accuracy estimate. The two 80-question files are versions of the same exam.
+
+Key findings: section headings contaminate choices/rationales; checkbox prefixes hide choices; answer sheets and solution sections become false questions; punctuation-free numbering is missed; question/answer columns leak keys into prompts; numeric intent is often missed; timestamps can become false answer-key entries. Advanced-format detection also fails when question boundaries are not recognized. All keys remain unconfirmed; none were automatically graded.
+
+Full field comparisons on the two 80-question files and 20-question Kahoot file found six contaminated choices in each 80-question version and two contaminated rationales in the Kahoot file; its 20 source-key associations matched. Other failures were confirmed with independent source text and visual page spot checks. Clinical correctness was not evaluated.
+
+Private evidence and report: `samples/evaluation/batch-01/`. Remaining queue: `samples/evaluation/queue.json` (12 evaluated, 123 pending, paused for review). The batch runner and Node resource-loading adapter are in ignored `work/batch-evaluation/`. Keep real materials out of synthetic CI fixtures; future fixes should use synthetic documents reproducing the structural failures. No fixes or deployment were part of this baseline evaluation.
+
+## Source-scope curation checkpoint — December 3, 2026
+
+Primary evaluation targets complete nursing practice exams locally authored or assembled in the user/classmate AI workflow, including separate keys, rationales, questions-only versions, and useful annotated variants. Preserve differences in numbering, choice labels, typography, columns, page breaks, tables/exhibits, and answer placement. Selection must not depend on current parser success or supported interaction types. Relevant advanced ATI/NGN examples remain in scope with support limits labeled separately.
+
+The private catalog at `samples/curated-ai-exams/` classifies the historical 135 PDFs as **94 retained, 24 excluded, and 17 needing confirmation**. Retained: 92 exam/question-document versions, one companion key, and one related rationale document; 27 retained variants contain annotations. Decisions use authoring code, local output provenance, document evidence, and exact normalized base-text equivalence. No AI vendor or creator is inferred from visual style. Different AI-tool and multiple-classmate coverage remain unverified.
+
+Commercial workbooks, verified platform exports, third-party question collections/scans, and LMS results are excluded. Generic textbooks and lecture notes remain outside scope. These are source categories to verify, not filename rules. Two exams locally rebuilt from existing decks are retained as assembled-exam layouts with their derivation recorded. A platform-named sheet and textbook-referencing case-study/combined-guide documents remain uncertain where authoring evidence is missing. The broad 847-entry inventory and earlier omission decisions remain traceable; those historical decisions were not silently recast as new provenance findings.
+
+Representative retained designs include conventional lettered choices and checkbox prefixes; numbered and slash-labeled prompts; source IDs; wrapped content and page transitions; separate and trailing keys with multiple-column tables; option-level rationales; matrices, bow-ties, cloze banks, ordering, text/table selection, linked decisions, and unfolding cases. Some card-style quiz designs remain on the confirmation list. Excluded platform question/answer columns do not establish intended-workflow two-column exam coverage.
+
+Batch 1 scope is now **6 retained, 4 excluded, and 2 uncertain**, recorded in `samples/curated-ai-exams/batch-01-scope.json`. The original 12 outcomes remain unchanged and are not an intended-workflow accuracy measure. The separate proposed remaining queue contains **88 retained files**, follows historical ordering after source filtering, and is paused/not activated. It references original source hashes, not new blank derivatives. Companions and related versions must not be counted as independent exams.
+
+The separate user-facing Downloads collection contains **76 blank question-only PDFs plus 72 key/rationale PDFs**. Marked copies and book/workbook question collections are omitted; selected question and key pages preserve original text and rendering. Earlier Downloads copies are archived intact. Blankness does not establish AI-workflow provenance, so this study folder and the primary evaluation catalog serve distinct purposes. All real exams, private manifests, and audit evidence remain excluded from Git and deployment. No importer change, additional evaluation batch, or publication is part of this curation.
+
+## Batch 2 checkpoint — December 3, 2026
+
+The user's “Can we continue with the tests” authorized resumption using the refined source scope. Activated a separate `samples/evaluation/queue-ai-authored.json` from the proposal, preserving the historical queue, proposal and Batch 1 evidence. Ran the next 12 retained originals through the unchanged production importer, with asset loading adapted for Node.
+
+All 528 pages were extracted. Independent source text confirms 40 question headings and 40 rationale/key headings per file: 480 question entries across the twelve versions. Of these labels, 243 are Choose one, 12 Select two and 12 Select all that apply (267 basic labels); 213 use advanced labels. Full case/context support is distinct from the basic control type.
+
+All twelve PDFs have the same major boundary failure: slash-numbered main headings are missed, while the three numbered rows inside a matrix become false questions. The third record absorbs later question content and contains 24–168 choices over 4–20 pages. None of the 480 main question entries is correctly segmented; all 36 false candidates fail validation. No key candidates or confirmed graded answers are produced. Unsupported-format detection reports zero unsupported records because the genuine headings were missed. Advanced interactions remain separately unsupported.
+
+Validated the source IDs and keys' heading sequences against independent hash-matched PyMuPDF text, rendered 24 first-question/matrix pages, and visually inspected the matrix page for each of seven topic groups. Five Form B/November 29 pairs have identical extracted text after normalizing those version labels and whitespace. Therefore the twelve-file result demonstrates one recurring layout-family defect, not twelve independent failure modes or a population accuracy estimate. Clinical correctness was not evaluated.
+
+Private report and evidence: `samples/evaluation/batch-02/`. Active-queue state: paused for user review before Batch 3, 12 newly evaluated, 76 pending; including six retained historical files, 18 of 94 in-scope files have evidence. Production code hashes match the baseline. No application change or deployment was made.
+
+## Full baseline completion checkpoint — December 3, 2026
+
+The user's “Now I want you to continue with everything in one go” superseded the earlier pause-after-each-batch preference. Completed Batches 3-9: 76 original files and all 3,001 pages. The active queue is complete with no pending files. Including retained historical evidence, all 94 scoped files (92 exam versions, one key and one rationale companion) cover 3,685 pages and 4,863 main question entries across versions. Historical and proposed queues remain unchanged.
+
+No exam version converted fully cleanly. Three questions-only 80-question versions need six choices cleaned up. Three additional 80-question versions recover most question content but share those six errors, miss Q16/Q76 keys and lose supplied rationale bodies. The other 86 exam versions have substantial structural, key association or mixed-interaction failures. Both companions fail reliable automatic key attachment; the multi-exam rationale document is not counted as a standalone exam.
+
+New evidence confirms answer sheets and rationales becoming extra questions, missed slash numbering, matrix rows becoming false starts, checkbox choices missed, and confidence/section text leaking into choices. A wrapped age (`11. No later...`) splits Q72 in three Form A versions. A contents page range (`2-11`) becomes a false numeric key in the rationale companion. Dates, GTPAL and multi-part responses exceed the single numeric control. These failures affect basic questions as well as unsupported advanced formats.
+
+All originals matched their recorded hashes. Independent source-text checks cover every file; 24 pages from 19 files were rendered and visually inspected in this continuation. Full question-field comparisons cover four additional 80-question versions, and all 240 supplied key-letter associations in the three keyed versions were compared. Other failed files have structural and selected-content evidence, not exhaustive every-field correctness scores. Clinical validity and browser behavior per document were not re-evaluated.
+
+The 94 PDFs form 67 groups after full extracted-text comparison with whitespace and exact Form B/November 29 labels normalized; this is not an independent-layout count. Private report: `samples/evaluation/baseline-report.txt`; detailed records: `baseline-summary.json` and the batch directories. All keys remain unconfirmed. Production code, original sources and private hosting are unchanged; fixes are the next implementation phase, separate from this completed baseline.
+
+## Prototype 02 implementation — December 3, 2026
+
+Implemented the requested improvements in the existing static app, retaining its private Sites identity and local-only PDF processing:
+
+- A source-block ledger with classification reasons, page links, filters, unassigned-content correction, and an explicit coverage-review step. It accounts for extracted text; images still require visual review.
+- Document/section/question identities and scoped key attachment. New key candidates and affected questions always require confirmation.
+- Preview/apply literal repeated-text corrections and a one-operation review snapshot for undo. The snapshot is session-only and restores the whole previous draft, including its attempt.
+- Validated reusable layout settings for page ranges, numbering style, columns, and literal exclusions. Every application rebuilds a preview and resets review; it never assumes a saved layout is correct for a new PDF.
+- Explicit shared-information links and stage-specific updates; cropped source exhibits with preview, removal, and range sharing. Sources remain in the backup.
+- Structural parser improvements for observed heading families, matrix rows, cover counts, wrapped numbers, checkbox labels, answer sheets, furniture, table keys, and supplied rationales. Unreadable structured keys remain separate from neighboring rationales.
+- Synthetic regression coverage expanded from 18 to 49 checks. Independent replay of 94 retained files and four full-field comparisons is saved separately under `samples/evaluation/improvement-01/`.
+
+The current player still supports only multiple choice, SATA, select-N, and numeric entry. A preserved/flagged advanced question is not an implemented advanced interaction. The 92/92 expected-count result is not a universal import guarantee or a fully-clean conversion result. Full rationale/exhibit fidelity and clinical correctness were not audited across the corpus.
