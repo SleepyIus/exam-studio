@@ -15,6 +15,7 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 - Inspect every extracted text block in source coverage, including excluded lines, answer material, and unassigned content. Confirm coverage before practice.
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
+- Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI provides a blue-and-gray assessment appearance with standard answer controls and a focused practice workspace.
 - Try the built-in synthetic sample to explore the complete workflow.
 
 Every question and the source-coverage report require review before practice. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice scoring is exact match, one point per question; numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
@@ -41,7 +42,7 @@ The static `dist/` directory can also be served by a static web host such as Git
 
 ## Storage and backup
 
-PDFs are processed locally and are not uploaded by the app. Each browser profile and site address has its own IndexedDB library. Another device, private-browsing window, localhost port, or hosted URL will have a separate library. Clearing site data removes saved exams. There is no account synchronization.
+PDFs are processed locally and are not uploaded by the app. Each browser profile and site address has its own IndexedDB library. Another device, private-browsing window, localhost port, or hosted URL will have a separate library. Clearing site data removes saved exams. There is no account synchronization. The theme preference is stored separately in localStorage for this browser and site address; it is not part of an exam backup. If browser storage is unavailable, a theme can still be used for the current session.
 
 Use **Export backup** to retain questions, keys, original PDFs, source coverage, shared information, exhibit crop coordinates, saved layout profiles, the current attempt, and up to 20 recent score summaries. Layout profiles are stored in localStorage; exams use IndexedDB. **Undo last operation** restores one review snapshot in the current session and replaces any subsequent changes; it does not survive a page reload. Export a backup before extensive edits. **Restore backup** imports copies without overwriting existing exams. Keep exported backups somewhere you control. A private Sites login controls access to the app, but does not synchronize its browser storage.
 

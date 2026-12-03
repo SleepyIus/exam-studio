@@ -78,3 +78,16 @@ Independent cached PyMuPDF text supplied the existing full-field reference proce
 The pediatric companion now produces 85 basic key candidates plus two structured, explicitly unreadable entries; those two no longer flow into the preceding rationale. The multi-exam rationale companion remains unreliable for automatic attachment and requires manual source identification. No key was automatically confirmed in any of the 94-file replays.
 
 New private evidence: `samples/evaluation/improvement-01/{raw-results.json,field-comparison.json,report.txt}`. Historical baseline reports and queues were preserved. Remaining limits include full-corpus prompt/choice/rationale/exhibit fidelity, unknown layouts, scan OCR, advanced controls, automatic case linking, and clinical correctness.
+
+## Theme verification — December 3, 2026
+
+The existing 49 automated checks passed; no parser, grading or backup-format changes were needed. Syntax checks passed for the theme bootstrap and application module. This appearance-only update adds no duplicate implementation tests.
+
+Browser observations using the existing synthetic sample:
+
+- Native is the default. ATI remained selected after a reload; switching back to Native also persisted after reload/resume.
+- Review prompt text remained identical during switching. A selected single-choice answer stayed selected across both themes. Select-N still refused a third choice after two were selected.
+- Numeric input `60` remained intact during a theme change and after save/reload/resume.
+- The selector worked with the keyboard. Native and ATI layouts fit a 390px viewport without horizontal overflow; the temporary viewport override was reset.
+- Library, import review, active practice, and results used the selected appearance. The prior 5/5 result and ungraded-question status were preserved.
+- No browser console errors were captured. Screenshots show both practice appearances using synthetic material.

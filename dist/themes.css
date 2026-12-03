@@ -1,0 +1,112 @@
+/* Native inherits the original stylesheet. The picker stays available in every view. */
+.topbar { gap: 18px; }
+.topbar-controls { display: flex; align-items: center; gap: 20px; flex-shrink: 0; }
+.theme-picker { display: flex; align-items: center; gap: 9px; font-size: .875rem; font-weight: 500; }
+.theme-picker select { width: 104px; margin: 0; padding: 8px 30px 8px 10px; font-size: .875rem; }
+
+/* ATI-inspired assessment appearance; all exam content and behavior are shared. */
+:root[data-theme="ati"] {
+  --ink: #243342;
+  --muted: #566573;
+  --green: #164f78;
+  --green-dark: #103b5b;
+  --mint: #e7eff6;
+  --lime: #fff;
+  --line: #ced7df;
+  --bg: #eef1f4;
+  --radius: 4px;
+  font-family: Arial, Helvetica, sans-serif;
+}
+[data-theme="ati"] :is(button, a, input, textarea, select, summary):focus-visible { outline-color: #2779b4; }
+[data-theme="ati"] :is(input, textarea, select) { border-color: #b9c7d2; border-radius: 3px; }
+[data-theme="ati"] input:is([type="checkbox"], [type="radio"]) { accent-color: var(--green); }
+[data-theme="ati"] select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23164f78' stroke-width='1.7'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); }
+[data-theme="ati"] :is(.btn, .icon-button, .nav-item, .tab, .search, .brand-symbol) { border-radius: 3px; }
+[data-theme="ati"] .secondary { border-color: #b4c4d0; }
+[data-theme="ati"] :is(.secondary, .quiet):hover:not(:disabled) { background: #e8f0f6; }
+[data-theme="ati"] .topbar { background: #fff; border-top: 5px solid var(--green); }
+[data-theme="ati"] .workspace-label { color: var(--muted); }
+[data-theme="ati"] .nav-item { color: #405465; }
+[data-theme="ati"] .nav-item.active { background: #e5edf4; box-shadow: inset 3px 0 var(--green); }
+[data-theme="ati"] .nav-item:hover { background: #f0f4f8; }
+[data-theme="ati"] :is(.local-badge, .version, .library-footer, .card-note) { color: var(--muted); }
+[data-theme="ati"] .brand { letter-spacing: -.5px; }
+[data-theme="ati"] .import-hero { background: linear-gradient(110deg, #e3edf5, #f4f7fa); border-color: #c6d6e2; border-radius: 5px; }
+[data-theme="ati"] .hero-copy h2 { font-family: inherit; font-weight: 600; letter-spacing: -.7px; font-size: 2.2rem; }
+[data-theme="ati"] :is(.hero-copy p, .drop-hint) { color: #445e72; }
+[data-theme="ati"] .pill { background: #f6f9fc; border-color: #c4d5e2; color: var(--green); border-radius: 3px; }
+[data-theme="ati"] :is(.front-paper, .back-paper) { border-color: #cbd6df; box-shadow: 0 12px 30px #163b5517; }
+[data-theme="ati"] .back-paper { background: #f6f8fb; }
+[data-theme="ati"] .paper-top { color: #506476; border-color: #e2e9ef; }
+[data-theme="ati"] :is(.paper-top span:last-child, .paper-footer) { color: #657785; }
+[data-theme="ati"] :is(.paper-line, .paper-answer b) { background: #dce5ec; }
+[data-theme="ati"] .paper-answer { border-color: #dce5ec; }
+[data-theme="ati"] .paper-answer.selected { background: #e9f2f8; border-color: #6d99ba; }
+[data-theme="ati"] .paper-answer i { border-color: #a9bdcc; }
+[data-theme="ati"] .floating-check { border-radius: 5px; box-shadow: 0 8px 20px #164f7820; }
+[data-theme="ati"] :is(.section-title h2 > span, .tab.selected, .empty-icon, .file-symbol) { background: #e6eef5; color: var(--green); border-color: #cbd9e4; }
+[data-theme="ati"] :is(.exam-card, .source-panel, .question-editor, .navigator, .results-summary, .result-item, .empty-state) { border-radius: 4px; }
+[data-theme="ati"] .empty-state { background: #f9fbfd; border-color: #c4d2dd; }
+[data-theme="ati"] .card-actions { border-color: var(--line); }
+[data-theme="ati"] .review-notice { background: #e4edf5; border-color: #c5d6e3; color: #254f6e; border-radius: 4px; }
+[data-theme="ati"] :is(.panel-toolbar, .pdf-controls, .editor-footer) { background: #f3f6f9; }
+[data-theme="ati"] .pdf-scroll { background: #e1e6eb; }
+[data-theme="ati"] :is(.context, .result-context) { background: #eef4f9; border-color: #cbdbe7; border-radius: 4px; }
+[data-theme="ati"] .coverage-counts span { background: #e7eef5; }
+[data-theme="ati"] :is(.coverage-block, .change-preview details, .modal-body fieldset) { border-color: var(--line); border-radius: 4px; }
+[data-theme="ati"] :is(.coverage-block small, .source-identity) { color: var(--muted); }
+[data-theme="ati"] #crop-selection { border-color: #176da7; background: #2779b424; }
+
+/* A focused assessment workspace, with the theme control still in reach. */
+[data-theme="ati"] .app-shell[data-view="exam"] .sidebar { display: none; }
+[data-theme="ati"] .app-shell[data-view="exam"] .main-shell { margin-left: 0; }
+[data-theme="ati"] .session-main { max-width: 1320px; }
+[data-theme="ati"] .session-heading { background: var(--green); color: #fff; padding: 18px 22px; margin-bottom: 18px; border-radius: 4px; }
+[data-theme="ati"] .session-heading .eyebrow { color: #dcebf7; }
+[data-theme="ati"] .session-heading h1 { font-size: 1.4rem; letter-spacing: 0; }
+[data-theme="ati"] .session-heading .secondary { color: var(--green); }
+[data-theme="ati"] .exam-sheet { border-radius: 4px; }
+[data-theme="ati"] .exam-progress { background: #dfe9f1; color: #304d63; padding: 15px 24px; font-weight: 600; }
+[data-theme="ati"] .progress-track { background: #d7e0e8; }
+[data-theme="ati"] .progress-track > div { background: #347cae; }
+[data-theme="ati"] .question-body { min-height: 350px; padding: 32px; }
+[data-theme="ati"] .question-body h2 { font-size: 1.125rem; font-weight: 400; line-height: 1.7; letter-spacing: 0; }
+[data-theme="ati"] .answer-option { border: 1px solid transparent; border-radius: 3px; padding: 12px; margin-bottom: 8px; gap: 12px; font-size: 1rem; }
+[data-theme="ati"] .answer-option:hover { background: #f3f7fb; border-color: #d3e0eb; }
+[data-theme="ati"] .answer-option.chosen { background: #edf5fb; border-color: #7ba6c5; }
+[data-theme="ati"] .answer-option:focus-within { outline-color: #2779b4; }
+[data-theme="ati"] .answer-option input { position: static; opacity: 1; flex: 0 0 18px; width: 18px; height: 18px; margin: 4px 0 0; }
+[data-theme="ati"] .answer-letter { border: 0; background: none; color: var(--ink); border-radius: 0; min-width: 15px; height: auto; font-size: 1rem; }
+[data-theme="ati"] .answer-letter::after { content: "."; }
+[data-theme="ati"] .choice-check { display: none; }
+[data-theme="ati"] .exam-footer { background: #edf2f6; }
+[data-theme="ati"] .question-number { border-color: #c1ced9; border-radius: 3px; }
+[data-theme="ati"] .question-number.answered { background: #dceaf5; border-color: #abc7dc; color: var(--green); }
+[data-theme="ati"] .legend-box.answered { background: #dceaf5; border-color: #abc7dc; }
+[data-theme="ati"] .scoring-note > span { color: var(--muted); }
+[data-theme="ati"] .score-circle { background: conic-gradient(var(--green) calc(var(--score)*1%), #e1e8ef 0); }
+[data-theme="ati"] .result-index { background: #eaf0f6; }
+[data-theme="ati"] .answer-comparison > div:last-child { background: #edf4fa; border-radius: 4px; }
+[data-theme="ati"] dialog { border-color: #bccbd7; border-radius: 5px; box-shadow: 0 25px 70px #17395130; }
+[data-theme="ati"] dialog::backdrop { background: #152e4666; }
+[data-theme="ati"] .modal-actions { background: #f1f5f8; }
+[data-theme="ati"] .spinner { border-color: #d5e4ef; border-top-color: var(--green); }
+
+@media (max-width: 1000px) {
+  .topbar { padding: 12px 24px; height: auto; min-height: 73px; flex-wrap: wrap; gap: 10px 16px; }
+  .topbar-controls { gap: 16px; margin-left: auto; }
+}
+@media (max-width: 700px) {
+  .topbar { padding: 12px 18px; }
+  .theme-picker select { width: 95px; }
+  [data-theme="ati"] .session-heading { padding: 15px; }
+  [data-theme="ati"] .session-heading h1 { font-size: 1.2rem; }
+  [data-theme="ati"] .question-body { padding: 24px 18px; }
+  [data-theme="ati"] .exam-progress { padding: 15px 18px; }
+}
+@media (max-width: 520px) {
+  .topbar-controls .local-badge { display: none; }
+  .topbar .breadcrumb { font-size: .75rem; gap: 7px; }
+  .theme-picker { gap: 6px; }
+  [data-theme="ati"] .session-heading { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+}

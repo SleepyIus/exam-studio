@@ -7,3 +7,6 @@ work/
 preview.jpg
 samples/*
 !samples/.gitkeep
+
+/theme-native.jpg
+/theme-ati.jpg

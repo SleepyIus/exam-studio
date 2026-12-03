@@ -66,7 +66,7 @@ The search enumerated 10,588 PDF-named paths, grouped local duplicates, and extr
 - Prototype correction supports add/remove/split/merge, cropped exhibits, and explicit shared-information links. Automatic table interpretation, automatic case-stage reconstruction, and advanced controls remain future work.
 - Whether classmates will eventually use the app, and whether cross-device synchronization is needed.
 
-## Implementation state
+## Initial implementation state
 
 The user resumed implementation on December 3, 2026 with “We can proceed now.” Prototype 01 was implemented in `dist/` as static HTML/CSS/JavaScript with bundled PDF.js 5.4.624. No backend, AI service, model call, or secret is required. The registered private Sites project is retained in `.openai/hosting.json` for publication.
 
@@ -150,3 +150,13 @@ Implemented the requested improvements in the existing static app, retaining its
 - Synthetic regression coverage expanded from 18 to 49 checks. Independent replay of 94 retained files and four full-field comparisons is saved separately under `samples/evaluation/improvement-01/`.
 
 The current player still supports only multiple choice, SATA, select-N, and numeric entry. A preserved/flagged advanced question is not an implemented advanced interaction. The 92/92 expected-count result is not a universal import guarantee or a fully-clean conversion result. Full rationale/exhibit fidelity and clinical correctness were not audited across the corpus.
+
+## Native and ATI themes — December 3, 2026
+
+Added a global Theme selector with Native (default) and ATI. Native retains the established Exam Studio design. ATI uses a blue/gray palette, flatter panels, visible radio/checkbox controls, and a focused practice workspace with the library sidebar hidden during an exam. The theme selector and Save & exit remain available.
+
+Themes share the same app, content, scoring and interaction controls. Switching updates appearance without rebuilding the current view or resetting entered answers, review edits, navigation or progress. The preference loads before styles paint, is remembered in localStorage for this browser/site, and synchronizes across same-origin tabs. Unrecognized settings fall back to Native; unavailable preference storage leaves the current session usable. Exam backups remain independent of this appearance preference.
+
+The ATI appearance is inspired by the assessment example in ATI's student help, not a pixel-identical reproduction or a change to supported question formats/scoring. Reference: https://nextgen.atitesting.com/Product%20Help/Student%20Help/start_the_assessment.html
+
+Validation: the existing 49 checks pass. Browser checks cover both themes, saved preference/reload, unchanged review text and selected/numeric answers, keyboard selection, library/review/practice/results, and a 390px layout without horizontal overflow. Private audience and locally processed PDFs are preserved.
