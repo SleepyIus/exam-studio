@@ -171,3 +171,18 @@ Implemented the next agreed pair of improvements and the user's clarification th
 - Separate synthetic matrix demo with its source key on page 2. This is preconfigured demonstration data, not evidence of automatic table recognition.
 
 Validation: 67 automated checks pass. Browser checks covered both matrix modes, incomplete key rejection, row removal, confirmations, Native/ATI switching, save/reload/resume, 2/2 scoring, export/restore, the guided queue, source highlights, and phone layout. No new real-corpus accuracy claim is made. Next interaction work remains ordering, drop-down, and bow-tie, separately from recognition.
+
+## Automation pause and resumption — December 3, 2026
+
+The user authorized structured exam-file import, a reusable creation prompt, and conservative PDF matrix extraction, then requested a safe pause before device sleep. Work was saved with 99 passing tests and no publication. The user's “you can continue now” resumed that work; the pause is superseded.
+
+## Structured import and matrix recognition completed — December 3, 2026
+
+- Added the versioned `exam-studio-exam` v1 format, schema download, reusable creation prompt, and seven-question nonclinical example. The same local validator checks the published schema and semantic references, with no remote schema loading or AI calls.
+- Added JSON/PDF file routing, import preview, required source attachment for page/exhibit references, optional real fingerprint verification, actual page-bound checks, retry/cancel without partial saves, original JSON viewing, and source citations/instructions.
+- Explicit checked-exam confirmation can confirm all valid structured questions together after an unchecked acknowledgement. Candidate keys never self-confirm; missing keys stay ungraded. Existing per-question confirmation remains available.
+- Added conservative PDF matrix reconstruction for delimited/Markdown tables and aligned text-marker grids. Clear row-mode instructions, complete cells, unique labels, and exact explicit row-key references are required. Ambiguous or pre-marked tables remain preserved for manual setup. Linked case stages are explicit structured references, not inferred clinical relationships.
+- Retained Native/ATI themes, local storage, exact-match scoring, and source/attempt backup behavior. Fixed repeated JSON source rendering, source labels, attachment-retry handling, visible filename warnings, and inherited-property type validation.
+- Verification: 102 automated checks, actual PDF.js extraction and browser import of a two-page synthetic fixture, all interaction families, explicit confirmation gates, 6/6 scoring plus one ungraded question, shared-stage isolation, exhibit rendering, save/resume, source validation errors, and narrow-layout checks. See TESTING.md for exact coverage and limits.
+
+The requested update is complete and prepared for publication to the existing owner-private Site. Further interaction work (ordering, drop-down, bow-tie), OCR, automatic case reconstruction, and additional real-corpus fidelity audits remain separate future tasks.

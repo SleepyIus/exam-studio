@@ -1,0 +1,101 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Linked source - synthetic QA",
+  "sourcePdf": {
+    "name": "matrix-import.pdf",
+    "sha256": "fd4ff382a6c3d722e4d0c32748df7a0d6b03d0d72acbf9dafe180372c4b18299"
+  },
+  "instructions": "Use the supplied source for this synthetic exercise.",
+  "contexts": [
+    {
+      "id": "initial",
+      "title": "Initial information",
+      "text": "This is the first-stage information."
+    },
+    {
+      "id": "later",
+      "title": "Later update",
+      "text": "This information belongs only to question 2."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "matrix",
+      "prompt": "Classify each number.",
+      "matrix": {
+        "mode": "single",
+        "columns": [
+          {
+            "id": "odd",
+            "text": "Odd"
+          },
+          {
+            "id": "even",
+            "text": "Even"
+          }
+        ],
+        "rows": [
+          {
+            "id": "r1",
+            "text": "3"
+          },
+          {
+            "id": "r2",
+            "text": "4"
+          }
+        ]
+      },
+      "key": {
+        "r1": [
+          "odd"
+        ],
+        "r2": [
+          "even"
+        ]
+      },
+      "contextIds": [
+        "initial"
+      ],
+      "source": {
+        "pages": [
+          1
+        ],
+        "reference": "Synthetic matrix source, question 1"
+      },
+      "exhibits": [
+        {
+          "page": 1,
+          "title": "Question 1 source grid",
+          "rect": [
+            0.06,
+            0.18,
+            0.85,
+            0.16
+          ]
+        }
+      ]
+    },
+    {
+      "id": "q2",
+      "type": "single",
+      "prompt": "Which study location do you prefer?",
+      "choices": [
+        {
+          "id": "A",
+          "text": "Library"
+        },
+        {
+          "id": "B",
+          "text": "Home"
+        }
+      ],
+      "contextIds": [
+        "initial",
+        "later"
+      ],
+      "key": null
+    }
+  ]
+}

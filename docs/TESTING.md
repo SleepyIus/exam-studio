@@ -106,3 +106,21 @@ Browser verification on localhost used synthetic content only:
 - At 390px, the assessment and question navigator fit the viewport; measured document width and scroll width were both 390px. The temporary override and disabled browser cache were reset after checks. No browser console errors were captured.
 
 The two-page nonclinical PDF is reproducible with `tests/make_matrix_fixture.py`; both pages were visually inspected. Matrix UI support does not imply automatic PDF table recognition. This update does not repeat the private 94-file corpus evaluation or claim official ATI scoring, clinical validity, scan support, or universal import fidelity.
+
+
+## Structured import and PDF matrix recognition — December 3, 2026
+
+`node --test tests/*.test.mjs`: **102 passed, 0 failed**. The 35 added checks cover the authoring schema, all supported types, fresh identities and mutable-data isolation, unknown/privileged fields, inherited-property type names, missing/duplicate references, key validity, numeric values, source-page/crop constraints, whole-exam confirmation eligibility, and backup fidelity. Matrix checks cover delimited, Markdown, cross-page and aligned-marker layouts, explicit keys, numbered rows, section identity, partial/conflicting keys, and seven ambiguous fallbacks.
+
+Synthetic fixtures are reproducible with `tests/make_automation_fixtures.py`. Both PDF pages were rendered for inspection; the actual PDF.js extraction preserved all four key lines. `fixtures/matrix-import.json` records that PDF.js text/geometry for regression checks. The live browser import used the PDF itself: three questions were found, with one single-selection matrix, one multiple-selection matrix, and one pre-marked table left unsupported. The two reconstructed row keys matched their source; none were confirmed automatically.
+
+Browser QA used localhost and synthetic content only:
+
+- Seven-question JSON-only import showed six supplied keys and one missing key, preserved original JSON/instructions/citation/shared information, and kept Start disabled. The whole-exam confirmation could not proceed without its explicit acknowledgement.
+- A practice session exercised multiple choice, SATA, select-N, numeric, and both matrix modes. Save/resume preserved checked matrix cells and position; switching Native/ATI preserved responses. Submission produced **6/6**, with the seventh question explicitly ungraded.
+- An unknown `keyConfirmed` field was rejected without adding an exam. A linked JSON required its PDF; a mismatched fingerprint was rejected and could be retried successfully with the correct source. A page-3 reference to a two-page PDF was rejected; cancelling the retry left the library count unchanged.
+- Source PDF rendering, a cropped matrix exhibit, and a citation were inspected. Question 1 had only initial information; question 2 had the explicitly linked later update. Automated backup round trips also checked exact source bytes, fingerprint, instructions, references, stage links, and crop coordinates. A fresh browser export/restore cycle was not repeated for this update; prior cycles remain documented above.
+- The creation guide displayed the full reusable prompt and its Copy action reported success. Static prompt/example/schema download links were inspected; the browser automation download wait timed out, so a downloaded-file result was not verified in this session. The static assets are checked locally and remain available for direct download.
+- The new creation guide and library fit a narrow viewport (375px document width and scroll width); the temporary viewport was reset. No browser console errors were captured. A development screenshot is kept in ignored `work/structured-import/`.
+
+This evidence verifies bounded synthetic workflows, not clinical answers or universal layout recognition. No new 94-file real-corpus success rate is claimed. Existing matrices with uncertain geometry, unsupported advanced formats, and scans still need manual handling or a future feature.

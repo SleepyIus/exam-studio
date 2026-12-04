@@ -56,9 +56,13 @@ export function validateBackup(data) {
       if(q.contextIds!==undefined&&(!Array.isArray(q.contextIds)||q.contextIds.some(id=>typeof id!=='string'||!e.contexts?.some(c=>c.id===id))))throw Error('Invalid shared information reference.');
       if(q.exhibits!==undefined&&(!Array.isArray(q.exhibits)||q.exhibits.length>20||q.exhibits.some(x=>!Number.isInteger(x.page)||x.page<1||x.page>250||typeof x.title!=='string'||!cropValid(x.rect))))throw Error('Invalid exhibit crop in backup.');
       if(q.exhibitCrop!==undefined&&!cropValid(q.exhibitCrop))throw Error('Invalid exhibit crop in backup.');
-      for(const key of ['documentId','sectionId','sectionTitle','identity','sourceType','keyStatus'])if(q[key]!==undefined&&typeof q[key]!=='string')throw Error('Invalid source identity.');
+      for(const key of ['documentId','sectionId','sectionTitle','identity','sourceType','keyStatus','sourceReference','sourceQuestionId','sourcePrompt','matrixImportRule'])if(q[key]!==undefined&&typeof q[key]!=='string')throw Error('Invalid source identity.');
       if(q.exhibitPage!==undefined&&(!Number.isInteger(q.exhibitPage)||q.exhibitPage<1)) throw Error('Invalid exhibit page in backup.');
     }
+    if(e.instructions!==undefined&&(typeof e.instructions!=='string'||e.instructions.length>10000))throw Error('Invalid exam instructions.');
+    if(e.importFormat!==undefined&&e.importFormat!=='exam-studio-exam')throw Error('Invalid exam file format.');
+    if(e.structuredSource!==undefined&&(!e.structuredSource||typeof e.structuredSource.name!=='string'||typeof e.structuredSource.text!=='string'||e.structuredSource.text.length>10*1024*1024))throw Error('Invalid original exam file.');
+    if(e.sourcePdfSpec!=null&&(!e.sourcePdfSpec||typeof e.sourcePdfSpec.name!=='string'||(e.sourcePdfSpec.sha256!==undefined&&!/^[a-fA-F0-9]{64}$/.test(e.sourcePdfSpec.sha256))))throw Error('Invalid source PDF reference.');
     if(e.importSettings!==undefined)validateRules(e.importSettings);
     if(e.contexts!==undefined&&(!Array.isArray(e.contexts)||e.contexts.length>100||new Set(e.contexts.map(c=>c.id)).size!==e.contexts.length||e.contexts.some(c=>typeof c.id!=='string'||typeof c.title!=='string'||typeof c.text!=='string')))throw Error('Invalid shared information in backup.');
     if(e.coverage!==undefined&&(!Array.isArray(e.coverage)||e.coverage.length>100000||e.coverage.some(c=>typeof c.id!=='string'||typeof c.text!=='string'||typeof c.role!=='string'||typeof c.reason!=='string'||!Number.isInteger(c.page)||c.page<1||c.page>250||!(c.questionId===null||typeof c.questionId==='string'))))throw Error('Invalid source coverage data.');

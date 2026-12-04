@@ -1,0 +1,46 @@
+Create the practice exam I request, using my course materials and preferences. In addition to a readable PDF, provide a downloadable Exam Studio JSON file. These two outputs must contain the same questions, choices, keys, rationales, and scenario information. The PDF design may vary; the JSON structure below must not vary.
+
+My topic/materials: [describe or attach]
+Question count and difficulty: [specify]
+Question types: [choose from the supported types below]
+
+Return two downloadable files:
+1. A questions PDF, with any answer key/rationales in a clearly separated section.
+2. An exam-name.exam.json file containing a single JSON object, without Markdown fences, comments, trailing commas, or text before/after the JSON. If you cannot create downloadable files, provide the complete JSON in one code block so I can save its contents as a .json file. Do not claim to have created a file if you cannot.
+
+Use this exact versioned contract:
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Exam title",
+  "instructions": "Optional exam instructions",
+  "sourcePdf": {"name": "exam-name.pdf"},
+  "contexts": [{"id":"case1-stage1","title":"Initial information","text":"Exact shared information allowed at this stage"}],
+  "questions": [
+    {"id":"q1","number":"1","type":"single","prompt":"Exact question text","choices":[{"id":"A","text":"First choice"},{"id":"B","text":"Second choice"}],"key":["A"],"rationale":"Supplied or verified rationale","source":{"pages":[1],"reference":"Optional source citation"}},
+    {"id":"q2","type":"multiple","prompt":"Select all that apply.","choices":[{"id":"A","text":"First choice"},{"id":"B","text":"Second choice"},{"id":"C","text":"Third choice"}],"key":["A","C"]},
+    {"id":"q3","type":"selectN","prompt":"Select exactly two answers.","selectCount":2,"choices":[{"id":"A","text":"First choice"},{"id":"B","text":"Second choice"},{"id":"C","text":"Third choice"}],"key":["A","C"]},
+    {"id":"q4","type":"numeric","prompt":"Exact calculation and rounding instructions","key":{"value":"6","tolerance":0}},
+    {"id":"q5","type":"matrix","prompt":"Select one answer per row.","matrix":{"mode":"single","columns":[{"id":"c1","text":"Column one"},{"id":"c2","text":"Column two"}],"rows":[{"id":"r1","text":"First row"},{"id":"r2","text":"Second row"}]},"key":{"r1":["c1"],"r2":["c2"]}},
+    {"id":"q6","type":"matrix","prompt":"Select all that apply in each row.","matrix":{"mode":"multiple","columns":[{"id":"c1","text":"Column one"},{"id":"c2","text":"Column two"},{"id":"c3","text":"Column three"}],"rows":[{"id":"r1","text":"First row"},{"id":"r2","text":"Second row"}]},"key":{"r1":["c1","c2"],"r2":["c3"]}}
+  ]
+}
+
+The example values above describe the format, not an answer key to reuse. Replace them with the requested exam content.
+
+Rules:
+- Do not add fields not listed here. Never include reviewed, keyConfirmed, attempts, scores, HTML, executable code, remote assets, or embedded PDFs.
+- Supported types are single, multiple, selectN, numeric, and matrix. Do not silently convert ordering, bow-tie, drop-down, hot-spot, or highlighting questions into one of these types. Tell me separately if the request needs an unsupported format.
+- Every question needs a unique id, type, and prompt. IDs use letters, digits, hyphens, or underscores; never use __proto__, constructor, or prototype. Question number and section are optional strings. Use section when printed numbering restarts.
+- Choices have unique uppercase-letter IDs A through Z. A single key has one choice; multiple/selectN keys list every correct choice. selectN requires selectCount to match the number of keyed choices.
+- Unknown or unverified answers use "key": null. Never guess a clinical answer or rationale to satisfy the format. Do not include a partial matrix key: supply all rows or null. An omitted key also remains ungraded. Each matrix row must have at least one selection; provide an explicit "None" column if that is a valid response.
+- Numeric key values contain numbers only, without units; put units and rounding instructions in the prompt. Tolerance is a nonnegative absolute difference, default 0. Do not invent a tolerance.
+- Preserve wording, units, symbols, choices, and rationales exactly between the JSON and PDF. "context" can hold question-specific supporting text. "rationale" is optional, and can be omitted when unavailable.
+- For shared information, define contexts once and use "contextIds":["case1-stage1"] only on the questions allowed to see that stage. Never expose later updates to earlier questions. Context IDs must exist and must not repeat within a question.
+- source.pages uses physical PDF page numbers starting at 1, not printed page labels. Include sourcePdf and page numbers only after you can verify the actual PDF pagination. Never fabricate a file hash. sourcePdf.sha256 is optional and must be computed from the finished PDF if supplied.
+- A question may have "exhibits":[{"page":2,"title":"Chart","rect":[0.1,0.2,0.8,0.3]}]. rect is [left, top, width, height], normalized 0–1 from the page's top-left. Crops must be inside the page and at least 0.01 wide/high. Include only verified crops from the matching PDF, with no answer keys or later-stage information. If unable to determine accurate crop coordinates, preserve the information as context text or tell me to attach/crop it manually.
+- If no PDF can be produced, omit sourcePdf, source.pages, and exhibits. Preserve citations in source.reference. The app can import a JSON-only exam.
+- Limits: 500 questions; 26 choices per question; 30 rows and 10 columns per matrix; 100 shared contexts; 20 exhibits per question; PDF up to 250 pages and 20 MB; JSON up to 5 MB.
+- Before delivering, parse the JSON and check every ID, key, context reference, question count, and PDF page reference. Structural validation does not establish clinical correctness; say what still needs checking.
+
+For PDFs intended for rules-based matrix extraction, use a clear question heading containing "Matrix", explicit "Select one answer in each row" or "Select all that apply in each row", and a table with "Row" as its first header. Render selectable text. Delimited tables such as "Row | Column one | Column two" with one complete row per line and blank/[ ] response cells are supported. A printed key may use one explicit line per row: "Question 5 matrix key: First row => Column one". Multiple columns use semicolons. The JSON remains the more dependable import path.

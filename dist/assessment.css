@@ -89,3 +89,20 @@
  .guided-review { padding:14px; }.guided-review select { flex-basis:100%; }
  .matrix-edit-line { gap:6px; }.matrix-edit-line .btn { padding:8px; }
 }
+
+.structured-callout { display:flex; gap:24px; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); padding:24px; border-radius:var(--radius); margin:24px 0; }
+.structured-callout h2 { font-size:1.2rem; margin:0 0 8px; }
+.structured-callout p { color:var(--muted); margin:0; max-width:640px; font-size:1rem; line-height:1.6; }
+.structured-callout .tool-actions { flex-shrink:0; flex-direction:column; align-items:stretch; }
+.structured-source-tools { margin-block:18px; }
+.original-json,.format-errors { white-space:pre-wrap; overflow-wrap:anywhere; font-size:.875rem; line-height:1.6; padding:16px; margin:0; font-family:ui-monospace,SFMono-Regular,monospace; }
+.original-json { background:#fff; color:var(--ink); }
+.format-errors { color:#852f2f; background:#fff4f3; max-height:45vh; overflow:auto; }
+.pdf-controls[hidden] { display:none; }
+.exam-checklist { max-height:35vh; overflow:auto; margin:18px 0; border:1px solid var(--line); padding:12px; }
+.exam-checklist details { padding:10px 0; border-bottom:1px solid var(--line); }
+.exam-checklist summary { cursor:pointer; font-weight:500; }
+.exam-checklist p { white-space:pre-wrap; }
+#creation-prompt { font-family:ui-monospace,SFMono-Regular,monospace; font-size:.875rem; margin-top:8px; }
+@media(max-width:1000px){.structured-callout { flex-direction:column; align-items:stretch; }.structured-callout .tool-actions { flex-direction:row; }}
+@media(max-width:520px){.structured-callout { padding:18px; }.structured-callout .tool-actions { flex-direction:column; }}

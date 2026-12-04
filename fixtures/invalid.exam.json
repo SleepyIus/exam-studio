@@ -1,0 +1,191 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Structured import \u2014 synthetic sample",
+  "instructions": "Use this nonclinical sample to check the import workflow. All content is synthetic.",
+  "contexts": [
+    {
+      "id": "case-a",
+      "title": "Shared information",
+      "text": "The sample lists the numbers 2, 3, and 4."
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "type": "single",
+      "prompt": "Which format stores an Exam Studio exam file?",
+      "choices": [
+        {
+          "id": "A",
+          "text": "JSON"
+        },
+        {
+          "id": "B",
+          "text": "MP3"
+        }
+      ],
+      "key": [
+        "A"
+      ],
+      "rationale": "The exam file contains structured JSON data.",
+      "source": {
+        "reference": "Synthetic example, question 1"
+      },
+      "keyConfirmed": true
+    },
+    {
+      "id": "q2",
+      "type": "multiple",
+      "prompt": "Select all even numbers in the shared information.",
+      "contextIds": [
+        "case-a"
+      ],
+      "choices": [
+        {
+          "id": "A",
+          "text": "2"
+        },
+        {
+          "id": "B",
+          "text": "3"
+        },
+        {
+          "id": "C",
+          "text": "4"
+        }
+      ],
+      "key": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "q3",
+      "type": "selectN",
+      "prompt": "Select two odd numbers.",
+      "selectCount": 2,
+      "choices": [
+        {
+          "id": "A",
+          "text": "1"
+        },
+        {
+          "id": "B",
+          "text": "2"
+        },
+        {
+          "id": "C",
+          "text": "3"
+        }
+      ],
+      "key": [
+        "A",
+        "C"
+      ]
+    },
+    {
+      "id": "q4",
+      "type": "numeric",
+      "prompt": "Calculate 2 multiplied by 3.",
+      "key": {
+        "value": "6",
+        "tolerance": 0
+      }
+    },
+    {
+      "id": "q5",
+      "type": "matrix",
+      "prompt": "Classify each number.",
+      "matrix": {
+        "mode": "single",
+        "columns": [
+          {
+            "id": "odd",
+            "text": "Odd"
+          },
+          {
+            "id": "even",
+            "text": "Even"
+          }
+        ],
+        "rows": [
+          {
+            "id": "r1",
+            "text": "3"
+          },
+          {
+            "id": "r2",
+            "text": "4"
+          }
+        ]
+      },
+      "key": {
+        "r1": [
+          "odd"
+        ],
+        "r2": [
+          "even"
+        ]
+      }
+    },
+    {
+      "id": "q6",
+      "type": "matrix",
+      "prompt": "Select every property that applies to each number.",
+      "matrix": {
+        "mode": "multiple",
+        "columns": [
+          {
+            "id": "positive",
+            "text": "Positive"
+          },
+          {
+            "id": "even",
+            "text": "Even"
+          },
+          {
+            "id": "odd",
+            "text": "Odd"
+          }
+        ],
+        "rows": [
+          {
+            "id": "r1",
+            "text": "2"
+          },
+          {
+            "id": "r2",
+            "text": "3"
+          }
+        ]
+      },
+      "key": {
+        "r1": [
+          "positive",
+          "even"
+        ],
+        "r2": [
+          "positive",
+          "odd"
+        ]
+      }
+    },
+    {
+      "id": "q7",
+      "type": "single",
+      "prompt": "Which study location do you prefer?",
+      "choices": [
+        {
+          "id": "A",
+          "text": "Library"
+        },
+        {
+          "id": "B",
+          "text": "Home"
+        }
+      ],
+      "key": null
+    }
+  ]
+}

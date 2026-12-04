@@ -1,3 +1,4 @@
+import {recognizeMatrix,matchMatrixKey} from './matrix-import.mjs';
 import {blankQuestion} from './core.mjs';
 
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
@@ -99,6 +100,14 @@ export function parseAnswerKey(input,options={}){
   if(furniture.test(text)||/^page \d+/i.test(text))continue;
   const sh=text.match(sectionHeading);if(sh){section=clean(text).toLowerCase();previous=null;continue;}
   if(keyHeading.test(text)){inRationale=/^(?:answer )?rationales|^explanations/i.test(text);previous=null;continue;}
+  const matrixRow=text.match(/^(?:Question|Q)\s*(\d{1,3})\s+matrix\s+key\s*:\s*(.+?)\s*=>\s*(.+)$/i);
+  if(matrixRow){
+   const n=numberId(matrixRow[1]),id=section?section+'::'+n:n,old=entries.get(id),row={row:matrixRow[2].trim(),columns:matrixRow[3].split(';').map(x=>x.trim())};
+   if(!old)entries.set(id,{number:n,sectionId:section,documentId:options.documentId||'',matrixRows:[row],sourcePage:line.page,rationale:'',origin:'matrix'});
+   else if(old.matrixRows)old.matrixRows.push(row);
+   else {old.conflict=true;issues.push('Conflicting key formats for matrix question '+n+'.');}
+   previous=entries.get(id);continue;
+  }
   // Reject bare times and ranges; neither supplies an explicit answer boundary.
   if(/^\d{1,3}\s*[-–]\s*\d{1,3}$/.test(text)||/^\d{1,2}:\d{2}(?:\s*[ap]m)?$/i.test(text)){unmatched.push(line);continue;}
   let m=text.match(/^(?:Question\s+|Q\s*)?(\d{1,3})\s*(?:[-|]\s*)?(?:Correct\s+)?Answer(?:s)?\s*:\s*([^|]+)(?:\|.*)?$/i);
@@ -137,7 +146,8 @@ export function applyKey(questions,key){
   const q=matches[0];q.keyStatus='supplied-unreadable';
   if(entry.conflict){q.answer=[];q.numericAnswer='';q.issues.push('Conflicting answer-key entries. Confirm manually.');continue;}
   if(entry.rationale)q.rationale=entry.rationale;
-  if(q.type==='matrix'){q.matrix.key={};q.issues.push('Matrix keys require manual row-by-row setup from the source.');continue;}
+  if(q.type==='matrix'){const candidate=matchMatrixKey(q.matrix,entry.matrixRows);q.matrix.key=candidate||{};q.keySourcePage=entry.sourcePage;if(candidate)q.keyStatus='candidate';else q.issues.push('Matrix key rows or columns could not be matched completely. Set up the key from the source.');continue;}
+  if(entry.matrixRows){q.issues.push('A matrix key was supplied for a question that is not a recognized matrix.');continue;}
   if(q.type==='unsupported'){q.issues.push('A supplied key belongs to an unsupported interaction. Check it in the source.');continue;}
   if(entry.answer){if(q.type==='numeric'){q.issues.push('Letter answer key conflicts with numeric question.');continue;}q.answer=entry.answer;}
   if(entry.numericAnswer!==undefined){if(q.options.length){q.issues.push('Numeric answer key conflicts with answer choices.');continue;}q.type='numeric';q.numericAnswer=entry.numericAnswer;}
@@ -187,6 +197,12 @@ export function parseExam(pages,settings={}){
    const following=lines.slice(index+1,index+18).filter(l=>l.page===line.page||l.page===line.page+1);
    if((!h.body&&!following.some(l=>choiceStart.test(l.text)))||line.x>line.width*.35||(q&&Number(h.number)!==Number(q.number)+1&&!h.body))h=null;
   }
+  if(h&&q&&!isStrong(h)&&/\bmatrix\b/i.test(q.sourceType+' '+q.prompt)){
+   const cells=text.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|');
+   const pipeRow=cells.length>=3&&cells.slice(1).every(c=>/^(?:\[\s*\]|[○◯☐□]|[-–—])?$/.test(c.trim()));
+   const alignedRow=lines.slice(index+1,index+11).some(l=>l.page===line.page&&Math.abs(l.y-line.y)<2.5&&/^(?:\[\s*\]|[○◯☐□])$/.test(l.text.trim()));
+   if(pipeRow||alignedRow)h=null;
+  }
   if(h&&state==='intro'&&!isStrong(h)&&Number(h.number)!==1)h=null;
   if(h){
    mode??=h.style;state='questions';q=blankQuestion(h.number);q.options=[];q.documentId=documentId;q.sectionId=sectionId;q.sectionTitle=sectionTitle;
@@ -228,6 +244,11 @@ export function parseExam(pages,settings={}){
   if(item.pages.length>2)item.issues.push('Content spans more than two pages. Check the ending boundary.');
   item.prompt=item.prompt.trim();delete item.lastY;
   if(keySeen&&item.keyStatus==='absent')item.keyStatus='supplied-unmatched';
+ }
+ for(const item of questions){
+  const recognized=recognizeMatrix(item,coverage,pages);
+  if(recognized?.matrix){item.type='matrix';item.sourcePrompt=item.prompt;item.prompt=recognized.prompt;item.matrix=recognized.matrix;item.options=[];item.answer=[];item.numericAnswer='';item.matrixImportRule=recognized.rule;item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank'));item.issues.push('Matrix rows and columns were reconstructed. Verify every cell and supplied key against the source.');}
+  else if(recognized?.reason)item.issues.push(recognized.reason);
  }
  const seen=new Set();for(const item of questions){if(seen.has(item.identity)){warnings.push('Duplicate question identity '+item.number+'. A section or boundary may be missing.');item.issues.push('Duplicate question number within this section.');}seen.add(item.identity);}
  const key=parseAnswerKey(keyLines,{documentId});warnings.push(...applyKey(questions,key));
