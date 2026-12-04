@@ -91,3 +91,18 @@ Browser observations using the existing synthetic sample:
 - The selector worked with the keyboard. Native and ATI layouts fit a 390px viewport without horizontal overflow; the temporary viewport override was reset.
 - Library, import review, active practice, and results used the selected appearance. The prior 5/5 result and ungraded-question status were preserved.
 - No browser console errors were captured. Screenshots show both practice appearances using synthetic material.
+
+## Matrix, guided review, and revised ATI assessment — December 3, 2026
+
+`node --test tests/*.test.mjs`: **67 passed, 0 failed**. The 18 new checks cover matrix whole-question grading, exact multi-selection sets, incomplete answers, missing/unconfirmed/partial keys, stable row/column deletion, malformed backup rejection, source/attempt round trips, review priority and completion, orphan source blocks, coordinate highlights and legacy fallback, and the continued manual-setup requirement for PDF matrices. Syntax checks passed.
+
+Browser verification on localhost used synthetic content only:
+
+- The matrix demo displayed its original question page and separate source-key page. Adding an unkeyed third row prevented confirmation; removing it preserved the other row keys. Confirmation advanced to the next pending question.
+- Both matrix interaction modes accepted responses. A partial response stayed incomplete. Switching to Native and back preserved the selected response. Save/reload/resume retained all checked cells and question position. Submission produced the expected 2/2 score.
+- Export and restore created a separate matrix exam with two confirmed keys, source PDF, and its 100% completed attempt.
+- Fresh PDF.js import of the existing six-question sample produced a prioritized queue, including its deliberately unkeyed preference question and unassigned introductory text. Next-to-review navigated to the correct source page and highlighted the prompt and choices. Reviewed extra text left the queue; question confirmations and coverage acknowledgement enabled practice.
+- ATI multiple-choice appearance was visually checked against the public ATI guide: red top rule, white header/question area, dotted divider, simple radio controls, compact flag/navigation controls, and gray Continue. Native still uses the original theme.
+- At 390px, the assessment and question navigator fit the viewport; measured document width and scroll width were both 390px. The temporary override and disabled browser cache were reset after checks. No browser console errors were captured.
+
+The two-page nonclinical PDF is reproducible with `tests/make_matrix_fixture.py`; both pages were visually inspected. Matrix UI support does not imply automatic PDF table recognition. This update does not repeat the private 94-file corpus evaluation or claim official ATI scoring, clinical validity, scan support, or universal import fidelity.

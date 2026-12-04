@@ -1,5 +1,6 @@
+import {validMatrix,validMatrixResponse,completeMatrix,matrixIssues,matrixMatches} from './matrix.mjs';
 import {cropValid,validateRules,validateProfiles} from './review.mjs';
-export const TYPES = {single:'Multiple choice',multiple:'Select all that apply',selectN:'Select a number',numeric:'Numeric answer',unsupported:'Needs manual setup'};
+export const TYPES = {single:'Multiple choice',multiple:'Select all that apply',selectN:'Select a number',numeric:'Numeric answer',matrix:'Matrix / grid',unsupported:'Needs manual setup'};
 export const uid = () => globalThis.crypto.randomUUID();
 export function blankQuestion(number = 1) {
   return {id:uid(),number:String(number),type:'single',prompt:'',context:'',options:[{label:'A',text:''},{label:'B',text:''}],answer:[],numericAnswer:'',tolerance:0,selectCount:2,rationale:'',pages:[],issues:[],reviewed:false,keyConfirmed:false};
@@ -8,7 +9,8 @@ export function issuesFor(q) {
   const issues=[];
   if(!q.prompt.trim()) issues.push('Question text is empty.');
   if(q.type==='unsupported') issues.push('Choose a supported format or remove this question from this prototype.');
-  if(q.type!=='numeric' && q.type!=='unsupported') {
+  if(q.type==='matrix') issues.push(...matrixIssues(q.matrix));
+  if(q.type!=='numeric' && q.type!=='matrix' && q.type!=='unsupported') {
     if(q.options.length<2) issues.push('Add at least two choices.');
     if(q.options.some(o=>!o.text.trim())) issues.push('A choice is empty.');
     if(new Set(q.options.map(o=>o.label)).size!==q.options.length) issues.push('Choice labels are duplicated.');
@@ -25,11 +27,12 @@ export function issuesFor(q) {
   return issues;
 }
 export function isFiniteNumber(v) {return typeof v==='number'?Number.isFinite(v):typeof v==='string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim()) && Number.isFinite(Number(v));}
-export function hasKey(q) {return q.keyConfirmed && (q.type==='numeric'?isFiniteNumber(q.numericAnswer):q.answer.length>0) && issuesFor(q).length===0;}
-export function answered(q,v) {return q.type==='numeric'?isFiniteNumber(v):Array.isArray(v)&&v.length>0;}
+export function hasKey(q) {return q.keyConfirmed && (q.type==='matrix'?completeMatrix(q.matrix,q.matrix?.key):q.type==='numeric'?isFiniteNumber(q.numericAnswer):q.answer.length>0) && issuesFor(q).length===0;}
+export function answered(q,v) {return q.type==='matrix'?completeMatrix(q.matrix,v):q.type==='numeric'?isFiniteNumber(v):Array.isArray(v)&&v.length>0;}
 export function scoreQuestion(q,v) {
   if(!hasKey(q)) return 'ungraded';
   if(!answered(q,v)) return 'unanswered';
+  if(q.type==='matrix') return matrixMatches(q.matrix,v)?'correct':'incorrect';
   if(q.type==='numeric') return Math.abs(Number(v)-Number(q.numericAnswer))<=q.tolerance+Number.EPSILON*Math.max(1,Math.abs(Number(q.numericAnswer)))*4?'correct':'incorrect';
   return v.length===q.answer.length && new Set(v).size===v.length && q.answer.every(a=>v.includes(a))?'correct':'incorrect';
 }
@@ -49,6 +52,7 @@ export function validateBackup(data) {
       if(typeof q.id!=='string'||!Object.hasOwn(TYPES,q.type)||typeof q.prompt!=='string'||typeof q.rationale!=='string'||typeof q.context!=='string'||!Array.isArray(q.options)||q.options.length>26||!Array.isArray(q.answer)||!Array.isArray(q.pages)||!Array.isArray(q.issues)) throw Error('A question in this backup is invalid.');
       if(q.options.some(o=>typeof o.label!=='string'||typeof o.text!=='string')||q.answer.some(a=>typeof a!=='string')||q.issues.some(a=>typeof a!=='string')||q.pages.some(p=>!Number.isInteger(p)||p<1)) throw Error('Invalid question data in backup.');
       if(!['string','number'].includes(typeof q.numericAnswer)||typeof q.keyConfirmed!=='boolean'||typeof q.reviewed!=='boolean'||!(q.tolerance===null||Number.isFinite(q.tolerance))||!(q.selectCount===null||Number.isInteger(q.selectCount))) throw Error('Invalid answer settings in backup.');
+      if((q.type==='matrix'||q.matrix!==undefined)&&!validMatrix(q.matrix))throw Error('Invalid matrix settings in backup.');
       if(q.contextIds!==undefined&&(!Array.isArray(q.contextIds)||q.contextIds.some(id=>typeof id!=='string'||!e.contexts?.some(c=>c.id===id))))throw Error('Invalid shared information reference.');
       if(q.exhibits!==undefined&&(!Array.isArray(q.exhibits)||q.exhibits.length>20||q.exhibits.some(x=>!Number.isInteger(x.page)||x.page<1||x.page>250||typeof x.title!=='string'||!cropValid(x.rect))))throw Error('Invalid exhibit crop in backup.');
       if(q.exhibitCrop!==undefined&&!cropValid(q.exhibitCrop))throw Error('Invalid exhibit crop in backup.');
@@ -64,7 +68,7 @@ export function validateBackup(data) {
       if(!a.answers||typeof a.answers!=='object'||Array.isArray(a.answers)||!Array.isArray(a.flags)||a.flags.some(id=>!ids.has(id))||!Number.isInteger(a.position)||a.position<0||a.position>=e.questions.length||!Number.isFinite(a.startedAt)||(a.finishedAt!==undefined&&!Number.isFinite(a.finishedAt))) throw Error('Invalid saved attempt in backup.');
       for(const [id,value] of Object.entries(a.answers)) {
         const q=e.questions.find(q=>q.id===id);
-        if(!q||(q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');
+        if(!q||(q.type==='matrix'?!validMatrixResponse(q.matrix,value):q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');
       }
     }
     if(e.history!==undefined&&(!Array.isArray(e.history)||e.history.length>20||e.history.some(h=>!Number.isFinite(h.finishedAt)||!Number.isInteger(h.correct)||!Number.isInteger(h.graded)||h.correct<0||h.graded<h.correct||!(h.percent===null||Number.isFinite(h.percent)&&h.percent>=0&&h.percent<=100)))) throw Error('Invalid score history in backup.');

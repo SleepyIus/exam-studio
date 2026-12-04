@@ -39,7 +39,7 @@ Show responses and key-based results. Preserve source rationales. Leave question
 - Select a specified number of answers.
 - Numeric entry.
 
-Later additions: matrix/grid, drop-down, ordering, drag-and-drop, text/table highlighting, hot spots, bow-ties, and automatic case-study/trend reconstruction. These remain planned. Shared case text and cropped exhibits can now be linked manually to selected questions.
+Matrix/grid was added in the later update below, with manual setup. Later additions: drop-down, ordering, drag-and-drop, text/table highlighting, hot spots, bow-ties, and automatic case-study/trend reconstruction. These remain planned. Shared case text and cropped exhibits can now be linked manually to selected questions.
 
 ## Rules and validation
 
@@ -79,7 +79,7 @@ Eighteen automated checks passed using synthetic material during implementation.
 ## Next iteration
 
 1. Keep expanding independent field-level references across layout families; matching question counts alone is not sufficient.
-2. Prioritize additional interaction controls separately from automatic PDF recognition: matrix, ordering, drop-down, and bow-tie need explicit data models and grading decisions.
+2. Prioritize additional interaction controls separately from automatic PDF recognition: ordering, drop-down, and bow-tie need explicit data models and grading decisions; matrix now has a manual setup model.
 3. Improve incomplete or ambiguous multi-exam keys, table/exhibit associations, and case-stage boundaries using synthetic regression fixtures based on observed structures.
 4. Consider local OCR, offline installation, and synchronization only as separately scoped features; no AI calls are required by this prototype.
 
@@ -149,7 +149,7 @@ Implemented the requested improvements in the existing static app, retaining its
 - Structural parser improvements for observed heading families, matrix rows, cover counts, wrapped numbers, checkbox labels, answer sheets, furniture, table keys, and supplied rationales. Unreadable structured keys remain separate from neighboring rationales.
 - Synthetic regression coverage expanded from 18 to 49 checks. Independent replay of 94 retained files and four full-field comparisons is saved separately under `samples/evaluation/improvement-01/`.
 
-The current player still supports only multiple choice, SATA, select-N, and numeric entry. A preserved/flagged advanced question is not an implemented advanced interaction. The 92/92 expected-count result is not a universal import guarantee or a fully-clean conversion result. Full rationale/exhibit fidelity and clinical correctness were not audited across the corpus.
+At this checkpoint, the player supported multiple choice, SATA, select-N, and numeric entry. Matrix support was added in the later update below. A preserved/flagged advanced question is not an implemented advanced interaction. The 92/92 expected-count result is not a universal import guarantee or a fully-clean conversion result. Full rationale/exhibit fidelity and clinical correctness were not audited across the corpus.
 
 ## Native and ATI themes — December 3, 2026
 
@@ -160,3 +160,14 @@ Themes share the same app, content, scoring and interaction controls. Switching 
 The ATI appearance is inspired by the assessment example in ATI's student help, not a pixel-identical reproduction or a change to supported question formats/scoring. Reference: https://nextgen.atitesting.com/Product%20Help/Student%20Help/start_the_assessment.html
 
 Validation: the existing 49 checks pass. Browser checks cover both themes, saved preference/reload, unchanged review text and selected/numeric answers, keyboard selection, library/review/practice/results, and a 390px layout without horizontal overflow. Private audience and locally processed PDFs are preserved.
+
+## Matrix, guided review, and assessment layout — December 3, 2026
+
+Implemented the next agreed pair of improvements and the user's clarification that ATI means the screen used while taking an assessment:
+
+- Manual matrix editor, single/multiple selection per row, stable row/column IDs, answer confirmation, exact-match whole-question grading, and backup validation. Incomplete responses count as unanswered; missing/unconfirmed keys remain ungraded. Partial keys block confirmation until completed or cleared. Basic attached keys never automatically populate matrix keys.
+- Prioritized guided review tasks, automatic advancement to pending questions after confirmation, source-block tasks, and PDF coordinate highlights. No automatic confirmations or invented corrections.
+- White assessment workspace, red top line, patterned divider, simple answer controls, top Flag/Questions controls, and gray Continue navigation. Native remains available without resetting in-progress answers. The screen truthfully identifies this as untimed practice; official ATI timing and partial-credit scoring are not implemented.
+- Separate synthetic matrix demo with its source key on page 2. This is preconfigured demonstration data, not evidence of automatic table recognition.
+
+Validation: 67 automated checks pass. Browser checks covered both matrix modes, incomplete key rejection, row removal, confirmations, Native/ATI switching, save/reload/resume, 2/2 scoring, export/restore, the guided queue, source highlights, and phone layout. No new real-corpus accuracy claim is made. Next interaction work remains ordering, drop-down, and bow-tie, separately from recognition.

@@ -132,11 +132,12 @@ export function applyKey(questions,key){
  const warnings=[...key.issues];
  for(const [id,entry] of key.entries){
   const number=entry.number||numberId(id),matches=questions.filter(q=>numberId(q.number)===number&&(!entry.sectionId||q.sectionId===entry.sectionId)&&(!entry.documentId||q.documentId===entry.documentId));
-  for(const q of matches){q.keyConfirmed=false;q.reviewed=false;}
+  for(const q of matches){q.keyConfirmed=false;q.reviewed=false;if(q.type==='matrix')q.matrix.key={};}
   if(matches.length!==1){warnings.push(`Key entry ${number} does not match exactly one question${entry.sectionId?' in '+entry.sectionId:''}.`);continue;}
   const q=matches[0];q.keyStatus='supplied-unreadable';
   if(entry.conflict){q.answer=[];q.numericAnswer='';q.issues.push('Conflicting answer-key entries. Confirm manually.');continue;}
   if(entry.rationale)q.rationale=entry.rationale;
+  if(q.type==='matrix'){q.matrix.key={};q.issues.push('Matrix keys require manual row-by-row setup from the source.');continue;}
   if(q.type==='unsupported'){q.issues.push('A supplied key belongs to an unsupported interaction. Check it in the source.');continue;}
   if(entry.answer){if(q.type==='numeric'){q.issues.push('Letter answer key conflicts with numeric question.');continue;}q.answer=entry.answer;}
   if(entry.numericAnswer!==undefined){if(q.options.length){q.issues.push('Numeric answer key conflicts with answer choices.');continue;}q.type='numeric';q.numericAnswer=entry.numericAnswer;}
@@ -149,7 +150,7 @@ export function applyKey(questions,key){
 export function parseExam(pages,settings={}){
  const {lines,columnPages,ignored}=linesFromPages(pages,settings),questions=[],warnings=[],keyLines=[],coverage=[];
  const documentId=settings.documentId||'local-document';let state='intro',q=null,part='prompt',mode=null,sectionId='',sectionTitle='',keySeen=false,pendingContext=[];
- const mark=(line,role,reason='',question=q)=>coverage.push({id:line.id,page:line.page,text:line.text,x:line.x,y:line.y,role,reason,questionId:question?.id||null});
+ const mark=(line,role,reason='',question=q)=>coverage.push({id:line.id,page:line.page,text:line.text,x:line.x,y:line.y,w:line.end-line.x,h:line.h,role,reason,questionId:question?.id||null});
  for(const line of ignored)mark(line,'furniture',line.reason,null);
  const isStrong=h=>h&&['word','slash'].includes(h.style);
  const chosenStyle=settings.numberingStyle||'auto';

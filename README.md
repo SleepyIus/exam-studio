@@ -10,21 +10,22 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 
 - Import selectable-text PDFs up to 20 MB and 250 pages; optionally attach a separate answer-key PDF.
 - Review and edit prompts, choices, types, keys, supplied rationales, and supporting information alongside the source PDF. Add, remove, split, or merge questions; crop source-page exhibits and share them with selected questions.
-- Practice multiple choice, select all that apply, select a specified number, and numeric entry. Flag questions, navigate, save and resume, submit, review results, and retake.
+- Practice multiple choice, select all that apply, select a specified number, numeric entry, and manually configured matrix/grid questions. Flag questions, navigate, save and resume, submit, review results, and retake.
 - Save exams, source PDFs, current attempts, and recent score summaries in this browser. Export and restore JSON backups as separate copies.
+- Work through a guided review queue that prioritizes invalid questions and import warnings, then routine confirmations. New imports highlight the selected question or text block in the PDF.
 - Inspect every extracted text block in source coverage, including excluded lines, answer material, and unassigned content. Confirm coverage before practice.
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
-- Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI provides a blue-and-gray assessment appearance with standard answer controls and a focused practice workspace.
+- Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses an assessment-taking layout with a red top rule, white question area, simple answer controls, compact question navigation, and gray Continue buttons.
 - Try the built-in synthetic sample to explore the complete workflow.
 
-Every question and the source-coverage report require review before practice. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice scoring is exact match, one point per question; numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
+Every question and the source-coverage report require review before practice. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice and matrix scoring use exact matching, one point per question; every matrix row must match, with incomplete rows counted as unanswered. A partial matrix key must be completed or cleared before confirmation. Numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
 
 ## What automatic import can and cannot do
 
 The importer combines numbering, choice labels, indentation, page coordinates, repeated-header removal, instruction phrases, and answer-key references. Synthetic examples cover one and two columns, wrapped choices, page boundaries, inline choices, and different numbering styles.
 
-Supporting an interaction does not guarantee that every PDF containing it will be recognized correctly. Scanned PDFs have no OCR in this prototype and require manual entry. Matrix/grid, bow-tie, ordering, drag-and-drop, drop-down, hot-spot, highlighting, and automatic reconstruction of linked NGN case studies are not implemented. Shared text and source exhibits can be linked manually to selected questions. Detection of advanced formats is also heuristic. Tables and images are preserved in the source PDF; exhibits can be attached as full pages or manually cropped rectangles, with up to 20 exhibits per question. Automatic chart/table interpretation is not implemented. Check that an exhibit page does not reveal answers.
+Supporting an interaction does not guarantee that every PDF containing it will be recognized correctly. Scanned PDFs have no OCR in this prototype and require manual entry. Matrix/grid interactions support one or several selections per row, but PDF rows, columns, and keys require manual setup. Bow-tie, ordering, drag-and-drop, drop-down, hot-spot, highlighting, and automatic reconstruction of linked NGN case studies are not implemented. Shared text and source exhibits can be linked manually to selected questions. Detection of advanced formats is also heuristic. Tables and images are preserved in the source PDF; exhibits can be attached as full pages or manually cropped rectangles, with up to 20 exhibits per question. Automatic chart/table interpretation is not implemented. Check that an exhibit page does not reveal answers.
 
 The first private evaluation batch covered 12 real sample files. None converted completely cleanly: 3 needed minor cleanup, 6 had major recognition/key failures, 2 contained unsupported/mixed interactions, and 1 exceeded the size limit. After source-scope review, only 6 of those files are retained, 4 are excluded, and 2 need authorship confirmation. The original results remain historical evidence; their aggregate is not an intended-workflow accuracy measure. Always compare imports with their sources; complex layouts can require substantial correction. See `samples/evaluation/batch-01/report.txt` and `samples/curated-ai-exams/batch-01-scope.json` for the private evidence.
 
@@ -52,7 +53,7 @@ Use **Export backup** to retain questions, keys, original PDFs, source coverage,
 node --test tests/*.test.mjs
 ```
 
-49 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all four interactions, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
+67 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 
@@ -99,3 +100,11 @@ Replaying the retained baseline PDF.js geometry recovers the expected question c
 Independent full-field comparisons on four conventional 80-question versions now match all **320 numbers/prompts/choice sets/types** and all **240 supplied letter-key associations**. All 240 supplied rationale bodies are present; their clinical correctness and complete body fidelity were not assessed. The standalone pediatric key yields 85 basic candidates and two explicitly unreadable structured keys. The multi-exam rationale companion still needs manual source identification. All automatically imported keys remain unconfirmed.
 
 Private details: `samples/evaluation/improvement-01/report.txt`. Advanced interactions, scans/OCR, automatic exhibit selection, universal layout recognition, and clinical validation remain outside this update.
+
+## Matrix and assessment update — December 3, 2026
+
+Use **Try a matrix** for a preconfigured, nonclinical two-question demo with a source PDF and separate key page. For an imported matrix, choose **Matrix / grid**, transcribe its columns and rows, and enter the supplied row keys. Limits: 30 rows and 10 columns per question. Single-selection mode uses radio buttons; multiple-selection mode uses checkboxes. Every row requires at least one answer. Rows and columns have stable identities so deletion does not shift key associations. Source text, exhibits, saved attempts, results, and backups remain available. Changing the selection mode clears the matrix key for review.
+
+The guided review queue does not certify accuracy. It brings validation failures, source warnings, and unassigned material forward; every question still needs confirmation. Source highlights are available for newly imported/rebuilt coverage with coordinates. Older backups remain usable with page-only navigation. Rebuilding an import resets manual corrections after preview and confirmation.
+
+The ATI theme now targets the assessment-taking screen, using ATI's public [Video Case Studies student guide](https://www.atitesting.com/docs/default-source/product-integration/video-case-studies/video-case-studies-2-0-student-quick-guide.pdf), page 2, as a visual reference. It remains an independent, untimed practice tool with its own branding and scoring. Native is retained, and switching themes preserves answers.
