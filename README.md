@@ -1,6 +1,6 @@
 # Practice Exam Studio
 
-A reusable, browser-based practice-exam tool. Import a PDF or a structured exam JSON file, check the questions beside the original, and take a clean interactive exam. Parsing uses local rules and validation: no AI service, model, API key, or AI usage fee.
+A reusable, browser-based practice-exam tool. Import a PDF or a structured exam JSON file, choose your practice settings, and start a clean interactive exam with answers hidden. Parsing uses local rules and validation: no AI service, model, API key, or AI usage fee.
 
 The intended sources are nursing practice exams that the user and classmates create or assemble with different AI tools. Layouts can differ between tools and between creators using the same tool. AI-assisted source creation does not change the requirement that this app's importer use rules and validation without model calls.
 
@@ -16,18 +16,18 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 
 - Import selectable-text PDFs up to 20 MB and 250 pages; optionally attach a separate answer-key PDF.
 - Import validated `exam-studio-exam` v1 JSON files up to 5 MB. Get a reusable creation prompt, example, and format specification directly from the library. Attach the matching PDF when the file references its pages or crops.
-- Review and edit prompts, choices, types, keys, supplied rationales, and supporting information alongside the source PDF. Add, remove, split, or merge questions; crop source-page exhibits and share them with selected questions.
+- Start from a short setup screen; question content, answer keys, rationales, and the source PDF stay out of this screen. Optional **Fix import** lets you edit prompts, choices, types, keys, supplied rationales, and supporting information. Reveal the source PDF or answer key explicitly when needed. Add, remove, split, or merge questions; crop source-page exhibits and share them with selected questions.
 - Practice multiple choice, select all that apply, select a specified number, numeric entry, and matrix/grid questions (structured import, clear PDF tables, or manual setup). Flag questions, navigate, save and resume, submit, review results, and retake.
 - Save exams, source PDFs, current attempts, and recent score summaries in this browser. Export and restore JSON backups as separate copies.
-- Work through a guided review queue that prioritizes invalid questions and import warnings, then routine confirmations. New imports highlight the selected question or text block in the PDF.
-- Inspect every extracted text block in source coverage, including excluded lines, answer material, and unassigned content. Confirm coverage before practice.
+- Optionally work through a guided review queue that prioritizes invalid questions and import warnings, then routine confirmations. New imports highlight the selected question or text block in the PDF.
+- Inspect every extracted text block in source coverage, including excluded lines, answer material, and unassigned content. Coverage review is optional and lives under **Fix import → Advanced import tools**, after explicitly showing the source.
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
 - Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses the orange direction clarified by the user: an orange assessment header and Continue button, white question area, neutral gray controls, compact question navigation, and orange accents throughout the library and review screens.
 - Choose optional answer-choice and matrix-row shuffling before a new attempt. Review order exceptions and confirm independent matrix rows; saved attempts retain their exact display order.
 - Try the built-in synthetic sample to explore the complete workflow.
 
-Every question requires review before practice; PDF imports also require source-coverage review. Structured files offer an explicit whole-exam confirmation after checking all questions and supplied keys. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice and matrix scoring use exact matching, one point per question; every matrix row must match, with incomplete rows counted as unanswered. A partial matrix key must be completed or cleared before confirmation. Numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
+The default flow is **import → setup → practice**. No question-by-question or source-coverage checklist is required. Structurally incomplete or unsupported questions stay saved; starting the usable subset requires explicitly choosing to leave the others for later. New attempts score against usable supplied keys and show **Unverified score** whenever any graded key has not been checked. Missing, conflicting, unreadable, invalid, or partial matrix keys remain ungraded. **More options → Use checked keys only** retains the stricter mode. Legacy attempts retain their original grading behavior. Import and practice never mark a key as confirmed; checking a key remains a separate, optional editor action. The app never creates clinical answers or rationales. Choice and matrix scoring use exact matching, one point per question; every matrix row must match, with incomplete rows counted as unanswered. A partial matrix key must be completed or cleared before confirmation. Numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
 
 ## What automatic import can and cannot do
 
@@ -113,20 +113,20 @@ Private details: `samples/evaluation/improvement-01/report.txt`. Advanced intera
 
 Use **Try a matrix** for a preconfigured, nonclinical two-question demo with a source PDF and separate key page. When an imported matrix cannot be reconstructed reliably, choose **Matrix / grid**, transcribe its columns and rows, and enter the supplied row keys. Limits: 30 rows and 10 columns per question. Single-selection mode uses radio buttons; multiple-selection mode uses checkboxes. Every row requires at least one answer. Rows and columns have stable identities so deletion does not shift key associations. Source text, exhibits, saved attempts, results, and backups remain available. Changing the selection mode clears the matrix key for review.
 
-The guided review queue does not certify accuracy. It brings validation failures, source warnings, and unassigned material forward; every question still needs confirmation. Source highlights are available for newly imported/rebuilt coverage with coordinates. Older backups remain usable with page-only navigation. Rebuilding an import resets manual corrections after preview and confirmation.
+The optional guided review queue does not certify accuracy. It brings validation failures, source warnings, and unassigned material forward; completing this queue is no longer a prerequisite for practice. Source highlights are available for newly imported/rebuilt coverage with coordinates. Older backups remain usable with page-only navigation. Rebuilding an import resets manual corrections after preview and confirmation.
 
 The ATI theme now targets the assessment-taking screen, using ATI's public [Video Case Studies student guide](https://www.atitesting.com/docs/default-source/product-integration/video-case-studies/video-case-studies-2-0-student-quick-guide.pdf), page 2, as a visual reference. It remains an independent, untimed practice tool with its own branding and scoring. Native is retained, and switching themes preserves answers.
 
 
 ## Structured import and PDF matrices — December 3, 2026
 
-For exams you create with an AI tool, use **Get creation prompt** in the library. Ask that tool for both a readable PDF and its matching `.exam.json` file. Choose the JSON in **Choose a file**, attach the corresponding PDF when requested, and review the result. **Confirm checked exam** requires an explicit acknowledgement that you checked every question and supplied key. You can still review and confirm questions individually. The importer itself makes no AI calls.
+For exams you create with an AI tool, use **Get creation prompt** in the library. Ask that tool for both a readable PDF and its matching `.exam.json` file. Choose the JSON in **Choose a file**, attach the corresponding PDF when requested, and continue to practice setup. The optional **Confirm checked exam** action requires an explicit acknowledgement that you checked every question and supplied key. You can still review and confirm questions individually. The importer itself makes no AI calls.
 
 The structured contract preserves question types, prompts, choices, supplied keys/rationales, instructions, citations, shared case-stage links, and verified PDF exhibit crops. Unknown fields, invalid keys, duplicate or missing IDs, unsupported types, and invalid crop/page references are rejected before saving. An optional real SHA-256 fingerprint verifies the PDF attachment; a filename alone does not verify matching content. Incorrect attachments can be retried or cancelled without creating a partial exam. A JSON-only exam is allowed when it has no PDF page/exhibit references. Authoring files and saved backups use different formats: use **Restore backup** for backups.
 
 **Try an exam file** demonstrates all five interaction families with seven nonclinical questions, including both matrix modes and one unkeyed question. `dist/exam-file.schema.json` and `dist/creation-prompt.txt` document the contract. Structured import reduces layout guessing; it does not verify clinical correctness or guarantee that an external AI follows the requested format.
 
-Clear PDF matrix extraction retains the original source text and coverage, requires visual review of every reconstructed cell, and never treats a printed selection mark as a confirmed key. This update was checked with synthetic PDFs and browser sessions. It does not add OCR, ordering, drop-down, bow-tie, or universal automatic interpretation, and it does not claim a new success rate across the private real-exam collection.
+Clear PDF matrix extraction retains the original source text and coverage and never treats a printed selection mark as a confirmed key. Visual review is available for uncertain cells; automatic checks do not certify reconstruction accuracy. This update was checked with synthetic PDFs and browser sessions. It does not add OCR, ordering, drop-down, bow-tie, or universal automatic interpretation, and it does not claim a new success rate across the private real-exam collection.
 
 
 ## Orange ATI theme refinement — December 3, 2026
@@ -138,13 +138,13 @@ ATI styles are consolidated in `dist/themes.css`; shared matrix/review styles re
 
 ## Optional practice shuffling — December 3, 2026
 
-**Start practice**, **Start exam**, and **Practice again** open a setup dialog with **Shuffle answer choices** and **Shuffle matrix rows**, both initially off. It shows eligible counts, the resulting scope, and reasons questions must keep their order. Cancelling preserves the existing attempt/results. **Resume exam** keeps the saved order without opening setup again.
+**Open exam** and **Practice again** open a setup page with **Shuffle answer choices**, initially off when eligible choices exist. **More options** contains independent matrix-row shuffling when eligible. Leaving setup preserves the existing attempt/results; a new attempt is created only when Start is clicked. **Resume exam** keeps the saved order without opening setup again.
 
-Single-choice, SATA, and select-N questions can shuffle while their original choice labels remain the scoring identities. Display letters run A–Z in shuffled order. Results show both attempt and source labels; supplied rationales remain unchanged with a label map alongside them. ATI and Native both display choice letters. The source question/choice arrays, keys, selection limits, question order, and case-stage links remain unchanged. Missing or unconfirmed keys remain ungraded.
+Single-choice, SATA, and select-N questions can shuffle while their original choice labels remain the scoring identities. Display letters run A–Z in shuffled order. Results show both attempt and source labels; supplied rationales remain unchanged with a label map alongside them. ATI and Native both display choice letters. The source question/choice arrays, keys, selection limits, question order, and case-stage links remain unchanged. Missing or unusable keys remain ungraded; new attempts may use unchecked supplied keys with an Unverified label.
 
 Rules keep detected positional/letter references (such as “All of the above” and “Both A and C”), recognized scales/ranges, and questions with attached exhibits in source order. These conservative checks are not proof that every other question is independent. During review, use **Keep original choice order for this question** for additional dependencies, including references from other questions or source images.
 
-Matrix columns never shuffle. To make rows eligible, check **These rows are independent and may be shuffled** during question review, then confirm the question/key. Leave it unchecked for sequences, grouped rows, or dependencies. Detected sequence wording still prevents shuffling. Content edits clear this independence confirmation; ordinary review confirmation does not imply independence.
+Matrix columns never shuffle. To make rows eligible, check **These rows are independent and may be shuffled** during question review, then save the question. Leave it unchecked for sequences, grouped rows, or dependencies. Detected sequence wording still prevents shuffling. Content edits clear this independence confirmation; ordinary review confirmation does not imply independence.
 
 Each new attempt stores its settings and exact choice/row permutations. Navigation, theme changes, reload/resume, results, and backup/restore use those saved permutations. Old attempts/backups retain original order. Invalid or incomplete saved permutations are rejected. A retake generates another random order when enabled; repeating a previous order by chance is possible. No AI calls, matrix-column shuffling, question-order shuffling, or new bow-tie interaction is included.
 
@@ -158,3 +158,12 @@ The importer now recognizes more answer-section headings and numbered review rat
 All 92 exam versions still recover their expected counts, and every imported key remains unconfirmed. Real matrices, images, case-scope associations, numeric units and the remaining layout families still need deeper review. No clinical validation is implied. The private report is `samples/evaluation/fidelity-02/report.txt`; public tests use synthetic material only.
 
 Saved exams retain their existing content. Reimport a PDF to make a separate improved draft, or export a backup before using **Import rules → Preview import → Apply rebuilt draft**, which replaces edits and confirmations. The updated code is published to the existing private Site and backed up to the public GitHub repository.
+
+
+## Simpler practice setup — December 3, 2026
+
+The default import-review page has been replaced with a compact practice setup: exam name, question count, optional choice shuffling, and **Start practice**. Key controls, rationales, source text, coverage tools, and detailed editing are absent from setup. **Fix import** is optional, with separate **Show source PDF / file** and **Show answers & explanations** controls. Opening the source can expose answers embedded in the original file. Attached exhibits or incorrectly extracted question text may also contain source answers; hiding the key is not automatic source redaction.
+
+The user explicitly chose scores based on usable supplied keys, clearly labeled **Unverified**, to avoid pre-exam answer inspection. This supersedes the original mandatory review and confirmed-key-only policy for new attempts. Confirmation flags stay unchanged; results, saved history, and backups retain the scoring mode and unverified status. A chosen subset retains stable source identities, saved choice/row order, and excluded originals. Old attempts without the new metadata keep their existing behavior.
+
+Validation: 196 automated tests, plus browser checks of direct sample start, hidden/revealed answers, optional PDF viewing, shuffled response persistence, unverified results, explicit incomplete-question exclusion, matrix subset scoring, and narrow Native/ATI layout. This UI change does not establish a new PDF-recognition accuracy rate.

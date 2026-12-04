@@ -5,7 +5,7 @@ export function reviewQueue(exam){
  exam.questions.forEach((q,index)=>{
   const errors=issuesFor(q);
   if(errors.length)queue.push({id:q.id,kind:'question',index,page:q.pages[0]||1,priority:0,label:`Question ${q.number}: ${errors[0]}`});
-  else if(!q.reviewed)queue.push({id:q.id,kind:'question',index,page:q.pages[0]||1,priority:q.issues.length?1:2,label:`Question ${q.number}: ${q.issues[0]||'Check text and confirm the key, or leave ungraded.'}`});
+  else if(!q.reviewed)queue.push({id:q.id,kind:'question',index,page:q.pages[0]||1,priority:q.issues.length?1:2,label:`Question ${q.number}: ${q.issues[0]||'Optional: check this question and its supplied key.'}`});
  });
  if(exam.parserVersion>=2&&!exam.coverageReviewed){
   for(const c of coverageFor(exam).filter(c=>c.role==='unassigned'))queue.push({id:c.id,kind:'block',page:c.page,priority:1,label:`Page ${c.page}: unassigned text — ${c.text.slice(0,90)}`});

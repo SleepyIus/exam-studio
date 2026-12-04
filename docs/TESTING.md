@@ -159,3 +159,19 @@ All 94 private sources matched their recorded hashes and were replayed through c
 Browser QA imported the new synthetic PDF through bundled PDF.js, checked all three questions and full rationales, confirmed them, reloaded/reopened the saved exam, and inspected source coverage and unmatched structured-key warnings. The initial source-coverage fallback now displays the available blocks. No captured browser console errors. This pass did not manually repeat every interaction, shuffle or backup workflow; those remain covered by earlier browser evidence and the automated suite.
 
 This is not a fresh extraction or visual review of every real PDF page, a full-corpus fidelity rate, or clinical validation. The remaining 24 exam versions and non-basic fields lack complete independent references. Real matrix reconstruction, numeric units, source exhibits and case-stage scope still need manual review. Private evidence: `samples/evaluation/fidelity-02/`; private runners: `work/fidelity-audit/`. No real exam content is added to published fixtures or source.
+
+
+## Simplified setup and unverified grading — December 3, 2026
+
+**196 automated tests passed, 0 failed**, including 25 new checks in `tests/practice-setup.test.mjs`. They separate content readiness from key checking, verify supplied-key scoring across single choice, SATA, select-N, numeric and matrix questions without mutating confirmation flags, and retain legacy/checked-only grading. Missing, invalid, unreadable, duplicate and partial matrix keys stay ungraded. Subset selection preserves excluded originals and validates order, IDs, position, responses, flags, grading mode and unverified score history through backups.
+
+Browser QA at an isolated localhost origin used nonclinical built-in fixtures:
+
+- The six-question PDF landed on compact setup with no questions, key controls, rationales or PDF in the setup view. It started without question or source-coverage confirmations.
+- Choice shuffling preserved answer identities; two correct responses survived save, reload and resume. Submission showed **40% Unverified score (2/5)**, with the sixth question explicitly ungraded and rationales available afterward.
+- Fix import hid key checkboxes and rationale controls by default. Explicit reveal showed the supplied key; hiding it removed these controls again. Original PDF pages appeared only after Show source.
+- A deliberately unsupported question in the two-matrix demo remained saved. Start did not proceed until the user chose to leave it for later. The remaining matrix appeared as question 1 of 1 and scored **100% Unverified (1/1)** with the correct row selections.
+- Export and restore retained both original matrix questions, the one-question completed attempt, its responses and Unverified score. Restored results identified the question left for later. The structured seven-question sample also reached setup without exposing answers.
+- Native and orange ATI setup layouts were inspected. A temporary 375px viewport had a 360px document and scroll width (15px scrollbar), with no horizontal overflow; the viewport was reset. No captured browser console errors.
+
+These checks do not certify every PDF layout, source exhibit, or clinical key. Parsed keys/rationales are hidden in the default workflow; source files and incorrectly extracted content are not automatically redacted. Historical test sections above describe earlier mandatory-review workflows and remain as historical evidence.

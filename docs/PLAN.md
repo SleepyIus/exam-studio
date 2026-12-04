@@ -14,6 +14,16 @@ The user and classmates create or assemble nursing practice exams with different
 4. Interface A selected: rebuild questions into a consistent exam interface. The original PDF is available for import review, rather than being the main exam-taking interface.
 5. Prototype first: discuss the intended experience, implement a bounded prototype, then improve it against actual sample documents.
 
+## Current workflow decision — December 3, 2026
+
+The user found mandatory import review overwhelming and explained that checking answers before an attempt spoils studying. The default route is now **import → short setup → practice**. The source PDF remains available under optional **Fix import**, hidden until explicitly requested. Answer controls and rationales require a separate reveal action; source-coverage text is available only after showing the source.
+
+The user explicitly selected **score using the supplied key, clearly labeled unverified**. This supersedes the original confirmed-key-only grading and mandatory review gates below for new attempts. Structurally valid supplied keys can grade without changing review/confirmation flags; unchecked results and recent history show Unverified. Missing, unreadable, conflicting, invalid, and incomplete keys stay ungraded. A checked-keys-only option and legacy attempt behavior are preserved. No answers or rationales are invented.
+
+Content validation is independent of key validation. Unsupported or incomplete questions remain saved, and users must explicitly opt into practicing the usable subset. Attempts save source question IDs, grading mode, exact shuffled order, responses, and flags; backup validation rejects inconsistent selections. Results state how many questions were left for later. Complete source validation and clinical verification remain separate from starting a practice session.
+
+The original implementation stages below are historical; this current workflow decision takes precedence where their review or grading rules differ.
+
 ## Implemented initial prototype scope
 
 ### Upload
@@ -229,3 +239,10 @@ Fixed trailing key/scoring-heading recognition, range-decorated key headings, Re
 171 tests pass, including 24 new nonclinical regressions and an actual synthetic PDF/independent geometry fixture. Browser checks cover import, three complete question/key/rationale records, review confirmation, persistence on reload, unmatched-key warnings and the coverage fallback. Real samples and detailed audit evidence remain private in `samples/evaluation/fidelity-02/` and `work/fidelity-audit/`.
 
 Next: extend independent references to the remaining 24 exam versions and to numeric units, matrices, case stages and exhibits. The real corpus still yields no automatic matrix reconstructions under the current conservative rules. Keep interaction support separate from recognition; do not relax those rules without cell-level reference evidence. Reimport or explicitly rebuild existing drafts to apply new rules; never overwrite saved user corrections automatically.
+
+
+## Simplified setup implementation
+
+Implemented the current workflow decision in both Native and ATI themes. The normal setup contains one primary Start action and optional answer shuffling. Grading preferences, key attachments, matrix-row shuffling, and export are under More options. Editing, source inspection, coverage, bulk corrections, and explicit answer confirmation remain available outside the default study path. Known structural errors block only their affected questions; missing required PDF attachments block starting.
+
+196 automated checks pass, including 25 new checks for supplied-key grading across all five interaction families, mixed verification states, missing/invalid keys, subset retention, backup compatibility, and malformed saved attempts. Browser verification covers the sample PDF without review, shuffle/save/reload/resume, result labeling, explicit source/key reveal, incomplete-question opt-in, and a correctly scored matrix subset. Detailed evidence is in TESTING.md.

@@ -82,7 +82,15 @@ export function displayMatrixRows(q, attempt) {
 export function sourceLabelMap(q, attempt) {
   return displayChoices(q, attempt).map(o => `source ${o.label} = attempt ${o.displayLabel}`).join('; ');
 }
+export function attemptQuestions(exam,attempt=exam.attempt) {
+  return attempt?.questionIds?attempt.questionIds.map(id=>exam.questions.find(q=>q.id===id)):exam.questions;
+}
 export function validateAttemptOrder(exam, attempt) {
+  if(attempt.questionIds!==undefined){
+    const ids=attempt.questionIds,indexes=Array.isArray(ids)?ids.map(id=>exam.questions.findIndex(q=>q.id===id)):[];
+    if(attempt.practiceVersion!==1||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||indexes.some((n,i)=>n<0||(i&&n<=indexes[i-1])))throw Error('Invalid saved attempt selection in backup.');
+    exam={...exam,questions:attemptQuestions(exam,attempt)};
+  }else if(attempt.practiceVersion!==undefined)throw Error('Missing saved attempt selection in backup.');
   const maps = ['choiceOrder', 'matrixRowOrder'];
   if (attempt.shuffle === undefined && maps.every(key => attempt[key] === undefined)) return; // Existing attempts keep source order.
   const s = attempt.shuffle;

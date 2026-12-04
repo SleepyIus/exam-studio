@@ -1,4 +1,4 @@
-import {validateAttemptOrder} from './shuffle.mjs';
+import {validateAttemptOrder,attemptQuestions} from './shuffle.mjs';
 import {validMatrix,validMatrixResponse,completeMatrix,matrixIssues,matrixMatches} from './matrix.mjs';
 import {cropValid,validateRules,validateProfiles} from './review.mjs';
 export const TYPES = {single:'Multiple choice',multiple:'Select all that apply',selectN:'Select a number',numeric:'Numeric answer',matrix:'Matrix / grid',unsupported:'Needs manual setup'};
@@ -9,7 +9,7 @@ export function blankQuestion(number = 1) {
 export function issuesFor(q) {
   const issues=[];
   if(!q.prompt.trim()) issues.push('Question text is empty.');
-  if(q.type==='unsupported') issues.push('Choose a supported format or remove this question from this prototype.');
+  if(q.type==='unsupported') issues.push('Choose a supported format, or leave this question for later.');
   if(q.type==='matrix') issues.push(...matrixIssues(q.matrix));
   if(q.type!=='numeric' && q.type!=='matrix' && q.type!=='unsupported') {
     if(q.options.length<2) issues.push('Add at least two choices.');
@@ -29,6 +29,19 @@ export function issuesFor(q) {
 }
 export function isFiniteNumber(v) {return typeof v==='number'?Number.isFinite(v):typeof v==='string' && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(v.trim()) && Number.isFinite(Number(v));}
 export function hasKey(q) {return q.keyConfirmed && (q.type==='matrix'?completeMatrix(q.matrix,q.matrix?.key):q.type==='numeric'?isFiniteNumber(q.numericAnswer):q.answer.length>0) && issuesFor(q).length===0;}
+export function hasSuppliedKey(q){return (q.keyConfirmed||q.keyStatus!=='supplied-unreadable')&&hasKey({...q,keyConfirmed:true});}
+export function keyForAttempt(q,attempt){return hasKey(q)||(attempt?.gradingMode==='supplied'&&hasSuppliedKey(q));}
+// Content readiness is separate from checking or revealing the answer key.
+export function practiceIssuesFor(q) {
+  return issuesFor({...q,answer:[],numericAnswer:'',tolerance:0,...(q.type==='matrix'?{matrix:{...q.matrix,key:{}}}:{})});
+}
+export function practiceSummary(exam) {
+  const available=[],blocked=[];
+  for(const q of exam.questions){const issues=practiceIssuesFor(q);if(issues.length)blocked.push({question:q,issues});else available.push(q);}
+  const missingSource=!!exam.sourcePdfSpec&&!exam.source;
+  return {available,blocked,missingSource,canStart:available.length>0&&!missingSource,
+    supplied:available.filter(hasSuppliedKey).length,confirmed:available.filter(hasKey).length};
+}
 export function answered(q,v) {return q.type==='matrix'?completeMatrix(q.matrix,v):q.type==='numeric'?isFiniteNumber(v):Array.isArray(v)&&v.length>0;}
 export function scoreQuestion(q,v) {
   if(!hasKey(q)) return 'ungraded';
@@ -38,10 +51,11 @@ export function scoreQuestion(q,v) {
   return v.length===q.answer.length && new Set(v).size===v.length && q.answer.every(a=>v.includes(a))?'correct':'incorrect';
 }
 export function scoreExam(exam,answers) {
-  const items=exam.questions.map(q=>({id:q.id,status:scoreQuestion(q,answers[q.id])}));
+  const questions=attemptQuestions(exam),items=questions.map(q=>({id:q.id,status:scoreQuestion({...q,keyConfirmed:keyForAttempt(q,exam.attempt)},answers[q.id])}));
   const graded=items.filter(x=>x.status!=='ungraded').length;
   const correct=items.filter(x=>x.status==='correct').length;
-  return {items,graded,correct,percent:graded?Math.round(correct/graded*100):null,ungraded:items.length-graded};
+  const unverified=questions.filter(q=>!hasKey(q)&&keyForAttempt(q,exam.attempt)).length;
+  return {items,graded,correct,percent:graded?Math.round(correct/graded*100):null,ungraded:items.length-graded,unverified};
 }
 export function validateBackup(data) {
   if(data?.format!=='exam-studio'||data.version!==1||!Array.isArray(data.exams)||data.exams.length>100) throw Error('This is not a supported Exam Studio backup.');
@@ -71,14 +85,18 @@ export function validateBackup(data) {
     for(const s of [e.source,e.keySource].filter(Boolean)) if(typeof s.name!=='string'||typeof s.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s.base64)) throw Error('Invalid PDF data in backup.');
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {
+      if(a.gradingMode!==undefined&&!['confirmed','supplied'].includes(a.gradingMode))throw Error('Invalid saved grading mode in backup.');
       if(!a.answers||typeof a.answers!=='object'||Array.isArray(a.answers)||!Array.isArray(a.flags)||a.flags.some(id=>!ids.has(id))||!Number.isInteger(a.position)||a.position<0||a.position>=e.questions.length||!Number.isFinite(a.startedAt)||(a.finishedAt!==undefined&&!Number.isFinite(a.finishedAt))) throw Error('Invalid saved attempt in backup.');
       validateAttemptOrder(e,a);
+      const selectedIds=new Set(attemptQuestions(e).map(q=>q.id));
+      if(a.position>=selectedIds.size||a.flags.some(id=>!selectedIds.has(id)))throw Error('Invalid saved attempt selection in backup.');
       for(const [id,value] of Object.entries(a.answers)) {
         const q=e.questions.find(q=>q.id===id);
-        if(!q||(q.type==='matrix'?!validMatrixResponse(q.matrix,value):q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');
+        if(!q||!selectedIds.has(id)||(q.type==='matrix'?!validMatrixResponse(q.matrix,value):q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');
       }
     }
     if(e.history!==undefined&&(!Array.isArray(e.history)||e.history.length>20||e.history.some(h=>!Number.isFinite(h.finishedAt)||!Number.isInteger(h.correct)||!Number.isInteger(h.graded)||h.correct<0||h.graded<h.correct||!(h.percent===null||Number.isFinite(h.percent)&&h.percent>=0&&h.percent<=100)))) throw Error('Invalid score history in backup.');
+    if(e.history?.some(h=>h.unverified!==undefined&&(!Number.isInteger(h.unverified)||h.unverified<0||h.unverified>h.graded)))throw Error('Invalid unverified score history in backup.');
   }
   return data;
 }
