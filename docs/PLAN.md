@@ -195,3 +195,9 @@ The user reported that the ATI theme still did not match the color or feel of AT
 Implemented an orange header and main actions, neutral utility bars, white question area, flat controls, orange selected-answer treatment, and matching library/import/results/modal styling. ATI library navigation is horizontal; Native retains its established layout. Consolidated ATI rules into themes.css to remove conflicting overrides. No scoring, parser, storage, or interaction behavior changed. Public references reviewed for layout context: ATI's older Student Help assessment example and the TEAS institution quickstart guide; neither is claimed to establish the user's exact screen.
 
 Validation: all 102 existing checks passed; browser checks covered library/review, single-choice/SATA/matrix controls, navigation, Native/ATI answer preservation, persisted ATI preference, and a 375px content viewport without horizontal overflow. A screenshot of the orange assessment is retained under ignored work/ati-theme/.
+
+## Private GitHub repository — December 3, 2026
+
+The user authorized creating the repository in their signed-in GitHub account. Created `SleepyIus/exam-studio` with private visibility and uploaded the existing `main` branch and commit history. The initial GitHub head matched local commit `a28c302c88fc558d7b4351ed2d68d13be68f1bcf`. Configured the local `github` remote for future pushes; synchronization is explicit, not automatic.
+
+Only tracked project files are included. The checked history contains no real files from `samples/` (only `.gitkeep`), `work/`, or `.env` files. Existing Sites hosting and its private audience remain unchanged, and GitHub Pages is not enabled. Browser-local libraries and attempts still require the app's export/restore workflow. No application behavior changed in this repository setup.

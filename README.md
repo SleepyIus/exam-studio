@@ -4,6 +4,12 @@ A reusable, browser-based practice-exam tool. Import a PDF or a structured exam 
 
 The intended sources are nursing practice exams that the user and classmates create or assemble with different AI tools. Layouts can differ between tools and between creators using the same tool. AI-assisted source creation does not change the requirement that this app's importer use rules and validation without model calls.
 
+## Source repository and hosting
+
+The source and commit history are backed up in the private [SleepyIus/exam-studio repository](https://github.com/SleepyIus/exam-studio). The local checkout uses the `github` remote for this repository. Push committed updates with `git push github main`; this is not automatic synchronization.
+
+The [existing private app](https://exam-studio-practice-mjg.poetic-coati-2744.chatgpt.site/) remains hosted through Sites using `.openai/hosting.json`. A GitHub push does not deploy the website. Real exam files in `samples/` and temporary files in `work/` remain excluded. GitHub backs up the source code, not the browser's saved exams and attempts; use **Export backup** for those.
+
 ## Current prototype
 
 Implementation resumed at the user's request on December 3, 2026. Prototype 02, including the import-review improvements, lives in `dist/`. The existing private Sites project is reused through `.openai/hosting.json`.
