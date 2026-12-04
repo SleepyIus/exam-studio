@@ -1,12 +1,12 @@
 // Conservative reconstruction: explicit row mode, a labeled header, and complete
 // delimited cells or aligned text markers. Unrecognized content is never discarded.
 const norm=s=>s.replace(/\s+/g,' ').trim().toLowerCase();
-const headerLabel=/^(?:row|item|finding|statement|number|assessment|action|observation)$/i;
+const headerLabel=/^(?:row|item|finding(?: \/ description)?|pairing|statement|number|assessment|action|observation)$/i;
 const blankCell=s=>/^(?:\[\s*\]|\(\s*\)|[○◯☐□◻▫]|[-–—])?$/.test(s.trim());
 const splitPipe=s=>s.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|').map(x=>x.trim());
-const modeFor=text=>{
- const single=/(?:one|single)\s+(?:answer|selection|response)\s+(?:in |for )?(?:per |each )row|(?:select|choose)\s+(?:exactly )?one\s+(?:answer )?(?:in|for)\s+each\s+row/i.test(text);
- const multiple=/select all that apply (?:in|for) each row|multiple (?:answers|selections|responses) (?:in |for )?(?:per |each )row|one or more (?:answers|selections|responses) (?:in |for )?(?:per |each )row/i.test(text);
+const modeFor=(text,binary=false)=>{
+ const single=binary||/(?:one|single)\s+(?:answer|selection|response)\s+(?:in |for )?(?:per |each )row|(?:select|choose)\s+(?:exactly )?one\s+(?:answer )?(?:in|for)\s+each\s+row/i.test(text);
+ const multiple=/multiple-response matrix|select all that apply (?:in|for) each row|multiple (?:answers|selections|responses) (?:in |for )?(?:per |each )row|one or more (?:answers|selections|responses) (?:in |for )?(?:per |each )row/i.test(text);
  return single!==multiple?(single?'single':'multiple'):null;
 };
 function visualRows(blocks,pages){
@@ -21,10 +21,11 @@ function visualRows(blocks,pages){
  return rows.sort((a,b)=>a.page-b.page||a.y-b.y);
 }
 export function recognizeMatrix(q,coverage,pages){
- if(q.type!=='unsupported'||!/\bmatrix\b|for each.*(?:row|finding|statement)/i.test(q.sourceType+' '+q.prompt))return null;
- const mode=modeFor(q.sourceType+' '+q.prompt);if(!mode)return {reason:'Matrix row-selection instructions are missing or conflicting.'};
+ const declared=q.type==='unsupported'&&/\bmatrix\b|for each.*(?:row|finding|statement)/i.test(q.sourceType+' '+q.prompt);
  const blocks=coverage.filter(c=>c.questionId===q.id&&c.role==='question'),rows=visualRows(blocks,pages);
  let header=-1,columns,rule,anchors;
+ const fail=reason=>({reason,candidate:true});
+ const bank=recognizeLabeledBank(q,rows);if(bank)return bank;
  for(let i=0;i<rows.length;i++){
   const row=rows[i];
   if(row.text.includes('|')){
@@ -36,13 +37,19 @@ export function recognizeMatrix(q,coverage,pages){
    header=i;columns=items.slice(1).map(x=>x.text.trim());anchors=items.map(x=>x.x);rule='aligned-markers';break;
   }
  }
- if(header<0)return {reason:'Matrix column headings could not be identified reliably.'};
- if(columns.length>10||columns.some(c=>!c)||new Set(columns.map(norm)).size!==columns.length)return {reason:'Matrix columns are empty, repeated, or exceed the supported limit.'};
- const matrixRows=[];
+ if(header<0)return declared?fail('Matrix column headings could not be identified reliably.'):null;
+ const hasMarkers=rows.slice(header+1).some(r=>r.text.match(/\[\s*\]/g)?.length>=2);
+ if(!declared&&!hasMarkers)return null;
+ const wording=q.sourceType+' '+q.prompt;
+ const binary=columns.length===2&&/mark whether/i.test(wording);
+ const mode=modeFor(wording,binary);
+ if(!mode)return fail('Matrix row-selection instructions are missing or conflicting.');
+ if(columns.length>10||columns.some(c=>!c)||new Set(columns.map(norm)).size!==columns.length)return fail('Matrix columns are empty, repeated, or exceed the supported limit.');
+ const matrixRows=[];let lastRow=null;
  for(const row of rows.slice(header+1)){
   let cells;
   if(rule==='delimited-grid'){
-   if(!row.text.includes('|'))return {reason:'Text after the matrix header does not form complete rows. Check wrapping or page boundaries.'};
+   if(!row.text.includes('|'))return fail('Text after the matrix header does not form complete rows. Check wrapping or page boundaries.');
    cells=splitPipe(row.text);
    if(cells.every(c=>/^:?-{3,}:?$/.test(c)))continue;
    if(headerLabel.test(cells[0])&&JSON.stringify(cells.slice(1).map(norm))===JSON.stringify(columns.map(norm)))continue;
@@ -50,19 +57,19 @@ export function recognizeMatrix(q,coverage,pages){
    if(row.items.length===columns.length+1&&headerLabel.test(row.items[0].text.trim())&&JSON.stringify(row.items.slice(1).map(x=>norm(x.text)))===JSON.stringify(columns.map(norm)))continue;
    cells=Array(columns.length+1).fill('');
    for(const item of row.items){
-    const nearest=anchors.reduce((best,x,i)=>Math.abs(x-item.x)<Math.abs(anchors[best]-item.x)?i:best,0);
-    if(nearest>0&&Math.abs(item.x-anchors[nearest])>25)return {reason:'Matrix cells do not align consistently with their headings.'};
+    const nearest=anchors.reduce((best,x,i)=>item.x>=x-3?i:best,0);
     cells[nearest]+=(cells[nearest]?' ':'')+item.text;
    }
-   if(cells.slice(1).some(c=>!c.trim()))return {reason:'Blank or wrapped matrix rows lack explicit selectable text markers.'};
+   if(cells.slice(1).every(c=>!c.trim())&&matrixRows.length&&/^\d+[.)]\s/.test(matrixRows.at(-1))&&!/^\d+[.)]\s/.test(cells[0])&&row.page===lastRow.page&&row.y-lastRow.y<18){matrixRows[matrixRows.length-1]+=' '+cells[0].trim();lastRow=row;continue;}
+   if(cells.slice(1).some(c=>!c.trim()))return fail('Blank or wrapped matrix rows lack explicit selectable text markers.');
   }
-  if(cells.length!==columns.length+1||!cells[0]?.trim()||cells.slice(1).some(c=>!blankCell(c)))return {reason:'Matrix cells are incomplete, contain data, or appear pre-marked. Check the source manually.'};
-  matrixRows.push(cells[0].trim());
+  if(cells.length!==columns.length+1||!cells[0]?.trim()||cells.slice(1).some(c=>!blankCell(c)))return fail('Matrix cells are incomplete, contain data, or appear pre-marked. Check the source manually.');
+  matrixRows.push(cells[0].trim());lastRow=row;
  }
- if(!matrixRows.length||matrixRows.length>30||new Set(matrixRows.map(norm)).size!==matrixRows.length)return {reason:'Matrix rows are missing, repeated, or exceed the supported limit.'};
+ if(!matrixRows.length||matrixRows.length>30||new Set(matrixRows.map(norm)).size!==matrixRows.length)return fail('Matrix rows are missing, repeated, or exceed the supported limit.');
  const stem=rows.slice(0,header).map(r=>r.text);
  if(stem.length){if(q.sourceType)stem.shift();else stem[0]=stem[0].replace(/^(?:(?:Question|Q)\s*)?\d{1,3}\s*[.):]?\s*/i,'');}
- const prompt=stem.join('\n').trim();if(!prompt)return {reason:'The matrix question text could not be separated from the table.'};
+ const prompt=stem.join('\n').trim();if(!prompt)return fail('The matrix question text could not be separated from the table.');
  return {prompt,matrix:{mode,rows:matrixRows.map((text,i)=>({id:'r'+(i+1),text})),columns:columns.map((text,i)=>({id:'c'+(i+1),text})),key:{}},rule};
 }
 export function matchMatrixKey(matrix,entries){
@@ -74,4 +81,47 @@ export function matchMatrixKey(matrix,entries){
   key[rows[0].id]=columns.map(c=>c[0].id);
  }
  return matrix.rows.every(r=>key[r.id]?.length)?key:null;
+}
+
+// Printed response banks with explicit column labels, complete empty controls,
+// and consecutive row numbers. The printed mode determines single vs multiple.
+function recognizeLabeledBank(q,rows){
+ const at=rows.findIndex(r=>/^Columns\s+A[.)]\s/.test(r.text));if(at<0)return null;
+ const fail=reason=>({candidate:true,reason});
+ const mode=modeFor(q.sourceType+' '+q.prompt);if(!mode)return fail('Matrix row-selection instructions are missing or conflicting.');
+ const definitions=rows[at].text.replace(/^Columns\s+/,'').split(/\s+\/\s+(?=[A-H][.)]\s)/);
+ const columns=definitions.map((t,i)=>t.match(new RegExp('^'+String.fromCharCode(65+i)+'[.)]\\s+(.+)$'))?.[1]);
+ if(columns.length<2||columns.some(c=>!c)||new Set(columns.map(norm)).size!==columns.length)return fail('Printed matrix column labels are incomplete or repeated.');
+ const groups=[];
+ for(const row of rows.slice(at+1)){
+  const m=row.text.match(/^(\d+)[.)]\s+(.+)/);
+  if(m){if(Number(m[1])!==groups.length+1)return fail('Printed matrix rows are not consecutive.');groups.push(row.text);}
+  else if(groups.length)groups[groups.length-1]+=' '+row.text;
+  else return fail('Printed matrix rows could not be separated.');
+ }
+ if(!groups.length||groups.length>30)return fail('Printed matrix rows are missing or exceed the supported limit.');
+ const tail=new RegExp('\\s*'+columns.map((_,i)=>'\\[\\s*'+String.fromCharCode(65+i)+'\\s*\\]').join('\\s*')+'\\s*$');
+ if(groups.some(t=>!tail.test(t)||/\[[^\]]*\]/.test(t.replace(tail,''))))return fail('Printed matrix cells are incomplete or pre-marked.');
+ const stem=rows.slice(0,at).map(r=>r.text);if(q.sourceType)stem.shift();else stem[0]=stem[0]?.replace(/^\d+\s*[.):]?\s*/,'');
+ return {prompt:stem.join('\n').trim(),matrix:{mode,rows:groups.map((text,i)=>({id:'r'+(i+1),text:text.replace(tail,'').trim()})),columns:columns.map((text,i)=>({id:'c'+(i+1),text})),key:{}},rule:'labeled-response-bank'};
+}
+
+// Local row references remain inside the already matched question. A complete,
+// unambiguous set is required; partial, duplicate, unknown or conflicting rows fail.
+export function matchIndexedMatrixKey(matrix,text,{allowOrdinalColumns=false}={}){
+ if(typeof text!=='string')return null;
+ const entries=[...text.matchAll(/(?:^|[;,]\s*|\s+)(?:R)?([A-H]|\d+)\s*[:=]\s*(.*?)(?=\s*(?:[;,]\s*|\s+)(?:R)?(?:[A-H]|\d+)\s*[:=]|$)/g)];
+ if(entries.length!==matrix.rows.length)return null;
+ let remaining=text;for(const entry of entries)remaining=remaining.replace(entry[0],'');
+ if(remaining.trim())return null;
+ const key={};
+ for(const m of entries){
+  const index=/^\d+$/.test(m[1])?Number(m[1])-1:m[1].charCodeAt(0)-65,row=matrix.rows[index];
+  if(!row||Object.hasOwn(key,row.id)||!new RegExp('^'+m[1]+'[.)]\\s').test(row.text))return null;
+  const raw=m[2].trim();let columns=matrix.columns.filter(c=>norm(c.text.replace(/^[A-H][.)]\s*/,''))===norm(raw));
+  if(!columns.length&&/^[A-H](?:[A-H]|\s*[+,]\s*[A-H])*$/.test(raw))columns=raw.match(/[A-H]/g).map(label=>matrix.columns.find(c=>new RegExp('^'+label+'[.)]\\s').test(c.text))||(allowOrdinalColumns?matrix.columns[label.charCodeAt(0)-65]:undefined));
+  if(!columns.length||columns.some(c=>!c)||new Set(columns.map(c=>c.id)).size!==columns.length||(matrix.mode==='single'&&columns.length!==1))return null;
+  key[row.id]=columns.map(c=>c.id);
+ }
+ return key;
 }

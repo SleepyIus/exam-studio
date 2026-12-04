@@ -8,6 +8,8 @@ export function blankQuestion(number = 1) {
 }
 export function issuesFor(q) {
   const issues=[];
+  const visibleText=[q.prompt,q.context,...(q.options||[]).map(o=>o.text),...(q.matrix?.rows||[]).map(r=>r.text),...(q.matrix?.columns||[]).map(c=>c.text)].join(' ');
+  if(/[\uE000-\uF8FF\uFFFD]/.test(visibleText))issues.push('Some text could not be read. Compare this question with the source and correct it.');
   if(!q.prompt.trim()) issues.push('Question text is empty.');
   if(q.type==='unsupported') issues.push('Choose a supported format, or leave this question for later.');
   if(q.type==='matrix') issues.push(...matrixIssues(q.matrix));

@@ -40749,11 +40749,19 @@ class PartialEvaluator {
             if (includeMarkedContent) {
               markedContentData.level++;
               let mcid = null;
+              // Exam Studio: expose authored replacement text to the importer.
+              // Rendering is unchanged. See vendor/EXAM-STUDIO-PATCHES.md.
+              let actualText = null;
               if (args[1] instanceof Dict) {
                 mcid = args[1].get("MCID");
+                const replacement = args[1].get("ActualText");
+                if (typeof replacement === "string") {
+                  actualText = stringToPDFString(replacement);
+                }
               }
               textContent.items.push({
                 type: "beginMarkedContentProps",
+                actualText,
                 id: Number.isInteger(mcid) ? `${self.idFactory.getPageObjId()}_mc${mcid}` : null,
                 tag: args[0] instanceof Name ? args[0].name : null
               });

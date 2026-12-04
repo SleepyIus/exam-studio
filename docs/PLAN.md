@@ -1,6 +1,30 @@
 # Exam Studio: decisions and prototype plan
 
-Last updated: December 3, 2026.
+Last updated: December 4, 2026.
+
+## Completed fixes and same-12 browser retest
+
+The user authorized fixing the complete-original failures before proceeding. Parser version 3 now recognizes bare question/choice banks and decorative badges, uses explicitly authored PDF ActualText instead of guessing glyph mappings, handles compound key headings/STOP boundaries, recovers compact embedded keys, matches complete question-local matrix keys, reconstructs labeled response banks and supported wrapped grids, and propagates explicitly printed case ranges. Unresolved text glyphs and ambiguous matrix structures block practice. Supplied keys stay unconfirmed; no clinical content is generated.
+
+Fresh UI uploads of the same 12 untouched originals produced all 545 real question records, 531 usable questions/keys, and 14 retained unsupported items. All 519 basic field comparisons, 12 matrix comparisons, and 531 supplied-key comparisons matched independent source references. All 12 exported original PDFs match hashes/page counts, and all 12 attempts passed save/reload/resume/submit with unverified scoring. The earlier worked-answer leak is absent before submission. Nine exams have every question usable; three have unsupported items. Automated suite: 241 passing tests, including a three-page synthetic complete PDF exercised in the browser. A final key-label spacing compatibility fix preserves all semantic fields in the browser export.
+
+Evidence: `samples/evaluation/browser-originals-fixed-01/batch-01/report.txt`. Previous complete and split baselines are preserved. Existing edited drafts/attempts are not silently rebuilt; users can reimport the complete PDF. Publish this verified revision to the existing private Site and back up source to the existing GitHub remote, excluding real exams and audit artifacts. **Pause before the remaining 64 originals.** Full rationale/exhibit equality and clinical correctness remain unverified. Next work should keep batches separate and use real complete files, with unsupported interactions handled explicitly.
+
+## Earlier complete-original browser retest checkpoint
+
+The user explicitly resumed testing of the **same first 12 using the correct complete originals**. Completed 12 actual UI file selections, one untouched original PDF per exam, with no separate key attachment or manual import repair. App commit remained `33b5e14eb6472b8447cd5f97c9509109c51e0581`. Exported embedded PDFs match the original hashes and page counts. Fresh independent PyMuPDF/Poppler references, rendered source-page samples, and start/save/reload/resume/submit on all seven start-enabled imports provide the evidence.
+
+Results: 5 cannot start; 1 falsely starts on answer-section content; 5 partial/incorrect; 1 matches checked prompt/choice/type/key fields. Of 484 detected records, only 404 originate in question sections and 80 are answer/rationale entries. There are still 141 missing actual questions out of 545. The app marks 316 ready, including the false numeric item and a misclassified matrix. All 273 usable letter keys match sources. The false numeric item displays its worked solution during practice, directly violating the answer-hidden workflow. Seven completed attempts verify workflow persistence, not import fidelity. Full rationale/exhibit fidelity and clinical accuracy remain unverified.
+
+Private evidence: `samples/evaluation/browser-originals-01/batch-01/report.txt` and adjacent JSON/source extraction/rendered samples. Queue: `samples/evaluation/browser-originals-01/queue.json`, complete and paused after 12; remaining 64 originals untested in this baseline. The split-file baseline below is preserved. No app code or deployment changed. Follow-up order: exclude answer sections and validate question identity before readiness; recognize bare numbering/choices and decorative headings; extract embedded keys; prevent matrix false readiness; associate shared case ranges; remove section/STOP text from choices. Use synthetic reproductions for implementation regressions and preserve this real-file baseline before fixes.
+
+## Earlier split-file browser retest checkpoint
+
+The user requested another test in batches using existing files. This checkpoint used the earlier 76 split questions-only PDFs, including those previously withheld for authorship confirmation, with each available companion key. Batch size is 12 and pause after each batch. Freeze app code during a batch and preserve baseline evidence before fixes. The later untouched-originals correction below supersedes the Downloads collection, not these historical results; the existing queue remains paused.
+
+Batch 1 completed at commit `33b5e14eb6472b8447cd5f97c9509109c51e0581`: 24 actual UI PDF selections, original-byte hash verification, fresh independent PyMuPDF/Poppler references, rendered page spot checks, and start/save/reload/resume/submit on six startable imports. Results: 6 cannot start, 5 partial/incorrect, 1 passes checked question/choice/type/key fields. 545 source questions yielded 404 detected and 315 app-ready records; 273 usable letter keys matched sources. No complete-rationale, exhaustive-exhibit, clinical-accuracy, or universal-layout claim follows from this result. The app's ready count includes an incorrectly classified matrix.
+
+Private report and machine-readable evidence: `samples/evaluation/browser-retest-01/batch-01/`. Queue: `samples/evaluation/browser-retest-01/queue.json`, paused with 64 exams remaining. Do not overwrite this baseline. Highest-priority subsequent fixes are bare question/choice labels, decorative headings, multi-column separate keys, matrix false readiness, shared-case range association, and removal of section/STOP text from choices. Missing-question warnings should remain answer-free. No app code or deployment changed in this retest.
 
 ## User's goal
 
@@ -13,6 +37,7 @@ The user and classmates create or assemble nursing practice exams with different
 3. No AI: use PDF text and position extraction, pattern matching, and validation rules. No AI usage fees or API keys.
 4. Interface A selected: rebuild questions into a consistent exam interface. The original PDF is available for import review, rather than being the main exam-taking interface.
 5. Prototype first: discuss the intended experience, implement a bounded prototype, then improve it against actual sample documents.
+6. Existing authoring workflows: the audience includes people outside the owner's control. Do not require them to change how they write questions, use a particular authoring tool or PDF template, generate structured JSON, or use an app-based exam builder. Structured import and authoring aids remain optional. Improve rules-based compatibility with varied existing PDFs while preserving content and surfacing unresolved ambiguity; universal automatic conversion is not promised.
 
 ## Current workflow decision — December 3, 2026
 
@@ -121,7 +146,7 @@ Representative retained designs include conventional lettered choices and checkb
 
 Batch 1 scope is now **6 retained, 4 excluded, and 2 uncertain**, recorded in `samples/curated-ai-exams/batch-01-scope.json`. The original 12 outcomes remain unchanged and are not an intended-workflow accuracy measure. The separate proposed remaining queue contains **88 retained files**, follows historical ordering after source filtering, and is paused/not activated. It references original source hashes, not new blank derivatives. Companions and related versions must not be counted as independent exams.
 
-The separate user-facing Downloads collection contains **76 blank question-only PDFs plus 72 key/rationale PDFs**. Marked copies and book/workbook question collections are omitted; selected question and key pages preserve original text and rendering. Earlier Downloads copies are archived intact. Blankness does not establish AI-workflow provenance, so this study folder and the primary evaluation catalog serve distinct purposes. All real exams, private manifests, and audit evidence remain excluded from Git and deployment. No importer change, additional evaluation batch, or publication is part of this curation.
+That curation initially produced 76 split questions-only PDFs plus 72 key/rationale PDFs in Downloads. This interpretation of blank was subsequently corrected by the user: the current collection contains complete untouched originals, as recorded below. The split derivatives remain archived intact. Blankness does not establish AI-workflow provenance, so the study folder and the primary evaluation catalog serve distinct purposes. All real exams, private manifests, and audit evidence remain excluded from Git and deployment.
 
 ## Batch 2 checkpoint — December 3, 2026
 
@@ -255,3 +280,12 @@ Added **Allow previous questions** to the short setup screen, enabled by default
 The setting is fixed for that attempt and persists with position, responses, choice order and subset IDs through save/resume and backup/restore. Legacy attempts without the setting keep their original navigation. Users can choose again when starting a retake. Both Native and ATI themes support the switch, including keyboard operation and narrow screens.
 
 Validation: 204 automated checks pass. Eight added navigation tests cover enabled/legacy behavior, first/middle/last positions, invalid destinations, subset backup fidelity, response/scoring preservation, and malformed settings. Browser checks verified both states, previous and list controls, theme switching, reload/resume, retakes and phone layout.
+
+
+## Untouched-originals collection correction — December 3, 2026
+
+The user clarified that blank means the default unanswered source PDF without handwriting, added annotations, filled learner responses, or other added content. It does not mean removing original keys, rationales, instructions, exhibits, or other authored content. Preserve each source PDF intact; do not split, rewrite, clean, or merge it. An originally separate companion key stays separate.
+
+Rebuilt the Downloads collection with the complete sources for the previously reviewed 76 clean standalone nursing exam versions plus the one originally separate companion key: **77 PDFs and 2,769 original pages**. All 77 output hashes equal their recorded source hashes; fresh PDF inspection found no annotations or filled form fields in the selected files. Book/workbook collections and annotated/completed copies remain omitted. Original questions-only versions remain as originally issued.
+
+The previous split collection is preserved intact in a sibling Downloads archive. The private current manifest and historical-path relocation map are in `samples/downloads-collections/`. Original source files, source-scope catalogs, and historical evaluation evidence/queues remain unchanged. The earlier browser retest refers to the split derivatives; consult the relocation map before using its old paths. Do not substitute complete originals into that historical baseline. The collection correction itself did not authorize or perform an evaluation batch. The user's subsequent explicit request authorized the separate complete-original retest now recorded at the top of this plan. No application code, Git publication, or hosting change was made.
