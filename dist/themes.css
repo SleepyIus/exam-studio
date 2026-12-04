@@ -48,7 +48,7 @@
 [data-theme="ati"] .sidebar-bottom > .text-button { margin-left:auto; margin-bottom:15px; color:#666; }
 [data-theme="ati"] .main-shell { margin-left:0; }
 [data-theme="ati"] .topbar { min-height:54px; height:auto; padding:10px 32px; background:#ededed; border-bottom:1px solid #d6d6d6; }
-[data-theme="ati"] :is(.local-badge,.version,.library-footer,.card-note) { color:#666; }
+[data-theme="ati"] :is(.local-badge,.library-footer,.card-note) { color:#666; }
 [data-theme="ati"] .library-main { max-width:1280px; padding:34px 32px 24px; }
 [data-theme="ati"] .page-heading h1 { font-size:1.8rem; }
 [data-theme="ati"] .eyebrow { color:#8c470f; }

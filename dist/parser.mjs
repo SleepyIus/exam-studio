@@ -431,7 +431,7 @@ export function parseExam(pages,settings={}){
  if(keySeen)for(const item of questions)if(item.keyStatus==='supplied-unmatched')item.issues.push('The document contains answer material, but no unambiguous key was associated with this question.');
  if(columnPages.length)warnings.push('Columns detected on page '+columnPages.join(', ')+'. Check reading order.');
  if(!questions.length)warnings.push('No numbered questions were detected. Set question pages or add questions using the source PDF.');
- if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry in this AI-free prototype.');
+ if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
  return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:11,settings:{...settings},pageCount:pages.length};

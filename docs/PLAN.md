@@ -10,7 +10,7 @@ Exam Studio is a reusable browser app for importing practice exams and taking th
 - Organize sources by course and exam block. Archive reversibly; exclude older and archived material from new selections by default.
 - Build custom exams as independent snapshots. Preserve case dependencies, source documents, user edits, completed attempts, and backup compatibility.
 - Offer optional choice shuffling, forward-only navigation, focused practice, a reading bar, strikeout, and reading preferences in Native and ATI-inspired themes.
-- Use the selected practice-page logo with forest green and warm orange. Keep it consistent across themes.
+- Use the selected practice-page logo with forest green and warm orange. Keep it consistent across themes. Use “About Exam Studio” for help and limitations; omit the old prototype badge.
 
 ## Constraints
 
