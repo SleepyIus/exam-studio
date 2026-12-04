@@ -12,3 +12,6 @@ samples/*
 /theme-ati.jpg
 
 ati-assessment-preview.jpg
+
+# Local development history and private documentation.
+/private-notes/

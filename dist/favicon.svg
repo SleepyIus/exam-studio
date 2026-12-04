@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="18" fill="#123c36"/><path d="M19 16h26v33H19z" fill="none" stroke="#d8f4b9" stroke-width="3"/><path d="m25 32 5 5 10-12" fill="none" stroke="#d8f4b9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+<title>Exam Studio</title>
+<rect width="128" height="128" rx="28" fill="#153e36"/>
+<g transform="translate(24.64 18.08) scale(.82)">
+  <path d="M24 8H63L88 33V88a16 16 0 0 1-16 16H24A16 16 0 0 1 8 88V24A16 16 0 0 1 24 8Z" fill="#fff"/>
+  <path d="M63 8H24A16 16 0 0 0 8 24v64a16 16 0 0 0 16 16h48a16 16 0 0 0 16-16V33" stroke="#153e36" stroke-width="8" stroke-linecap="round"/>
+  <path d="M63 4a6 6 0 0 1 4 2l23 23a6 6 0 0 1 2 4H73a10 10 0 0 1-10-10V4Z" fill="#e98236"/>
+  <g stroke="#153e36" stroke-width="5">
+    <circle cx="31" cy="41" r="6"/>
+    <circle cx="31" cy="85" r="6"/>
+  </g>
+  <circle cx="31" cy="63" r="8.5" fill="#e98236"/>
+  <path d="M49 41h20M49 63h20M49 85h20" stroke="#153e36" stroke-width="6" stroke-linecap="round"/>
+</g>
+</svg>
