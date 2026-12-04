@@ -14,12 +14,12 @@ export function textGeometry(item,style,reading,display){
  const u=[t[0]/len,t[1]/len],fontHeight=Math.hypot(t[2],t[3])||item.height||12,upLen=Math.hypot(t[2],t[3]),up=upLen?[t[2]/upLen,t[3]/upLen]:[-u[1],u[0]];
  const asc=Number.isFinite(style?.ascent)?style.ascent:.8,desc=Number.isFinite(style?.descent)?style.descent:-.2;
  const width=Number.isFinite(item.width)?item.width:0,origin=[t[4],t[5]],end=[origin[0]+u[0]*width,origin[1]+u[1]*width];
- const quad=[origin,end].flatMap(p=>[point(display.transform,p[0]+up[0]*fontHeight*asc,p[1]+up[1]*fontHeight*asc),point(display.transform,p[0]+up[0]*fontHeight*desc,p[1]+up[1]*fontHeight*desc)]);
+ const pdfQuad=[origin,end].flatMap(p=>[[p[0]+up[0]*fontHeight*asc,p[1]+up[1]*fontHeight*asc],[p[0]+up[0]*fontHeight*desc,p[1]+up[1]*fontHeight*desc]]),quad=pdfQuad.map(p=>point(display.transform,...p)),readingBox=bounds(pdfQuad.map(p=>point(reading.transform,...p)));
  const box=bounds(quad),base=point(reading.transform,...origin),last=point(reading.transform,...end),advance=point(reading.transform,origin[0]+u[0],origin[1]+u[1]);
  const angle=Math.atan2(advance[1]-base[1],advance[0]-base[0])*180/Math.PI;
  const outside=box[0]+box[2]<=0||box[1]+box[3]<=0||box[0]>=display.width||box[1]>=display.height;
  const eligible=!outside&&Math.abs(angle)<1&&item.dir!=='ttb'&&!style?.vertical;
- return {x:base[0],y:base[1],w:Math.hypot(last[0]-base[0],last[1]-base[1]),h:(item.height||fontHeight)*reading.userUnit,displayBox:box,displayQuad:quad,angle,eligible,geometryReason:outside?'Outside the visible crop':!eligible?'Text orientation requires manual review':'',clipped:box[0]<0||box[1]<0||box[0]+box[2]>display.width||box[1]+box[3]>display.height};
+ return {x:base[0],y:base[1],w:Math.hypot(last[0]-base[0],last[1]-base[1]),h:(item.height||fontHeight)*reading.userUnit,readingBox,displayBox:box,displayQuad:quad,angle,eligible,geometryReason:outside?'Outside the visible crop':!eligible?'Text orientation requires manual review':'',clipped:box[0]<0||box[1]<0||box[0]+box[2]>display.width||box[1]+box[3]>display.height};
 }
 export function unionBoxes(boxes){if(!boxes.length)return null;return bounds(boxes.flatMap(b=>[[b[0],b[1]],[b[0]+b[2],b[1]+b[3]]]));}
-export function extractionRecord(pages){return {version:1,pages:pages.map(p=>({page:p.page,viewBox:p.viewBox,userUnit:p.userUnit,rotation:p.rotation,readingRotation:p.readingRotation,width:p.width,height:p.height,displayWidth:p.displayWidth,displayHeight:p.displayHeight,viewportTransform:p.viewportTransform,readingTransform:p.readingTransform,fonts:p.fonts,rawItems:p.rawItems,items:p.items}))};}
+export function extractionRecord(pages){return {version:1,pages:pages.map(p=>({page:p.page,viewBox:p.viewBox,userUnit:p.userUnit,rotation:p.rotation,readingRotation:p.readingRotation,width:p.width,height:p.height,displayWidth:p.displayWidth,displayHeight:p.displayHeight,viewportTransform:p.viewportTransform,readingTransform:p.readingTransform,fonts:p.fonts,rawItems:p.rawItems,items:p.items,...(p.graphics?{graphics:p.graphics,structure:p.structure,tables:p.tables,layout:p.layout,evidenceWarnings:p.evidenceWarnings}: {})}))};}

@@ -1,0 +1,248 @@
+[
+  {
+    "number": "1",
+    "prompt": "Choose the label for item 1.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "2",
+    "prompt": "Choose the label for item 2.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "3",
+    "prompt": "Choose the label for item 3.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "4",
+    "prompt": "Choose the label for item 4.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "5",
+    "prompt": "Choose the label for item 5.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "6",
+    "prompt": "Choose the label for item 6.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "7",
+    "prompt": "Choose the label for item 7.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "8",
+    "prompt": "Choose the label for item 8.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "9",
+    "prompt": "Choose the label for item 9.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "10",
+    "prompt": "Choose the label for item 10.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "11",
+    "prompt": "Choose the label for item 11.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "12",
+    "prompt": "Choose the label for item 12.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "13",
+    "type": "matrix",
+    "mode": "single",
+    "rows": [
+      "Three units",
+      "Four"
+    ],
+    "columns": [
+      "Odd",
+      "Even"
+    ]
+  },
+  {
+    "number": "14",
+    "type": "matrix",
+    "mode": "multiple",
+    "rows": [
+      "Two",
+      "Five"
+    ],
+    "columns": [
+      "Positive",
+      "Odd"
+    ]
+  },
+  {
+    "number": "15",
+    "type": "unsupported",
+    "mode": "single",
+    "rows": [
+      "Three",
+      "Four"
+    ],
+    "columns": [
+      "Odd",
+      "Even"
+    ]
+  },
+  {
+    "number": "16",
+    "type": "unsupported",
+    "mode": "single",
+    "rows": [
+      "Three",
+      "Four"
+    ],
+    "columns": [
+      "Odd",
+      "Even"
+    ]
+  },
+  {
+    "number": "17",
+    "prompt": "Choose the label for item 17.",
+    "type": "single",
+    "answer": [],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  },
+  {
+    "number": "18",
+    "prompt": "Choose the label for item 18.",
+    "type": "single",
+    "answer": [
+      "B"
+    ],
+    "options": [
+      "Amber label",
+      "Blue label",
+      "Copper label",
+      "Dark label"
+    ]
+  }
+]

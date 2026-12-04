@@ -21,6 +21,7 @@ function visualRows(blocks,pages){
  return rows.sort((a,b)=>a.page-b.page||a.y-b.y);
 }
 export function recognizeMatrix(q,coverage,pages){
+ const vector=recognizeVectorMatrix(q,coverage,pages);if(vector)return vector;
  const declared=q.type==='unsupported'&&/\bmatrix\b|for each.*(?:row|finding|statement)/i.test(q.sourceType+' '+q.prompt);
  const blocks=coverage.filter(c=>c.questionId===q.id&&c.role==='question'),rows=visualRows(blocks,pages);
  let header=-1,columns,rule,anchors;
@@ -71,6 +72,24 @@ export function recognizeMatrix(q,coverage,pages){
  if(stem.length){if(q.sourceType)stem.shift();else stem[0]=stem[0].replace(/^(?:(?:Question|Q)\s*)?\d{1,3}\s*[.):]?\s*/i,'');}
  const prompt=stem.join('\n').trim();if(!prompt)return fail('The matrix question text could not be separated from the table.');
  return {prompt,matrix:{mode,rows:matrixRows.map((text,i)=>({id:'r'+(i+1),text})),columns:columns.map((text,i)=>({id:'c'+(i+1),text})),key:{}},rule};
+}
+
+function recognizeVectorMatrix(q,coverage,pages){
+ const wording=q.sourceType+' '+q.prompt;if(!/matrix|(?:each|per) row|for each.*(?:finding|statement)/i.test(wording))return null;
+ const blocks=coverage.filter(c=>c.questionId===q.id&&c.role==='question'),ids=new Set(blocks.flatMap(b=>b.sourceIds||[]));
+ const candidates=pages.flatMap(p=>(p.tables||[]).map(t=>({...t,page:p.page}))).filter(t=>t.cells.some(c=>c.sourceIds.some(id=>ids.has(id))));
+ if(!candidates.length)return null;const fail=reason=>({candidate:true,reason});
+ if(candidates.length!==1)return fail('Several drawn tables overlap this question; assign its rows manually.');
+ const t=candidates[0];if(!t.reliable)return fail('Drawn table has merged, missing, or overlapping cells. Its geometry is preserved for review.');
+ if(t.cells.some(c=>c.sourceIds.some(id=>!ids.has(id))))return fail('The table crosses question boundaries; confirm its association manually.');
+ const get=(r,c)=>t.cells.find(cell=>cell.row===r&&cell.column===c),headers=Array.from({length:t.columns},(_,c)=>get(0,c)?.text||'');
+ if(t.columns<3||t.columns>11||!headerLabel.test(headers[0])||headers.slice(1).some(c=>!c)||new Set(headers.slice(1).map(norm)).size!==t.columns-1)return fail('Drawn matrix column headings are incomplete or ambiguous.');
+ const mode=modeFor(wording,t.columns===3&&/mark whether/i.test(wording));if(!mode)return fail('Matrix row-selection instructions are missing or conflicting.');
+ const labels=[];for(let r=1;r<t.rows;r++){const label=get(r,0)?.text;if(!label)return fail('A drawn matrix row has no label.');labels.push(label);for(let c=1;c<t.columns;c++){const cell=get(r,c);if(cell.marked||!blankCell(cell.text))return fail('A drawn matrix cell contains a mark, field response, or other content. Check the source manually.');}}
+ if(!labels.length||labels.length>30||new Set(labels.map(norm)).size!==labels.length)return fail('Drawn matrix rows are missing, repeated, or exceed the supported limit.');
+ const stem=blocks.filter(b=>b.tableId!==t.id).map(b=>b.text);if(q.sourceType)stem.shift();else if(stem.length)stem[0]=stem[0].replace(/^(?:(?:Question|Q)\s*)?\d{1,3}\s*[.):]?\s*/i,'');
+ const prompt=stem.join('\n').trim();if(!prompt)return fail('The question could not be separated from the drawn table.');
+ return {prompt,matrix:{mode,rows:labels.map((text,i)=>({id:'r'+(i+1),text})),columns:headers.slice(1).map((text,i)=>({id:'c'+(i+1),text})),key:{}},rule:'vector-cells'};
 }
 export function matchMatrixKey(matrix,entries){
  if(!Array.isArray(entries))return null;
