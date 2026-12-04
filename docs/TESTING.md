@@ -8,7 +8,9 @@ Run the existing synthetic regression suite:
 node --test tests/*.test.mjs
 ```
 
-The current suite contains 452 passing tests covering import structure, key association, validation, question interactions, scoring, navigation, shuffling, custom snapshots, organization, and backup compatibility. Fixture PDFs and their generators are included; personal exam files are not.
+The current suite contains 467 passing tests covering import structure, key association, validation, question interactions, scoring, navigation, shuffling, custom snapshots, organization, backup compatibility, and answered-exam exports. Fixture PDFs and their generators are included; personal exam files are not.
+
+Export checks cover all 11 supported interaction types, shuffled labels and matrix rows, reordered questions, repeated numbers in mixed sources, partial/unanswered/ungraded responses, optional key exclusion, immutable content, legacy labeling, backup round trips, exact original marks and conservative fallback, source-digest matching, exhibit embedding, long pagination, and explicit unsupported-glyph errors. Seven synthetic choice marks were verified across rotated, cropped, and mixed-size source pages. Generated PDFs were rendered with Poppler and their extracted text checked for response and Unicode fidelity.
 
 ## Browser checks
 
@@ -17,6 +19,16 @@ For changes that affect practice or saved data, exercise the affected controls i
 For source or bank changes, verify case dependencies, source-PDF associations, independent custom copies, archive/restore behavior, and backup restoration. Use synthetic material in automated tests.
 
 For visual changes, check desktop and narrow layouts, keyboard focus, accessible names, asset loading, and both themes. The selected practice-page mark is shared by the app header and browser icon.
+
+Local export browser checks exercised a shuffled sample through save, reload, resume, submission, copy, text download, answered-PDF download, annotated-original download, and reopening Saved reports after reload. The dialog was checked in Native/ATI themes and at a narrow viewport.
+
+## Local complete-file export audit
+
+The complete personal exam collection was tested through the production extraction, parsing, attempt, report, backup, and PDF modules. Each file had four simulated attempts: source-order supplied-key responses, shuffled supplied-key responses, unanswered, and shuffled mixed responses. Both PDF formats and full/response-only text reports were generated for the mixed attempt. Real-file shuffling respected the app's eligibility rules; it did not force unsafe matrix reordering.
+
+An independent PDF reader checked report section order and text, text bounds, exact source-choice placement for drawn marks, and original page dimensions, text, and rendered appearance outside the marks. Source digests matched the frozen collection; imported content matched the previous audited checkpoint. Representative report pages from every file were visually reviewed, with additional Poppler renders. No failures were found. Detailed counts and evidence remain in ignored local records.
+
+This was automated file-level testing, not a manual browser upload of every document or a fresh clinical review of every question. The collection did not produce separate exhibit crops in this run; report exhibit embedding and missing-image behavior remain covered by synthetic tests. Direct marking does not cover every response: advanced controls and uncertain choice coordinates use the appended report.
 
 ## Limits
 

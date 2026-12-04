@@ -1,0 +1,37 @@
+Vendored export dependencies. Served locally; no runtime CDN requests.
+
+pdf-lib.mjs
+https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.esm.min.js
+SHA-256: 72c052d97b4d5d9fa6cdbdcb7ad709f03d4ddb1122390cb3afeba4d88651d969
+
+pdf-lib.LICENSE
+https://unpkg.com/pdf-lib@1.17.1/LICENSE.md
+SHA-256: f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb
+
+fontkit.mjs
+https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.es.min.js
+SHA-256: 911b7b69f220baff71bf123a15b16a8153ed46e68eeedfc224226d4c4ec967e7
+
+fontkit.README.md
+https://unpkg.com/@pdf-lib/fontkit@1.1.1/README.md
+SHA-256: 7315fcc54511f5ffc906969c39333f93cd47f5217ab014fe45acff14bd5ec4c0
+
+NotoSans-Regular.ttf
+https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSans/NotoSans-Regular.ttf
+SHA-256: b85c38ecea8a7cfb39c24e395a4007474fa5a4fc864f6ee33309eb4948d232d5
+
+NotoSans.LICENSE
+https://raw.githubusercontent.com/notofonts/noto-fonts/main/LICENSE
+SHA-256: 0dab92d0544f7b233403f14b84a663bdbfa746982eda629e7f4f9ffe1b036feb
+
+NotoSansMath-Regular.ttf
+https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansMath/NotoSansMath-Regular.ttf
+SHA-256: 80b61fd613d3519197e64fff6f7e71fdc7f3e6526440ea4115b554ef7fd59af7
+
+NotoSansSymbols2-Regular.ttf
+https://raw.githubusercontent.com/notofonts/noto-fonts/main/hinted/ttf/NotoSansSymbols2/NotoSansSymbols2-Regular.ttf
+SHA-256: 630846d528dbe4c4981370a4d0a9475a1fd1491a129bb411f8e157cdb5de13c6
+
+Local modifications: fontkit import points to ./pako.mjs. pako 1.0.11 UMD wrapped as ESM.
+https://unpkg.com/pako@1.0.11/dist/pako.min.js
+Original pako SHA-256: 29cfa0542b9864b6640cfdcc8f15b184db6431b532db2702a3ce97e5f2a7fc1c

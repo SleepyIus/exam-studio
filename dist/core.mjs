@@ -1,4 +1,5 @@
 import {validateWorkspace,locationExists} from './workspace.mjs';
+import {validateReport} from './report-data.mjs';
 import {isFields,validFields,validFieldResponse,completeFields,fieldIssues,fieldsMatch} from './entry-fields.mjs';
 import {validHighlight,completeHighlight} from './highlight.mjs';
 import {validOrder,completeOrder} from './ordering.mjs';
@@ -124,6 +125,13 @@ export function validateBackup(data) {
     for(const s of [e.source,e.keySource].filter(Boolean)) if(typeof s.name!=='string'||typeof s.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s.base64)) throw Error('Invalid PDF data in backup.');
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {
+      if(a.report!==undefined){if(!a.finishedAt)throw Error('An unfinished attempt cannot have an answered report.');validateReport(a.report);}
+      if(a.contentSnapshot!==undefined){
+        const s=a.contentSnapshot;
+        if(!s||s.version!==1||!Array.isArray(s.questions)||JSON.stringify(s).length>20*1024*1024||!s.sourceInstructions||typeof s.sourceInstructions!=='object'||Array.isArray(s.sourceInstructions)||Object.values(s.sourceInstructions).some(t=>typeof t!=='string'||t.length>10000))throw Error('Invalid attempt content snapshot.');
+        validateBackup({format:'exam-studio',version:1,exams:[{title:s.title,questions:s.questions.map(({origin,...q})=>q),contexts:s.contexts,instructions:s.instructions}]});
+        if(JSON.stringify(s.questions.map(q=>q.id))!==JSON.stringify(attemptQuestions(e,a).map(q=>q?.id)))throw Error('Attempt snapshot does not match its question selection.');
+      }
       if(a.strikeouts!==undefined&&(!a.strikeouts||typeof a.strikeouts!=='object'||Array.isArray(a.strikeouts)||Object.entries(a.strikeouts).some(([id,labels])=>{const q=e.questions.find(q=>q.id===id);return !q||!['single','multiple','selectN'].includes(q.type)||!Array.isArray(labels)||new Set(labels).size!==labels.length||labels.some(l=>!q.options.some(o=>o.label===l));})))throw Error('Invalid saved strikeouts.');
       if(a.allowPrevious!==undefined&&typeof a.allowPrevious!=='boolean')throw Error('Invalid saved previous-question setting in backup.');
       if(a.gradingMode!==undefined&&!['confirmed','supplied'].includes(a.gradingMode))throw Error('Invalid saved grading mode in backup.');
@@ -138,6 +146,7 @@ export function validateBackup(data) {
     }
     if(e.history!==undefined&&(!Array.isArray(e.history)||e.history.length>20||e.history.some(h=>!Number.isFinite(h.finishedAt)||!Number.isInteger(h.correct)||!Number.isInteger(h.graded)||h.correct<0||h.graded<h.correct||!(h.percent===null||Number.isFinite(h.percent)&&h.percent>=0&&h.percent<=100)))) throw Error('Invalid score history in backup.');
     if(e.history?.some(h=>h.unverified!==undefined&&(!Number.isInteger(h.unverified)||h.unverified<0||h.unverified>h.graded)))throw Error('Invalid unverified score history in backup.');
+    for(const h of e.history || [])if(h.report!==undefined)validateReport(h.report);
   }
   return data;
 }

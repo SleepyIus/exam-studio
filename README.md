@@ -14,6 +14,7 @@ A browser-based tool that turns practice PDFs into interactive exams. Import a d
 - Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout.
 - Choose Native or ATI-inspired appearance and adjust text size and spacing.
 - Save progress locally and export or restore backups.
+- After submission, copy answers for AI review, download text, or export an answered PDF or annotated original PDF. Reports preserve shuffled answer mappings and supplied-key status.
 
 ## Run locally
 
@@ -31,9 +32,15 @@ PDF processing happens in your browser. Each device, browser profile, and site a
 
 Scores use supplied answer keys. Unchecked keys are labeled **Unverified**; missing or conflicting keys remain ungraded. The app does not generate answers or rationales.
 
+**Export answers** is available on the results screen; **Saved reports** opens retained completed attempts from the library. Choose whether to include scores, supplied answers, and rationales. New reports preserve the content used for the attempt and remain in the last 20 attempts through edits, restarts, and backups. Older attempts without a content snapshot are explicitly labeled reconstructed; old score-only history cannot recover missing responses.
+
+The answered PDF uses a clean layout and includes available exhibits. The annotated original preserves original pages and order, outlines only reliably located choices, and appends a response report for every question. Advanced controls and uncertain positions use that appendix. For mixed-source exams, select and download each original separately. Printed answers already in an original PDF remain present. Exporting does not upload anything; sharing a report with an AI is your choice.
+
 ## Import limits
 
 Support for a question control does not guarantee recognition of every PDF layout. Scans and ambiguous layouts can need manual correction. Optional import tools preserve the source PDF for comparison. Saved edits are not automatically rebuilt.
+
+PDF export includes locally bundled fonts for Latin, Greek, and common mathematical symbols. If a character cannot be represented, export stops with an explanation; text export preserves the original character. Missing exhibit images are explicitly labeled. An annotated original requires the matching source PDF to remain available. Export validation includes synthetic tests, local browser checks, and automated testing across the complete local exam collection. These checks verify recorded responses and document preservation, not the clinical accuracy of supplied answers.
 
 Scoring uses exact matching, not official ATI partial-credit rules. Exam Studio is an independent practice tool and is not affiliated with ATI. Physical iPad/touch behavior has not yet been fully verified.
 
