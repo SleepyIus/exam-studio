@@ -61,7 +61,7 @@ Use **Export backup** to retain questions, keys, original PDFs and structured JS
 node --test tests/*.test.mjs
 ```
 
-147 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
+171 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 
@@ -147,3 +147,14 @@ Rules keep detected positional/letter references (such as “All of the above”
 Matrix columns never shuffle. To make rows eligible, check **These rows are independent and may be shuffled** during question review, then confirm the question/key. Leave it unchecked for sequences, grouped rows, or dependencies. Detected sequence wording still prevents shuffling. Content edits clear this independence confirmation; ordinary review confirmation does not imply independence.
 
 Each new attempt stores its settings and exact choice/row permutations. Navigation, theme changes, reload/resume, results, and backup/restore use those saved permutations. Old attempts/backups retain original order. Invalid or incomplete saved permutations are rejected. A retake generates another random order when enabled; repeating a previous order by chance is possible. No AI calls, matrix-column shuffling, question-order shuffling, or new bow-tie interaction is included.
+
+
+## Fidelity audit and importer fixes — December 3, 2026
+
+Rechecked the existing 94-file collection and expanded independent field references to **68 exam versions**. All **2,569 compared question texts, choice sets and types** now match the source references. All **2,257 compared supplied letter keys and complete rationale bodies** also match after whitespace normalization and reviewed furniture removal. Before these fixes, this subset had four question-field discrepancies, 145 missing/conflicted key associations and 484 rationale discrepancies. Related versions are counted separately; these results do not establish full fidelity across all 4,863 question records or unseen layouts.
+
+The importer now recognizes more answer-section headings and numbered review rationales, separates geometric key columns, and keeps nested matrix/cloze row numbers from becoming global keys. Scoring notes and source appendices stay outside question/rationale text. Structured or unit-bearing keys that cannot be interpreted remain unconfirmed for manual review. Source coverage now shows all blocks when a previously selected category is absent.
+
+All 92 exam versions still recover their expected counts, and every imported key remains unconfirmed. Real matrices, images, case-scope associations, numeric units and the remaining layout families still need deeper review. No clinical validation is implied. The private report is `samples/evaluation/fidelity-02/report.txt`; public tests use synthetic material only.
+
+Saved exams retain their existing content. Reimport a PDF to make a separate improved draft, or export a backup before using **Import rules → Preview import → Apply rebuilt draft**, which replaces edits and confirmations. The updated code is published to the existing private Site and backed up to the public GitHub repository.

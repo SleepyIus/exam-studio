@@ -148,3 +148,14 @@ Browser QA used `fixtures/shuffle-workflow.exam.json`, a nine-question nonclinic
 - Editing matrix text clears the explicit independence checkbox. At a 375px viewport request, the available content width and scroll width were both 360px; setup remained scrollable with reachable actions and no horizontal overflow. No browser console errors were observed.
 
 No private real-exam corpus was re-evaluated for this presentation feature. Wording rules cannot identify every semantic dependency, and automatic bow-tie recognition/support remains outside scope.
+
+
+## Expanded fidelity audit — December 3, 2026
+
+**171 tests passed, 0 failed.** The 24 checks in `tests/fidelity.test.mjs` cover the newly observed key/rationale boundaries, geometric key columns, nested row identities, unreadable keys, source-page associations, conflicts, topic/source labels, end matter and a complete synthetic PDF snapshot. `tests/make_fidelity_fixture.py` generates the nonclinical PDF and independent pdfplumber coordinates. All three fixture pages were rendered and visually inspected.
+
+All 94 private sources matched their recorded hashes and were replayed through current rules using baseline PDF.js geometry. Independent cached PyMuPDF text supplies the separate field references. Across 68 versions, all 2,569 complete basic-choice prompt/choice/type comparisons and 2,596 explicit type-label checks match. All 2,257 checked letter-key associations and full rationale bodies match. The same references expose four question-field discrepancies, three type discrepancies, 145 missing/conflicted candidate keys and 484 rationale discrepancies in the pre-fix snapshots. Normalization excludes whitespace, printed format labels and reviewed furniture; no clinical answers are inferred. All 92 expected question counts still match (4,863 records), and every key remains unconfirmed.
+
+Browser QA imported the new synthetic PDF through bundled PDF.js, checked all three questions and full rationales, confirmed them, reloaded/reopened the saved exam, and inspected source coverage and unmatched structured-key warnings. The initial source-coverage fallback now displays the available blocks. No captured browser console errors. This pass did not manually repeat every interaction, shuffle or backup workflow; those remain covered by earlier browser evidence and the automated suite.
+
+This is not a fresh extraction or visual review of every real PDF page, a full-corpus fidelity rate, or clinical validation. The remaining 24 exam versions and non-basic fields lack complete independent references. Real matrix reconstruction, numeric units, source exhibits and case-stage scope still need manual review. Private evidence: `samples/evaluation/fidelity-02/`; private runners: `work/fidelity-audit/`. No real exam content is added to published fixtures or source.

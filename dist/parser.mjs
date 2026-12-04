@@ -3,10 +3,10 @@ import {blankQuestion} from './core.mjs';
 
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const numberId=s=>String(Number(s));
-const keyHeading=/^(?:(?:quick\s+)?answer\s*key(?:\s+(?:and|&)\s+.+|,\s*.+)?|answers(?: begin here)?(?:\s*(?:and|&)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*)?|solutions)\s*:?$/i;
+const keyHeading=/^(?:(?:(?:quick\s+)?answer\s*key|scoring\s+and\s+answer\s*key)(?:\s+(?:and|&)\s+.+|,\s*.+|\s*[|·–-]\s*\d+\s*[-–]\s*\d+)?|answers(?: begin here)?(?:\s*(?:and|&)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*|\s+for\s+every\s+response)?|solutions)\s*:?$/i;
 const sheetHeading=/^answer\s*(?:sheet|record)\b/i;
 const questionsHeading=/^(?:practice\s+)?questions(?:\s+\d+\s*[-–]\s*\d+.*)?\s*:?$/i;
-const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references)|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
+const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and clinical notes|blueprint and coverage|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
 const sectionHeading=/^(?:section|part|exam|test)\s+([A-Z]|\d+)(?:\s*[:|–-]\s*.*)?$/i;
 const choiceStart=/^(?:\[\s*[xX✓]?\s*\]|[☐□☑✓])?\s*\(?([A-Ha-h])\s*[).:]\s+(.+)$/;
 const answerLine=/^(?:correct\s*answer(?:s)?|answer(?:s)?|key)\s*:\s*(.*)$/i;
@@ -94,7 +94,10 @@ export function parseAnswerKey(input,options={}){
   }
   entries.set(k,entry);previous=entry;
  };
- for(const line of rows){
+ // Some PDFs supply a complete question/key pair in each geometric column.
+ // Preserve those boundaries so nested row/blank IDs never become global keys.
+ const keyRows=rows.flatMap(row=>row.cells?.length>1&&row.cells.every(c=>/^\d{1,3}[.)]?\s+\S/.test(c.text))?row.cells:row);
+ for(const line of keyRows){
   const text=line.text.trim();if(!text)continue;
   if(endHeading.test(text)){ended=true;previous=null;continue;}if(ended){unmatched.push(line);continue;}
   if(furniture.test(text)||/^page \d+/i.test(text))continue;
@@ -114,18 +117,29 @@ export function parseAnswerKey(input,options={}){
   if(!m)m=text.match(/^(\d{1,3})\s*\/\s*[^•]+•\s*(.+)$/);
   if(m){const value=keyValue(m[2]);if(value){put(m[1],value,line,'rationale');inRationale=true;continue;}unmatched.push(line);previous=null;continue;}
   // Rationale headings such as Q01 | source ID carry identity but no answer yet.
-  m=text.match(/^(?:Question\s+|Q\s*)(\d{1,3})\s*[|:]\s*(.*)$/i);
-  if(m){const k=section?section+'::'+numberId(m[1]):numberId(m[1]);previous=entries.get(k)||{number:numberId(m[1]),sectionId:section,documentId:options.documentId||'',rationale:'',origin:'rationale'};entries.set(k,previous);inRationale=true;continue;}
-  m=text.match(/^(\d{1,3})\s+([A-H](?:\s*,\s*[A-H])*)\s+((?!\d{1,3}\s*[.):]?\s+[A-H](?:\s|$))\S.+)$/);
-  if(m){put(m[1],keyValue(m[2]),line,'rationale');previous.rationale=m[3];inRationale=true;continue;}
-  m=text.match(/^(\d{1,3})\s+(1\.\s+.+\/\s*2\..+)$/);
-  if(m){put(m[1],{unreadable:m[2]},line,'rationale');issues.push('Question '+numberId(m[1])+' has a structured answer that needs manual review.');inRationale=true;continue;}
+  m=text.match(/^(?:Question\s+|Review\s+|Q\s*)(\d{1,3})\s*[|:]\s*(.*)$/i);
+  if(m){const k=section?section+'::'+numberId(m[1]):numberId(m[1]);previous=entries.get(k)||{number:numberId(m[1]),sectionId:section,documentId:options.documentId||'',rationale:'',origin:'rationale',sourcePage:line.page};entries.set(k,previous);inRationale=true;continue;}
   const ans=text.match(answerLine);
   if(ans&&previous){const value=keyValue(ans[1]);if(value){if((previous.answer||previous.numericAnswer!==undefined)&&JSON.stringify(previous.answer||previous.numericAnswer)!==JSON.stringify(value.answer||value.numericAnswer)){previous.conflict=true;issues.push('Conflicting answer for question '+previous.number);}Object.assign(previous,value);}else{previous.unreadable=ans[1];issues.push('Could not interpret supplied key for question '+previous.number+'.');}continue;}
   const rat=text.match(rationaleLine);if(rat&&previous){previous.rationale+=(previous.rationale?'\n':'')+rat[1];inRationale=true;continue;}
-  // Multiple key columns, with punctuation optional before letter answers.
+  const structured=text.match(/^(\d{1,3})[.)]?\s+(.+)$/);
+  if(structured&&(/^(?:\d+\s*:\s*\D|R\d+\s*:|(?:row|blank)\s+\d+\s*:)/i.test(structured[2])||/^[A-H,\s]+(?:[→>|][A-H,\s]+)+$/.test(structured[2])||/^\d+(?:\.\d+)?\s+(?:mL|mg|g|kg|units|minutes|seconds)\b/i.test(structured[2]))){
+   put(structured[1],{unreadable:structured[2]},line);issues.push('Question '+numberId(structured[1])+' has a structured or unit-bearing key that needs manual review.');previous=null;inRationale=false;continue;
+  }
+  // A following numbered key (including multiple selections) is another column,
+  // not prose explaining the first answer. Match columns before rationale rows.
   const pairs=[...text.matchAll(/(?:^|\s{2,}|;\s*|,\s*(?=\d+[.):]))(?:question\s+)?(\d{1,3})(?:\s*[.):]\s*|\s+|\s*-\s+)([A-H](?:\s*(?:,|&|and|\/)\s*[A-H])*(?:\s+[A-H])?|[+-]?\d+(?:\.\d+)?)(?=\s{2,}\d|\s*(?:\([\w-]+\)|\||$|;|,\s*\d+[.):]|rationale\s*:))/gi)];
+  if(pairs.length>1){
+   for(const p of pairs){if(/\d:\d/.test(p[0]))continue;const value=keyValue(p[2]);if(value)put(p[1],value,line);}
+   previous=null;inRationale=false;continue;
+  }
+  m=text.match(/^(\d{1,3})\s+([A-H](?:\s*,\s*[A-H])*)\s+((?!\d{1,3}\s*[.):]?\s+[A-H](?:[\s,&/]|$))\S.+)$/);
+  if(m){put(m[1],keyValue(m[2]),line,'rationale');previous.rationale=m[3];inRationale=true;continue;}
+  m=text.match(/^(\d{1,3})\s+(1\.\s+.+\/\s*2\..+)$/);
+  if(m){put(m[1],{unreadable:m[2]},line,'rationale');issues.push('Question '+numberId(m[1])+' has a structured answer that needs manual review.');inRationale=true;continue;}
+  // Multiple key columns, with punctuation optional before letter answers.
   if(pairs.length){
+   inRationale=false;
    for(const p of pairs){if(/\d:\d/.test(p[0]))continue;const value=keyValue(p[2]);if(value)put(p[1],value,line,/(?:\([\w-]+\)|\|)/.test(text)||/rationale\s*:/i.test(text)?'rationale':'table');}
    const inline=text.match(/\b(?:rationale|explanation)\s*:\s*(.*)/i);if(inline&&previous){previous.rationale=inline[1];inRationale=true;}
    if(/\([\w-]+\)|\|/.test(text))inRationale=true;
