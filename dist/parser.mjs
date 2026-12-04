@@ -1,21 +1,27 @@
+import {recognizeFields,readFieldKey,looksLikeFieldKey} from './entry-import.mjs';
+import {recognizeHighlight} from './highlight.mjs';
+import {recognizeOrdering,applyOrderingKeys} from './ordering-import.mjs';
+import {recognizeCloze} from './cloze-import.mjs';
+import {recognizeGroups,applyGroupedKeys,applyUnletteredKeys} from './group-import.mjs';
+import {isGrouped} from './response-groups.mjs';
 import {recognizeMatrix,matchMatrixKey,matchIndexedMatrixKey} from './matrix-import.mjs';
 import {blankQuestion} from './core.mjs';
 import {unionBoxes} from './pdf-geometry.mjs';
 
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const numberId=s=>String(Number(s));
-const keyHeading=/^(?:(?:(?:quick\s+)?answer\s*key|scoring\s+and\s+answer\s*key)(?:\s+(?:and|&|with)\s+.+|\s*:\s*.+|,\s*.+|\s*[|·–-]\s*\d+\s*[-–]\s*\d+)?|answers(?: begin here)?(?:\s*(?:and|&|with)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*|\s+for\s+every\s+response)?|solutions)\s*:?$/i;
+const keyHeading=/^(?:(?:(?:quick\s+)?answer\s*key|scoring\s+and\s+answer\s*key)(?:\s+(?:and|&|with)\s+.+|\s*:\s*.+|,\s*.+|\s*[|·–-]\s*\d+\s*[-–]\s*\d+)?|answers(?: begin here)?(?:\s*(?:and|&|with)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*|\s+for\s+every\s+response|\s*[|:]\s*.+)?|solutions)\s*:?$/i;
 const sheetHeading=/^answer\s*(?:sheet|record)\b/i;
 const questionsHeading=/^(?:practice\s+)?questions(?:\s+\d+\s*[-–]\s*\d+.*)?\s*:?$/i;
-const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and clinical notes|blueprint and coverage|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
+const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and clinical notes|blueprint (?:and coverage|skills and review tracker)|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
 const sectionHeading=/^(?:section|part|exam|test)\s+([A-Z]|\d+)(?:\s*[:|–-]\s*.*)?$/i;
-const choiceStart=/^(?:\[\s*[xX✓]?\s*\]|[☐□☑✓])?\s*\(?([A-Ha-h])\s*[).:]\s+(.+)$/;
-const answerLine=/^(?:correct\s*answer(?:s)?|answer(?:s)?|key)\s*:\s*(.*)$/i;
+const choiceStart=/^(?:\[\s*[xX✓]?\s*\]|[☐□☑✓○◯])?\s*\(?([A-Ha-h])\s*[).:]\s+(.+)$/;
+const answerLine=/^(?:correct\s*(?:answers?|response)|answers?|key)\s*:\s*(.*)$/i;
 const rationaleLine=/^(?:rationale|explanation|why)\s*:\s*(.*)$/i;
-const advanced=/bow[ -]?tie|matrix|cloze|drop[ -]?down|drag[ -]?(?:and[ -]?)?drop|highlight|hot[ -]?spot|ordered response|linked decisions?|select the condition,.*actions,.*parameters|place.*(?:order|sequence)|for each.*(?:row|finding|statement)/i;
+const advanced=/bow[ -]?tie|matrix|cloze|drop[ -]?down|drag[ -]?(?:and[ -]?)?drop|highlight|hot[ -]?spot|ordered response|arrange (?:all |the |these )?(?:steps|.*sequence)|selected order of performance|linked decisions?|select the condition,.*actions,.*parameters|\bplace\b.*\b(?:order|sequence)\b|for each.*(?:row|finding|statement|pattern)/i;
 const badge=/^(?:UNDERSTAND|TAKE ACTION|CLINICAL JUDGMENT|CLINICAL APPLICATION|CRITICAL THINKING|FOUNDATIONAL THINKING|GENERATE SOLUTIONS|PRIORITIZE HYPOTHESES|RECOGNIZE CUES|ANALYZE CUES|SLIDE \d+(?:\/\d+)?)(?:\s+SELECT ALL THAT APPLY)?$/;
-const furniture=/^(?:(?:answer|response|notes)\s*:?\s*_+.*|(?:slide\s+\d+(?:\/\d+)?|items\s+\d+\s*[-–]\s*\d+)$|confidence(?:\s+check)?\s*[:\[]?.*|record (?:a letter|your answer).*|original (?:learning|ATI|practice).*|clinical judgment, prioritization.*)$/i;
-const caseHeading=/^(?:case(?: study| scenario)?\s*\d+\b|unfolding case\b|exhibit\s+[A-Z0-9]+\b|chart update\b|(?:hospital assessment|emergency department|monitored pediatric bed).*\d{1,2}:\d{2})/i;
+const furniture=/^(?:(?:select all that apply\.\s*)?(?:answers?(?:\(s\))?|response|notes|order)\s*:?\s*_+.*|(?:slide\s+\d+(?:\/\d+)?|items\s+\d+\s*[-–]\s*\d+)$|confidence(?:\s+check)?\s*[:\[]?.*|record (?:a letter|your answer).*|original (?:learning|ATI|practice).*|clinical judgment, prioritization.*)$/i;
+const caseHeading=/^(?:case(?: study| scenario)?\s*(?:\d+|[A-Z])(?=\s*(?:[|/:–—-]|$))|unfolding case\b|exhibit\s+(?:[A-Z]|\d+)(?=\s*(?:[|/:–—-]|$))|chart update\b|(?:hospital assessment|emergency department|monitored pediatric bed).*\d{1,2}:\d{2})/i;
 const caseStageLabel=/^unfolding case\s*[•·|:–—-]\s*(?:recognize cues|analy[sz]e cues|prioriti[sz]e hypotheses|generate solutions|take action|evaluate outcomes)$/i;
 const repetitionKey=text=>text.replace(/\d+/g,'#');
 
@@ -39,6 +45,11 @@ function printedCaseRange(context, firstQuestion) {
  if(!match||Number(match[1])!==Number(firstQuestion)||Number(match[2])<Number(match[1]))return null;
  return {from:Number(match[1]),to:Number(match[2]),text:context.map(line=>line.text).join('\n')};
 }
+const stagedCase=text=>text.match(/^Case\s+([A-Z]|\d+)\s*\/\s*Stage\s+\d+$/i)?.[1]?.toUpperCase();
+const timedCase=text=>text.match(/^Case\s+([A-Z]|\d+)\s*[|:]\s*\d{2}:?\d{2}\s*[-–—]/i)?.[1]?.toUpperCase();
+const scopeApplies=(scope,number,page)=>scope&&(scope.page?scope.page===page:Number(number)>=scope.from&&Number(number)<=scope.to);
+const joinContext=(a,b)=>a?a+'\n\n'+b:b;
+const questionMaterial=q=>`Earlier case material (question ${q.number})\n${q.prompt}\n${q.options.map(o=>o.label+'. '+o.text).join('\n')}`;
 function heading(text){
  let m=text.match(/^(?:question\s+|q\s*)(\d{1,3})(?:\s*[.):\-])?\s*(.*)$/i);
  if(m)return {number:m[1],body:m[2],style:'word'};
@@ -85,7 +96,7 @@ export function linesFromPages(pages,settings={}) {
    if(s.extractionIssue){ignored.push(s);return false;}
    if(caseFooters.has(s.id)){ignored.push({...s,reason:'Case-stage footer identified by page position, type size and page number'});return false;}
    const barePageNumber=/^\d{1,3}$/.test(s.text)&&s.y>s.height*.94&&(repeated.get('#')?.size||0)>1&&(s.x>s.width*.8||segments.filter(x=>Math.abs(x.y-s.y)<3).length===1);
-   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(repetitionKey(s.text))?.size||0)>1;
+   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!(s.y<s.height*.1&&caseHeading.test(s.text))&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(repetitionKey(s.text))?.size||0)>1;
    if(barePageNumber||(/^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s+(?:questions|items))$/i.test(s.text)&&s.edge)||repeatedEdge){ignored.push({...s,reason:'Repeated page header or footer'});return false;}return true;
   });
   if(settings.columns!=='single'&&pages[index].layout?.ordered){const regions=pages[index].layout.regions;columnPages.push(index+1);return segments.map(s=>({...s,column:regions.find(r=>r.id===s.regionId)?.order??0})).sort((a,b)=>a.column-b.column||a.y-b.y||a.x-b.x);}
@@ -113,14 +124,33 @@ function bareChoice(line,following,expected='A'){
 function hasChoiceBank(lines){return lines.some((l,i)=>choiceStart.test(l.text)||bareChoice(l,lines.slice(i+1)));}
 function keyValue(text){
  const raw=clean(text).replace(/[.;]$/,'');
+ if(/^[A-H]{2,8}$/.test(raw))return {answer:[...raw]};
  if(/^[A-H](?:\s*(?:,|&|and|\/|\s)\s*[A-H])*$/i.test(raw))return {answer:raw.toUpperCase().match(/[A-H]/g)};
  if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return {numericAnswer:raw};
  return null;
 }
 
+// Only accept a unit-bearing scalar when the requested quantity establishes
+// that unit. Numbers in examples or a conflicting requested unit are not keys.
+function numericKeyForQuestion(question,raw){
+ if(question.type!=='numeric')return null;
+ const match=raw?.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s+(mL\/hr|L\/min|mL|mg|g|kg|units?|minutes|seconds|points?|percent|%)$/i);
+ if(!match)return null;
+ const [,value,unit]=match,prompt=question.prompt;
+ if(/^points?$/i.test(unit)&&/\b(?:total )?(?:Glasgow Coma Scale )?score\b/i.test(prompt))return value;
+ if(/^L\/min$/i.test(unit)&&/\bL\/min\b/i.test(prompt)&&/which value should be recorded/i.test(prompt))return value;
+ const explicit=prompt.match(/(?:how many|answer in|enter (?:the )?(?:answer )?in)\s+(mL\/hr|L\/min|mL|mg|g|kg|units?|minutes|seconds|points?|percent|%)(?=\b|\s|$)/i);
+ if(explicit)return explicit[1].toLowerCase().replace(/s$/,'')===unit.toLowerCase().replace(/s$/,'')?value:null;
+ if(/^(?:percent|%)$/i.test(unit)&&/\b(?:enter|give|as)\b.*\bpercentage\b/i.test(prompt))return value;
+ if(/^mL$/i.test(unit)&&/\bwhat (?:total )?volume\b/i.test(prompt)&&/\bmL\b/i.test(prompt))return value;
+ if(/^mL\/hr$/i.test(unit)&&/\bwhat (?:pump |infusion )rate\b/i.test(prompt)&&/\bmL\b/i.test(prompt)&&/\bhr\b/i.test(prompt))return value;
+ if(/^units?$/i.test(unit)&&/\bwhat (?:total )?dose\b/i.test(prompt)&&/\bunits?\b/i.test(prompt))return value;
+ return null;
+}
+
 // Geometric table cells can be split across segments; restore each row before matching IDs.
 export function parseAnswerKey(input,options={}){
- const entries=new Map(),issues=[],unmatched=[];let previous=null,section=options.sectionId||'',inRationale=false,ended=false;
+ const entries=new Map(),issues=[],unmatched=[],groupLines=[];let previous=null,section=options.sectionId||'',inRationale=false,ended=false;
  const rows=[];
  for(const line of input){
   if(typeof line==='string'){rows.push({text:line});continue;}
@@ -148,6 +178,7 @@ export function parseAnswerKey(input,options={}){
   if(endHeading.test(text)){ended=true;previous=null;continue;}if(ended){unmatched.push(line);continue;}
   if(furniture.test(text)||/^page \d+/i.test(text))continue;
   const sh=text.match(sectionHeading);if(sh){section=clean(text).toLowerCase();previous=null;continue;}
+  groupLines.push({...line,sectionId:section||line.sectionId||''});
   if(keyHeading.test(text)){inRationale=/^(?:answer )?rationales|^explanations/i.test(text);previous=null;continue;}
   const matrixRow=text.match(/^(?:Question|Q)\s*(\d{1,3})\s+matrix\s+key\s*:\s*(.+?)\s*=>\s*(.+)$/i);
   if(matrixRow){
@@ -157,23 +188,30 @@ export function parseAnswerKey(input,options={}){
    else {old.conflict=true;issues.push('Conflicting key formats for matrix question '+n+'.');}
    previous=entries.get(id);continue;
   }
-  if(/^(?:\d{1,3}\s+[A-H](?:\s*,\s*[A-H])*\s*\*?\s*)+$/.test(text)){
-   for(const pair of text.matchAll(/(\d{1,3})\s+([A-H](?:\s*,\s*[A-H])*)\s*\*?/g))put(pair[1],keyValue(pair[2]),line);
+  if(/^(?:\d{1,3}[.)]?\s+[A-H](?:[A-H]|\s*,\s*[A-H])*\s*\*?\s*)+$/.test(text)){
+   for(const pair of text.matchAll(/(\d{1,3})[.)]?\s+([A-H](?:[A-H]|\s*,\s*[A-H])*)\s*\*?/g))put(pair[1],keyValue(pair[2]),line);
    previous=null;inRationale=false;continue;
   }
   // Reject bare times and ranges; neither supplies an explicit answer boundary.
   if(/^\d{1,3}\s*[-–]\s*\d{1,3}$/.test(text)||/^\d{1,2}:\d{2}(?:\s*[ap]m)?$/i.test(text)){unmatched.push(line);continue;}
-  let m=text.match(/^(?:Question\s+|Q\s*)?(\d{1,3})\s*(?:[-|]\s*)?(?:Correct\s+)?Answer(?:s)?(?:\s*:\s*|\s+)([^|]+)(?:\|.*)?$/i);
+  let m=text.match(/^(?:Question\s+|Q\s*)?(\d{1,3})\s*(?:[.–—\-|]\s*)?(?:Correct\s+)?Answer(?:s)?(?:\s*:\s*|\s+)([^|]+)(?:\|.*)?$/i);
   if(!m)m=text.match(/^(\d{1,3})\s*\/\s*[^•]+•\s*(.+)$/);
   if(m){const value=keyValue(m[2].replace(/\s*\(select all(?: that apply)?\)\s*$/i,''));if(value){put(m[1],value,line,'rationale');inRationale=true;continue;}put(m[1],{unreadable:clean(m[2])},line,'rationale');inRationale=true;continue;}
   // Rationale headings such as Q01 | source ID carry identity but no answer yet.
   m=text.match(/^(?:Question\s+|Review\s+|Q\s*)(\d{1,3})\s*[|:]\s*(.*)$/i);
-  if(m){const k=section?section+'::'+numberId(m[1]):numberId(m[1]);previous=entries.get(k)||{number:numberId(m[1]),sectionId:section,documentId:options.documentId||'',rationale:'',origin:'rationale',sourcePage:line.page};entries.set(k,previous);inRationale=true;continue;}
+  // A bare topic heading is only an identity boundary when the next line
+  // explicitly introduces its answer. Numbered explanation steps stay prose.
+  if(!m&&answerLine.test(keyRows[keyIndex+1]?.text||''))m=text.match(/^(\d{1,3})[.)]\s+(.+)$/);
+  if(m){const k=section?section+'::'+numberId(m[1]):numberId(m[1]);previous=entries.get(k)||{number:numberId(m[1]),sectionId:section,documentId:options.documentId||'',rationale:'',sourcePage:line.page};previous.origin='rationale';entries.set(k,previous);inRationale=true;continue;}
   const ans=text.match(answerLine);
-  if(ans&&previous){const value=keyValue(ans[1]);if(value){if((previous.answer||previous.numericAnswer!==undefined)&&JSON.stringify(previous.answer||previous.numericAnswer)!==JSON.stringify(value.answer||value.numericAnswer)){previous.conflict=true;issues.push('Conflicting answer for question '+previous.number);}Object.assign(previous,value);}else{previous.unreadable=ans[1];issues.push('Could not interpret supplied key for question '+previous.number+'.');}continue;}
+  if(ans&&previous){const value=keyValue(ans[1]);if(value){if((previous.answer||previous.numericAnswer!==undefined)&&JSON.stringify(previous.answer||previous.numericAnswer)!==JSON.stringify(value.answer||value.numericAnswer)){previous.conflict=true;issues.push('Conflicting answer for question '+previous.number);}Object.assign(previous,value);}else{if(previous.unreadable&&looksLikeFieldKey(previous.unreadable)&&clean(previous.unreadable)!==clean(ans[1]))previous.conflict=true;previous.unreadable=ans[1];issues.push('Could not interpret supplied key for question '+previous.number+'.');}continue;}
   const rat=text.match(rationaleLine);if(rat&&previous){previous.rationale+=(previous.rationale?'\n':'')+rat[1];inRationale=true;continue;}
+  // A numbered source-tagged key still starts its own explanation when the
+  // interaction is unsupported. Never append that explanation to its neighbor.
+  const taggedKey=text.match(/^(\d{1,3})[.)]\s+(.+?)\s+\([\w-]+\)$/);
+  if(taggedKey){put(taggedKey[1],keyValue(taggedKey[2])||{unreadable:taggedKey[2]},line,'rationale');inRationale=true;continue;}
   const structured=text.match(/^(\d{1,3})[.)]?\s+(.+)$/);
-  if(structured&&(/^(?:[A-H]\s*=|\d+\s*:\s*\D|R\d+\s*:|(?:row|blank)\s+\d+\s*:)/i.test(structured[2])||/^[A-H,\s]+(?:[→>|][A-H,\s]+)+$/.test(structured[2])||/^\d+(?:\.\d+)?\s+(?:mL|mg|g|kg|units|minutes|seconds)\b/i.test(structured[2]))){
+  if(structured&&(looksLikeFieldKey(structured[2])||/^(?:[A-H]\s*=|\d+\s*:\s*\D|R\d+\s*:|(?:row|blank)\s+\d+\s*:)/i.test(structured[2])||/^[A-H,\s]+(?:(?:->|[-→>|])[A-H,\s]+)+$/.test(structured[2])||/^\d+(?:\.\d+)?\s+(?:mL|L\/min|mg|g|kg|units|minutes|seconds|points|percent|%)\b/i.test(structured[2]))){
    const sourceId=/\s*\([\w-]+\)$/.test(structured[2]);put(structured[1],{unreadable:structured[2].replace(/\s*\([\w-]+\)$/,'')},line,sourceId?'rationale':'table');issues.push('Question '+numberId(structured[1])+' has a structured or unit-bearing key that needs manual review.');if(!sourceId)previous=null;inRationale=sourceId;continue;
   }
   // A following numbered key (including multiple selections) is another column,
@@ -188,7 +226,7 @@ export function parseAnswerKey(input,options={}){
   if(m){put(m[1],keyValue(m[2]),line,'rationale');previous.rationale=m[3];inRationale=true;continue;}
   m=text.match(/^(\d{1,3})\s+(1\.\s+.+\/\s*2\..+)$/);
   if(m){put(m[1],{unreadable:m[2]},line,'rationale');issues.push('Question '+numberId(m[1])+' has a structured answer that needs manual review.');inRationale=true;continue;}
-  if(inRationale&&structured&&entries.has(section?section+'::'+numberId(structured[1]):numberId(structured[1]))&&/^[A-H][.)]\s+/.test(keyRows[keyIndex+1]?.text||'')){
+  if(inRationale&&previous?.origin!=='rationale'&&structured&&entries.has(section?section+'::'+numberId(structured[1]):numberId(structured[1]))&&/^[A-H][.)]\s+/.test(keyRows[keyIndex+1]?.text||'')){
    previous=entries.get(section?section+'::'+numberId(structured[1]):numberId(structured[1]));previous.rationale=structured[2];continue;
   }
   // Multiple key columns, with punctuation optional before letter answers.
@@ -203,33 +241,36 @@ export function parseAnswerKey(input,options={}){
   else unmatched.push(line);
  }
  if(unmatched.length)issues.push(`${unmatched.length} answer-section blocks could not be associated. Check the source coverage report.`);
- return {entries,issues,unmatched};
+ return {entries,issues,unmatched,groupLines,documentId:options.documentId};
 }
 export function applyKey(questions,key){
  const warnings=[...key.issues];
  for(const [id,entry] of key.entries){
   const number=entry.number||numberId(id),matches=questions.filter(q=>numberId(q.number)===number&&(!entry.sectionId||q.sectionId===entry.sectionId)&&(!entry.documentId||q.documentId===entry.documentId));
-  for(const q of matches){q.keyConfirmed=false;q.reviewed=false;if(q.type==='matrix')q.matrix.key={};}
+  for(const q of matches){q.keyConfirmed=false;q.reviewed=false;if(q.type==='matrix')q.matrix.key={};if(q.type==='ordering')q.answer=[];if(q.type==='fields')q.fieldKey={};}
   if(matches.length!==1){warnings.push(`Key entry ${number} does not match exactly one question${entry.sectionId?' in '+entry.sectionId:''}.`);continue;}
-  const q=matches[0];q.keyStatus='supplied-unreadable';
+  const q=matches[0];if(q.type==='ordering'){q.keyStatus='supplied-unreadable';if(entry.rationale)q.rationale=entry.rationale;continue;}if(isGrouped(q)){q.groupKey={};q.keyStatus='supplied-unreadable';continue;}q.keyStatus='supplied-unreadable';
   if(entry.conflict){q.answer=[];q.numericAnswer='';q.issues.push('Conflicting answer-key entries. Confirm manually.');continue;}
   if(entry.rationale)q.rationale=entry.rationale;
+  if(q.type==='fields'){q.keySourcePage=entry.sourcePage;q.fieldKey=readFieldKey(q.fields,entry.unreadable)||{};if(Object.keys(q.fieldKey).length)q.keyStatus='candidate';else q.issues.push('The supplied values could not be matched to every response field.');continue;}
   if(q.type==='matrix'){const candidate=matchMatrixKey(q.matrix,entry.matrixRows)||matchIndexedMatrixKey(q.matrix,entry.unreadable,{allowOrdinalColumns:q.matrixImportRule==='labeled-response-bank'});q.matrix.key=candidate||{};q.keySourcePage=entry.sourcePage;if(candidate)q.keyStatus='candidate';else q.issues.push('Matrix key rows or columns could not be matched completely. Set up the key from the source.');continue;}
   if(entry.matrixRows){q.issues.push('A matrix key was supplied for a question that is not a recognized matrix.');continue;}
   if(q.type==='unsupported'){q.issues.push('A supplied key belongs to an unsupported interaction. Check it in the source.');continue;}
-  const unit=entry.unreadable?.match(/^([+-]?(?:\d+(?:\.\d*)?|\.\d+))\s+(mL|mg|g|kg|units|minutes|seconds)$/i);
-  if(unit&&q.type==='numeric'&&new RegExp('(?:how many|answer in|enter (?:the )?(?:answer )?in)\\s+'+unit[2]+'\\b','i').test(q.prompt))entry.numericAnswer=unit[1];
+  const numeric=numericKeyForQuestion(q,entry.unreadable);
+  if(numeric!==null)entry.numericAnswer=numeric;
   if(entry.answer){if(q.type==='numeric'){q.issues.push('Letter answer key conflicts with numeric question.');continue;}q.answer=entry.answer;}
   if(entry.numericAnswer!==undefined){if(q.options.length){q.issues.push('Numeric answer key conflicts with answer choices.');continue;}q.type='numeric';q.numericAnswer=entry.numericAnswer;}
   if(entry.answer||entry.numericAnswer!==undefined)q.keyStatus='candidate';
   q.keySourcePage=entry.sourcePage;q.keyConfirmed=false;q.reviewed=false;
  }
+ applyOrderingKeys(questions,key);
+ if(key.groupLines){const scoped=questions.filter(q=>!key.documentId||q.documentId===key.documentId);applyGroupedKeys(scoped,key.groupLines);applyUnletteredKeys(scoped,key.groupLines);}
  return warnings;
 }
 
 export function parseExam(pages,settings={}){
  const {lines,columnPages,ignored}=linesFromPages(pages,settings),questions=[],warnings=[],keyLines=[],coverage=[];
- const documentId=settings.documentId||'local-document';let state='intro',q=null,part='prompt',mode=null,sectionId='',sectionTitle='',keySeen=false,pendingContext=[],rangeContext=null,pendingBadge='';
+ const documentId=settings.documentId||'local-document',caseHistories=new Map();let state='intro',q=null,part='prompt',mode=null,sectionId='',sectionTitle='',keySeen=false,pendingContext=[],rangeContext=null,pendingBadge='';
  const mark=(line,role,reason='',question=q)=>coverage.push({id:line.id,page:line.page,text:line.text,x:line.x,y:line.y,w:line.end-line.x,h:line.h,...(line.regionId?{regionId:line.regionId}:{}),...(line.tableId?{tableId:line.tableId}:{}),...(line.displayBox?{displayBox:line.displayBox}:{}),...(line.sourceIds?.length?{sourceIds:line.sourceIds}:{}),...(line.sourceText!==undefined?{sourceText:line.sourceText}:{}),role,reason,questionId:question?.id||null});
  for(const line of ignored)mark(line,line.extractionIssue?'unassigned':'furniture',line.reason,null);
  if(ignored.some(l=>l.extractionIssue))warnings.push('Some extracted text requires orientation, crop, or sidebar review. It remains in source diagnostics.');
@@ -251,28 +292,48 @@ export function parseExam(pages,settings={}){
   if(sheetHeading.test(text)){state='sheet';q=null;mark(line,'answer-sheet','Blank response sheet',null);continue;}
   if(questionsHeading.test(text)){state='questions';q=null;mark(line,'section','Question section heading',null);continue;}
   if(badge.test(text)&&next&&/^\d{1,3}$/.test(next.text)&&line.page===next.page&&Math.abs(line.y-next.y)<6){pendingBadge=text;mark(line,'section','Format label above question number',null);continue;}
-  if(furniture.test(text)){mark(line,'furniture','Response blank, confidence label or page furniture',null);continue;}
+  if(furniture.test(text)||(/^Notes$/i.test(text)&&(line.y>line.height*.7||!next||next.page>line.page))){mark(line,'furniture','Response blank, confidence label or page furniture',null);continue;}
   const sh=text.match(sectionHeading);
-  if(sh){rangeContext=null;sectionId=text.toLowerCase();sectionTitle=text;state='questions';q=null;mode=null;mark(line,'section','Explicit section identity',null);continue;}
-  if(caseHeading.test(text)){q=null;state='context';pendingContext=[];rangeContext=null;}
+  if(sh){rangeContext=null;caseHistories.clear();sectionId=text.toLowerCase();sectionTitle=text;state='questions';q=null;mode=null;mark(line,'section','Explicit section identity',null);continue;}
+  if(caseHeading.test(text)){
+   // A case label after a question heading belongs to that question. Table
+   // records remain context; the first ordinary text line resumes the prompt.
+   if(q&&!q.prompt&&!q.options.length){
+    const letterCase=text.match(/^Case\s+([A-Z])\s*\|/i)?.[1]?.toUpperCase();
+    if(letterCase){q.localCase='question:'+letterCase;q.context=caseHistories.get(q.localCase)||q.context;}
+    const item=text.match(/^Case\s+(?:\d+|[A-Z])\s*\|\s*Item\s+(\d+)\s+of\s+(\d+)$/i);
+    if(item&&!scopeApplies(rangeContext,q.number,line.page)){
+     const from=Number(q.number)-Number(item[1])+1,to=from+Number(item[2])-1;
+     if(from>0&&to>=Number(q.number))rangeContext={from,to,text:''};
+    }
+    q.context=joinContext(q.context,text);part='context';
+    if(scopeApplies(rangeContext,q.number,line.page))rangeContext.text=q.context;
+    mark(line,'context','Case information inside this question');continue;
+   }
+   q=null;state='context';pendingContext=[];
+   if(!/^chart update\b/i.test(text))rangeContext=null;
+  }
   let h=heading(text);
+  const previousLine=lines[index-1];
+  if(h&&!h.body&&state==='intro'&&previousLine?.page===line.page&&/(?:after|through|until)\s*$/i.test(previousLine.text)&&line.y-previousLine.y<line.h*2.2)h=null;
   const label=h?labelOf(h):'';
   if(h&&/^Q?\d+\b.*(?:form|through)|^(?:adds|is a marked|refers to)\b/i.test(h.body))h=null;
   if(h&&chosenStyle!=='auto'&&h.style!==chosenStyle)h=null;
   if(h&&h.style==='slash'&&!/choose|select|matrix|cloze|bow|highlight|order|linked|numeric|calculation/i.test(h.body))h=null;
   if(h&&/^[_\s]+$/.test(h.body))h=null;
   if(h&&state==='sheet'&&!isStrong(h))h=null;
-  if(h&&mode&&['word','slash'].includes(mode)&&h.style!==mode&&!(h.style==='numbered'&&q&&Number(h.number)===Number(q.number)+1&&!advanced.test(q.sourceType||q.prompt)&&q.options.length>=2))h=null;
+  if(h&&mode&&['word','slash'].includes(mode)&&h.style!==mode&&!(h.style==='numbered'&&q&&Number(h.number)===Number(q.number)+1&&(!advanced.test(q.sourceType||q.prompt)||recognizeOrdering(q)?.options)&&q.options.length>=2))h=null;
   if(h&&['numbered','plain'].includes(h.style)&&q){
    const continuation=part==='prompt'&&line.page===q.sourceStart.page&&line.y-(q.lastY||q.sourceStart.y)<Math.max(18,line.h*1.6)&&Number(h.number)!==Number(q.number)+1;
    const plainContinuation=h.style==='plain'&&part==='prompt'&&!q.options.length&&/^[a-z]/.test(h.body)&&Number(h.number)!==Number(q.number)+1;
-   if(continuation||plainContinuation||(line.page===q.sourceStart.page&&line.column===q.sourceStart.column&&line.x>q.sourceStart.x+18)||((q.type==='unsupported'||advanced.test(q.sourceType||q.prompt))&&Number(h.number)!==Number(q.number)+1))h=null;
+   if(continuation||plainContinuation||(line.page===q.sourceStart.page&&line.column===q.sourceStart.column&&line.x>q.sourceStart.x+18)||((q.type==='unsupported'||advanced.test(q.sourceType||q.prompt))&&Number(h.number)!==Number(q.number)+1&&!(Number(h.number)>Number(q.number)&&Math.abs(line.x-q.sourceStart.x)<4&&hasChoiceBank(lines.slice(index+1,index+18)))))h=null;
   }
   if(line.tableId)h=null;
   if(h&&h.style==='plain'&&((mode&&mode!=='plain')||/^(?:original )?(?:questions|items)\b/i.test(h.body)))h=null;
   if(h&&h.style==='plain'){
    const following=lines.slice(index+1,index+18).filter(l=>l.page===line.page||l.page===line.page+1);
-   if((!hasChoiceBank(following))||line.x>line.width*.35||(q&&Number(h.number)!==Number(q.number)+1&&!h.body))h=null;
+   const responseTable=/for each/i.test([h.body,...following.slice(0,3).map(l=>l.text)].join(' '))&&following.some(l=>l.tableId);
+   if((!hasChoiceBank(following)&&!responseTable)||line.x>line.width*.35||(q&&Number(h.number)!==Number(q.number)+1&&!h.body))h=null;
   }
   if(h&&q&&!isStrong(h)&&/\bmatrix\b/i.test(q.sourceType+' '+q.prompt)){
    const cells=text.replace(/^\s*\|/,'').replace(/\|\s*$/,'').split('|');
@@ -282,25 +343,43 @@ export function parseExam(pages,settings={}){
   }
   if(h&&state==='intro'&&!isStrong(h)&&Number(h.number)!==1)h=null;
   if(h){
+   if(q?.localCase)caseHistories.set(q.localCase,joinContext(q.context,questionMaterial(q)));
+   // A printed exhibit inside a ranged case can be needed by later items.
+   // Preserve its authored findings as text, without keys or rationales.
+   if(q?.caseExhibit&&scopeApplies(rangeContext,h.number,line.page)){
+    rangeContext.text=joinContext(rangeContext.text,questionMaterial(q));
+   }
    mode??=h.style;state='questions';q=blankQuestion(h.number);q.options=[];q.documentId=documentId;q.sectionId=sectionId;q.sectionTitle=sectionTitle;
    q.identity=[documentId,sectionId,numberId(h.number)].join('::');q.sourceType=label||pendingBadge||'';pendingBadge='';q.prompt=label?'':h.body;q.pages=[line.page];q.sourceStart={page:line.page,y:line.y,x:line.x,column:line.column};q.lastY=line.y;q.keyStatus='absent';
    if(pendingContext.length){
-    rangeContext=printedCaseRange(pendingContext,h.number);
-    q.context=pendingContext.map(line=>line.text).join('\n');
+    const text=pendingContext.map(line=>line.text).join('\n'),range=printedCaseRange(pendingContext,h.number),caseId=timedCase(pendingContext[0].text)||stagedCase(pendingContext[0].text);
+    if(range)rangeContext=range;
+    else if(caseId){
+     const history=joinContext(caseHistories.get(caseId)||'',text);caseHistories.set(caseId,history);
+     rangeContext={page:line.page,text:history};
+    }else if(scopeApplies(rangeContext,h.number,line.page))rangeContext.text=joinContext(rangeContext.text,text);
+    else rangeContext=null;
+    q.context=text;
     for(const block of pendingContext)block.questionId=q.id;
     q.issues.push('Case information precedes this question. Verify its scope; use Shared information to link it to other questions explicitly.');
     pendingContext=[];
    }
-   if(rangeContext&&Number(q.number)>=rangeContext.from&&Number(q.number)<=rangeContext.to)q.context=rangeContext.text;
+   if(scopeApplies(rangeContext,q.number,line.page))q.context=rangeContext.text;
+   else rangeContext=null;
    questions.push(q);part='prompt';mark(line,'question','Question heading');continue;
   }
   if(state==='sheet'){mark(line,'answer-sheet','Blank response sheet',null);continue;}
   if(q&&next&&heading(next.text)&&!/^\d+\s+(?:questions|items)\b/i.test(next.text)&&!/^([A-H])(?:\s|[.):])/.test(text)&&text.length<100&&!/[.!?]$/.test(text)&&line.h>next.h*1.1){q=null;mark(line,'section','Larger topic heading before a question',null);continue;}
   // A topic heading immediately above a printed question range is section furniture.
-  if(next&&questionsHeading.test(next.text)){q=null;mark(line,'section','Title above a question range',null);continue;}
+  if(next&&next.page===line.page&&!choiceStart.test(text)&&questionsHeading.test(next.text)){q=null;mark(line,'section','Title above a question range',null);continue;}
   if(state==='context'&&!q){mark(line,'context','Possible shared case information; verify scope',null);pendingContext.push(coverage.at(-1));continue;}
   if(!q){mark(line,'unassigned','No question association established',null);continue;}
   if(!q.pages.includes(line.page))q.pages.push(line.page);q.lastY=line.y;
+  if(part==='context'){
+   if(line.tableId){q.context=joinContext(q.context,text);if(scopeApplies(rangeContext,q.number,line.page))rangeContext.text=q.context;mark(line,'context','Case table inside this question');continue;}
+   part='prompt';
+  }
+  if(part==='prompt'&&/^Exhibit at \d{1,2}:\d{2}\b/i.test(text)&&rangeContext)q.caseExhibit=true;
   const ans=text.match(answerLine);
   if(ans){const value=keyValue(ans[1]);if(value){Object.assign(q,value);q.keyStatus='candidate';}else if(!/^[_\s]*(?:Confidence.*)?$/i.test(ans[1])){q.keyStatus='supplied-unreadable';q.issues.push('Supplied answer could not be interpreted. Check the source.');}part='key';mark(line,'key','Inline answer or response blank');continue;}
   const rat=text.match(rationaleLine);if(rat){q.rationale=rat[1];part='rationale';mark(line,'rationale');continue;}
@@ -327,10 +406,21 @@ export function parseExam(pages,settings={}){
   if(!item.options.length&&item.type==='single')item.issues.push('No answer choices were recognized. Check missing content or another interaction type.');
   if(item.options.some((o,i)=>o.label!==String.fromCharCode(65+i)))item.issues.push('Choice labels are not consecutive. Compare with the source.');
   if(item.pages.length>2)item.issues.push('Content spans more than two pages. Check the ending boundary.');
-  item.prompt=item.prompt.trim();delete item.lastY;
+  item.prompt=item.prompt.trim();delete item.lastY;delete item.caseExhibit;delete item.localCase;
   if(keySeen&&item.keyStatus==='absent')item.keyStatus='supplied-unmatched';
  }
  for(const item of questions){
+  const fields=recognizeFields(item);
+  if(fields){item.type='fields';item.fields=fields;item.fieldKey={};item.answer=[];item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank'));continue;}
+  const highlighted=recognizeHighlight(item);
+  if(highlighted?.options){item.type='highlight';item.options=highlighted.options;item.selectCount=highlighted.selectCount;item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank'));continue;}
+  if(highlighted?.reason){item.type='unsupported';item.issues.push(highlighted.reason);continue;}
+  const ordered=recognizeOrdering(item);
+  if(ordered?.options){item.type='ordering';item.options=ordered.options;item.answer=[];item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank'));continue;}
+  if(ordered?.reason){item.type='unsupported';item.issues.push(ordered.reason);continue;}
+  const grouped=recognizeCloze(item,coverage,pages)||recognizeGroups(item,coverage,pages);
+  if(grouped?.groups){item.sourcePrompt=item.prompt;item.prompt=grouped.prompt;item.type=grouped.type;item.groups=grouped.groups;item.groupKey={};item.options=[];item.answer=[];item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank')&&!x.startsWith('Choice labels are not consecutive'));continue;}
+  if(grouped?.reason)item.issues.push(grouped.reason);
   const recognized=recognizeMatrix(item,coverage,pages);
   if(recognized?.matrix){item.type='matrix';item.sourcePrompt=item.prompt;item.prompt=recognized.prompt;item.matrix=recognized.matrix;item.options=[];item.answer=[];item.numericAnswer='';item.matrixImportRule=recognized.rule;item.issues=item.issues.filter(x=>!x.startsWith('This interaction or repeated answer bank'));item.issues.push('Matrix rows and columns were reconstructed. Verify every cell and supplied key against the source.');}
   else if(recognized?.reason){if(recognized.candidate)item.type='unsupported';item.issues.push(recognized.reason);}
@@ -344,5 +434,5 @@ export function parseExam(pages,settings={}){
  if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry in this AI-free prototype.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
- return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:6,settings:{...settings},pageCount:pages.length};
+ return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:11,settings:{...settings},pageCount:pages.length};
 }

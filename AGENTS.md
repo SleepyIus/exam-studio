@@ -13,5 +13,6 @@ Read `README.md` and `docs/PLAN.md` before continuing implementation.
 - Store initial exams locally in the browser and provide backup/export. Explain the device-specific storage behavior.
 - Use synthetic fixture documents for automated tests. Keep user exam files in `samples/` and out of source publication by default.
 - Reuse `.openai/hosting.json` for the existing Sites project and preserve its private audience unless the user requests otherwise.
+- Publishing direction — December 4, 2026: all 76 complete original exam files have finished testing, and the user explicitly authorized uploading the current app to https://github.com/SleepyIus/exam-studio. Include application source, documentation, tests and synthetic fixtures; keep real exams and private audit evidence excluded. This lifts the earlier hold for this GitHub upload only. Do not save hosted Sites versions or deploy to Sites without further direction.
 - The user explicitly resumed implementation on December 3, 2026. Prototype 01 is implemented; consult the README and plan for current scope and limits.
 - Update the plan and README as decisions or implementation status change.

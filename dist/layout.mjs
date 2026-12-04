@@ -5,6 +5,8 @@ const heading=t=>/^(?:(?:Question|Q)\s*\d+|\d+\s*[.):]\s)/i.test(t);
 // Geometry is local to each region. Wide headings divide bands; persistent
 // whitespace divides columns. Tables and drawn boxes remain indivisible blocks.
 export function analyzeLayout(page){
+ // Re-analysis must not retain a previous region or sidebar assignment.
+ for(const item of page.items){delete item.regionId;delete item.layoutAside;}
  const items=page.items.filter(i=>i.eligible&&i.text.trim()),font=median(items.map(i=>i.h)),warnings=[];
  if(!items.length)return {regions:[],ordered:false,warnings};
  const nodes=[],claimed=new Set(),protect=(group,kind,evidence)=>{if(!group.length)return;group.forEach(i=>claimed.add(i));nodes.push({items:group,box:unionBoxes(group.map(itemBox)),kind,evidence,h:median(group.map(i=>i.h))});};
@@ -26,7 +28,19 @@ export function analyzeLayout(page){
   if(!ns.length)return;if(depth>8){emit(ns);return;}
   const box=unionBoxes(ns.map(n=>n.box)),wide=ns.filter(n=>n.kind==='text'&&(n.box[2]>box[2]*.72||n.h>font*1.22)),base=ns.filter(n=>!wide.includes(n));
   const taggedHeading=n=>page.structure?.nodes.some(t=>/^H[1-6]?$/.test(t.role)&&t.sourceIds.length&&n.items.every(i=>i.sourceIds.every(id=>t.sourceIds.includes(id))));
-  const separator=ns.find(n=>n.kind==='text'&&(n.h>font*1.22||taggedHeading(n))&&!heading(n.items.map(i=>i.text).join(' '))&&n.box[0]<=box[0]+font&&ns.every(x=>x===n||x.box[1]+x.box[3]<=n.box[1]||x.box[1]>=n.box[1]+n.box[3]));
+  // A short question label can start a full-width band below a multi-column
+  // response bank. Require a nearby, aligned wide stem as geometric evidence;
+  // a question heading inside an ordinary column is not a page-wide boundary.
+  // An explicitly labeled bow-tie with three aligned selection instructions
+  // also establishes a full-width response bank before the next question.
+  const followsExplicitBowtie=n=>{
+   const prior=items.filter(i=>heading(i.text)&&/bow[ -]?tie/i.test(i.text)&&Math.abs(i.x-n.box[0])<font&&i.y<n.box[1]).at(-1);
+   if(!prior)return false;
+   const limits=items.filter(i=>i.y>prior.y&&i.y<n.box[1]&&/^\(?Select [1-5]\)?$/i.test(i.text.trim()));
+   return limits.length===3&&limits.every(i=>Math.abs(i.y-limits[0].y)<3)&&new Set(limits.map(i=>Math.round(i.x/20))).size===3;
+  };
+  const startsFullWidthQuestion=n=>heading(n.items.map(i=>i.text).join(' '))&&(followsExplicitBowtie(n)||ns.some(x=>x!==n&&x.kind==='text'&&x.box[2]>box[2]*.72&&Math.abs(x.box[0]-n.box[0])<font&&x.box[1]>=n.box[1]+n.box[3]&&x.box[1]-n.box[1]<font*4));
+  const separator=ns.find(n=>n.kind==='text'&&n.box[0]<=box[0]+font&&((!heading(n.items.map(i=>i.text).join(' '))&&(n.h>font*1.22||taggedHeading(n)))||startsFullWidthQuestion(n))&&ns.every(x=>x===n||x.box[1]+x.box[3]<=n.box[1]||x.box[1]>=n.box[1]+n.box[3]));
   if(separator){recurse(ns.filter(n=>n.box[1]+n.box[3]<=separator.box[1]),depth+1);emit([separator],'heading');recurse(ns.filter(n=>n!==separator&&n.box[1]>=separator.box[1]+separator.box[3]),depth+1);return;}
   const intervals=base.map(n=>[n.box[0],n.box[0]+n.box[2]]).sort((a,b)=>a[0]-b[0]),merged=[];for(const range of intervals){const last=merged.at(-1);if(last&&range[0]<=last[1])last[1]=Math.max(last[1],range[1]);else merged.push([...range]);}
   const gaps=merged.slice(1).map((r,i)=>[merged[i][1],r[0]]).filter(([a,b])=>b-a>=Math.max(18,font*1.5)).sort((a,b)=>(b[1]-b[0])-(a[1]-a[0]));

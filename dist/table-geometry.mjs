@@ -21,7 +21,7 @@ export function tableGeometry(page){
    const closed=covers(horizontal,y,x,right)&&covers(horizontal,bottom,x,right)&&covers(vertical,x,y,bottom)&&covers(vertical,right,y,bottom);
    const items=page.items.filter(i=>i.eligible&&i.text.trim()&&contains(box,itemBox(i),1));
    const lines=[];for(const i of items.sort((a,b)=>a.y-b.y||a.x-b.x)){let line=lines.find(l=>Math.abs(l.y-i.y)<2);if(!line){line={y:i.y,items:[]};lines.push(line);}line.items.push(i);}
-   const marked=(page.graphics.lines||[]).some(l=>{const mid=[(l.a[0]+l.b[0])/2,(l.a[1]+l.b[1])/2];return mid[0]>x+2&&mid[0]<right-2&&mid[1]>y+2&&mid[1]<bottom-2;})||[...(page.graphics.marks||[]),...(page.graphics.images||[])].some(m=>contains(box,m.box,-1))||(page.structure?.forms||[]).some(f=>f.value&&!/^(Off|false)$/i.test(f.value)&&contains(box,f.box));
+   const marked=(page.graphics.lines||[]).some(l=>{const mid=[(l.a[0]+l.b[0])/2,(l.a[1]+l.b[1])/2];return mid[0]>x+2&&mid[0]<right-2&&mid[1]>y+2&&mid[1]<bottom-2;})||[...(page.graphics.marks||[]).filter(m=>!m.emptyControl),...(page.graphics.images||[])].some(m=>contains(box,m.box,-1))||(page.structure?.forms||[]).some(f=>f.value&&!/^(Off|false)$/i.test(f.value)&&contains(box,f.box));
    const text=lines.map(l=>l.items.sort((a,b)=>a.x-b.x).map((i,n,a)=>(n&&i.x-a[n-1].x-a[n-1].w>1.2?' ':'')+i.text).join('')).join(' ').replace(/\s+/g,' ').trim();
    cells.push({row:r,column:c,box,displayBox:bounds([[x,y],[right,y],[right,bottom],[x,bottom]].map(display)),closed,marked,text,sourceIds:items.flatMap(i=>i.sourceIds)});complete&&=closed;
   }

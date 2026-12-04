@@ -1,3 +1,5 @@
+import {isFields,completeFields} from './entry-fields.mjs';
+import {isGrouped,completeGroupedResponse} from './response-groups.mjs';
 import {blankQuestion,uid,issuesFor,isFiniteNumber} from './core.mjs';
 import {cropValid} from './review.mjs';
 import {validMatrixResponse} from './matrix.mjs';
@@ -14,9 +16,10 @@ const choices=arr(obj({id:{type:'string',pattern:'^[A-Z]$'},text:text(10000,1)},
 const choiceKey=nullable(arr({type:'string',pattern:'^[A-Z]$'},1,26));
 const parts=arr(obj({id,text:text(10000,1)},['id','text']),1,30);
 const matrix=obj({mode:{enum:['single','multiple']},rows:parts,columns:{...parts,minItems:2,maxItems:10}},['mode','rows','columns']);
-const questionSchemas=Object.fromEntries(['single','multiple','selectN','numeric','matrix'].map(type=>{
- const extra=type==='numeric'?{key:nullable(obj({value:{type:['string','number']},tolerance:{type:'number',minimum:0}},['value']))}:type==='matrix'?{matrix,key:{type:['object','null'],properties:{},additionalProperties:arr(id,1,10)}}:{choices,key:choiceKey,...(type==='selectN'?{selectCount:{type:'integer',minimum:1,maximum:26}}:{})};
- return [type,obj({...shared,type:{const:type},...extra},['id','type','prompt',...(type==='matrix'?['matrix']:type==='numeric'?[]:['choices']),...(type==='selectN'?['selectCount']:[])])];
+const groups=arr(obj({id,prompt:text(10000,1),mode:{enum:['single','multiple','selectN']},selectCount:{type:'integer',minimum:1,maximum:26},choices:arr(obj({id,label:text(100,1),text:text(10000,1)},['id','label','text']),2,26)},['id','prompt','mode','choices']),2,20);
+const questionSchemas=Object.fromEntries(['single','multiple','selectN','numeric','matrix','linked','bowtie','cloze','ordering','highlight','fields'].map(type=>{
+ const extra=type==='fields'?{fields:arr(obj({id,label:text(300,1),kind:{enum:['number','integer','date']},unit:text(80)},['id','label','kind','unit']),1,20),key:{type:['object','null'],properties:{},additionalProperties:text(100)}}:isGrouped({type})?{groups:type==='cloze'?{...groups,minItems:1,items:{...groups.items,properties:{...groups.items.properties,mode:{const:'single'}}}}:groups,key:{type:['object','null'],properties:{},additionalProperties:arr(id,1,26)}}:type==='numeric'?{key:nullable(obj({value:{type:['string','number']},tolerance:{type:'number',minimum:0}},['value']))}:type==='matrix'?{matrix,key:{type:['object','null'],properties:{},additionalProperties:arr(id,1,10)}}:{choices,key:choiceKey,...(['selectN','highlight'].includes(type)?{selectCount:{type:'integer',minimum:type==='highlight'?0:1,maximum:26}}:{})};
+ return [type,obj({...shared,type:{const:type},...extra},['id','type','prompt',...(type==='fields'?['fields']:isGrouped({type})?['groups']:type==='matrix'?['matrix']:type==='numeric'?[]:['choices']),...(['selectN','highlight'].includes(type)?['selectCount']:[])])];
 }));
 export const EXAM_FILE_SCHEMA={
  $schema:'https://json-schema.org/draft/2020-12/schema',title:'Exam Studio authoring file v1',
@@ -30,7 +33,7 @@ function check(value,schema,path,errors){
  const fail=message=>errors.push(`${path}: ${message}`);
  if(schema.const!==undefined&&value!==schema.const){fail(`expected ${JSON.stringify(schema.const)}.`);return;}
  if(schema.enum&&!schema.enum.includes(value)){fail(`choose ${schema.enum.join(' or ')}.`);return;}
- if(schema.oneOf){const selected=Object.hasOwn(questionSchemas,value?.type)?questionSchemas[value.type]:null;if(!selected){fail('unsupported question type; use single, multiple, selectN, numeric, or matrix.');return;}check(value,selected,path,errors);return;}
+ if(schema.oneOf){const selected=Object.hasOwn(questionSchemas,value?.type)?questionSchemas[value.type]:null;if(!selected){fail('unsupported question type; use single, multiple, selectN, numeric, matrix, linked, bowtie, cloze, ordering, highlight, or fields.');return;}check(value,selected,path,errors);return;}
  const types=Array.isArray(schema.type)?schema.type:[schema.type];
  const matches=t=>t===undefined||t==='null'&&value===null||t==='object'&&record(value)||t==='array'&&Array.isArray(value)||t==='integer'&&Number.isInteger(value)||t==='number'&&typeof value==='number'&&Number.isFinite(value)||t==='string'&&typeof value==='string';
  if(!types.some(matches)){fail(`expected ${types.join(' or ')}.`);return;}
@@ -75,6 +78,8 @@ export function validateExamFile(data){
    unique(q.matrix.rows,`${path}.matrix.rows`);unique(q.matrix.columns,`${path}.matrix.columns`);
    if(q.key&&(!validMatrixResponse(q.matrix,q.key)||q.matrix.rows.some(r=>!q.key[r.id]?.length)))errors.push(`${path}.key: supply valid selections for every row, or null for an unknown key.`);
   }
+  if(isFields(q)&&q.key&&!completeFields(q.fields,q.key))errors.push(`${path}.key: provide a complete valid key for every field, or null.`);
+  if(isGrouped(q)&&q.key&&!completeGroupedResponse(q.groups,q.key))errors.push(`${path}.key: provide a complete valid key for every response group, or null.`);
   const internal=convertQuestion(q,i);
   errors.push(...issuesFor(internal).map(message=>`${path}: ${message}`));
  }
@@ -83,9 +88,11 @@ export function validateExamFile(data){
 }
 function convertQuestion(q,index){
  const result={...blankQuestion(q.number||index+1),sourceQuestionId:q.id,type:q.type,prompt:q.prompt,context:q.context||'',rationale:q.rationale||'',sectionId:q.section||'',options:(q.choices||[]).map(c=>({label:c.id,text:c.text})),pages:q.source?.pages||[],sourceReference:q.source?.reference||'',contextIds:q.contextIds||[],exhibits:q.exhibits||[],keyStatus:q.key==null?'absent':'candidate'};
- if(q.type==='numeric'){result.numericAnswer=q.key==null?'':String(q.key.value);result.tolerance=q.key?.tolerance||0;}
+ if(isFields(q)){result.fields=structuredClone(q.fields);result.fieldKey=structuredClone(q.key||{});}
+ else if(isGrouped(q)){result.groups=structuredClone(q.groups);result.groupKey=structuredClone(q.key||{});}
+ else if(q.type==='numeric'){result.numericAnswer=q.key==null?'':String(q.key.value);result.tolerance=q.key?.tolerance||0;}
  else if(q.type==='matrix')result.matrix={...structuredClone(q.matrix),key:structuredClone(q.key||{})};
- else {result.answer=q.key||[];if(q.type==='selectN')result.selectCount=q.selectCount;}
+ else {result.answer=q.key||[];if(['selectN','highlight'].includes(q.type))result.selectCount=q.selectCount;}
  return structuredClone(result);
 }
 export function examFromFile(data,{fileName='exam.json'}={}){

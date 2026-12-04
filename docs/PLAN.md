@@ -2,7 +2,100 @@
 
 Last updated: December 4, 2026.
 
-## Current checkpoint: context fix and focused cleanup
+## GitHub publication authorized — December 4, 2026
+
+All 76 distinct complete originals have finished testing. The user explicitly authorized uploading the current app to https://github.com/SleepyIus/exam-studio. The release includes application source, documentation, tests and synthetic fixtures. Real exams, browser backups and private audit evidence remain local. This lifts the former hold for this GitHub upload only; do not save hosted Sites versions or deploy to Sites without further direction. Publication statements in earlier checkpoints describe their status at the time.
+
+## Organized practice features — December 4, 2026
+
+Implemented the agreed question bank, Course → Exam block organization with archive/restore, independent custom exams from multiple sources, focused retakes and short sessions, a focused-keyboard reading bar, answer-choice strikeout, and adjustable reading size/spacing. Answers stay hidden before submission. Connected cases remain in source order with later updates on their original questions; uncertain relationships can be grouped explicitly. Older blocks and archived material are excluded from new selection by default.
+
+**452 automated tests pass.** Actual local browser checks cover both themes, organization/archive behavior, mixed-source copies and PDF review, retakes, short sessions, saved progress, reading controls, highlighting, and fields. A six-exam backup restores all question/source/attempt/archive content (with new organization IDs); a partial forward-only attempt resumes intact. Parser version 11 is unchanged; the original 76-PDF evaluation below is the previous parser checkpoint, not a newly repeated run. Timers, notes/scratchpads, and expanded analytics remain deferred. These features are included in the authorized GitHub release.
+
+See [study feature behavior, limits, and verification](STUDY-FEATURES.md).
+
+## Completed continuous local run — December 4, 2026
+
+Parser version 11 finishes the remaining **55 highlight findings, 31 matrix imports, three numeric/date entry questions and one unlettered bow-tie**. Highlight buttons preserve the source bank, selection limits and hidden keys. Entry fields validate numbers, whole numbers and dates without generating answers. Matrix repairs retain ambiguous/marked-table guards; unlettered keys require exact printed choice text and explicit correctness labels.
+
+Fresh extraction of **all 76 complete original PDFs (2,759 pages)** retains **3,863 questions, all playable in this tested collection**: **3,456 supplied keys and 407 keyless questions**. Compared semantic fields of the previous 3,773 playable records are unchanged. Independent source comparisons match newly enabled prompts, **298 choice texts, 212 matrix row/column labels, 82 supplied keys and 90 rationale fields** (including preserved empty fields). Context is unchanged. This verifies source fidelity, not clinical accuracy or universal PDF support.
+
+**436 automated tests pass**, plus all 31 application-module syntax checks. The rendered seven-page synthetic PDF passes both themes, keyboard controls, partial saves, invalid dates, selection limits and 8/8 unverified scoring with one ungraded question and two deliberately excluded cases. **Nine complete original PDFs** pass actual browser import/save/reload/resume/submit in this run; exported content and PDF bytes match. An **11-exam backup** restores exactly, including a partial forward-only JSON attempt. Mobile entry fields fit at 390 CSS pixels.
+
+The remaining 407 keyless questions stay ungraded. Unchecked supplied keys retain the **Unverified score** label. Arbitrary inline highlighting, ambiguous or unknown layouts, scans and official ATI partial-credit scoring remain outside this verification. **Reimport a copy or explicitly preview/apply a rebuild to use these changes; saved exams and user edits are not silently replaced.**
+
+Focused cleanup is complete. No new runtime dependency, model call, upload, push, hosted save or deployment. Work remains local under the publishing hold. See [the final local review](FINAL-LOCAL-REVIEW.md) for checkpoint results and limits. Private evidence: `samples/evaluation/finish-run/`. Earlier checkpoints below are historical.
+
+## Earlier checkpoint: ordered-response support — December 4, 2026
+
+Parser version 10 adds ordered-response practice, optional key editing, exact-sequence grading, saved attempts, backups and structured exam files. Add each step to a sequence, then move it up/down or remove it. The response starts empty; placing only some steps stays incomplete. Available steps keep their source order even when other answer choices are shuffled. Answers stay hidden until submission; unchecked supplied keys produce an **Unverified score** and missing/conflicting keys remain ungraded.
+
+Fresh extraction of **all 76 complete original PDFs (2,759 pages)** retains **3,863 question records: 3,773 playable and 90 unresolved**. All **43 ordering questions** are newly playable with supplied sequences, bringing the total to **3,374 supplied keys and 399 playable keyless questions**. Compared semantic fields of the previous 3,730 playable questions are unchanged.
+
+Independent PyMuPDF checks match all **43 prompts, 175 step texts and 43 supplied sequences** after whitespace/Unicode normalization. All 43 extracted rationale bodies occur in the source; supporting context is unchanged. **398 automated tests pass.** The rendered seven-page synthetic PDF passes browser practice in Native/ATI themes, partial save/reload/resume, move/remove/clear, 5/5 unverified scoring with four ungraded items, and explicit exclusion of an unsupported subset-ordering question. Three complete original PDFs with three-, four- and five-step questions pass actual browser import/save/reload/resume/submit. Exported semantic fields and original PDF bytes match their engine/source counterparts. Five-exam backup restoration preserves questions, sources, extraction, coverage, histories and attempts, including an incomplete forward-only JSON attempt. Optional sequence-key editing works without revealing keys by default.
+
+Remaining: **55 highlighting, 31 unresolved matrix imports, three compound/date entries and one unlettered bow-tie**. Next priority is highlighting, followed by those import repairs. Recognition is bounded to explicit ordering instructions/types, distinct lettered steps and complete supplied sequences or explicit unique ranks. Subsets, tied/alternative sequences and ambiguous structures remain unresolved. This is source-fidelity testing, not clinical validation or universal layout support. **Reimport a copy or explicitly preview/apply a rebuild to use the importer; saved exams and edits are not silently rebuilt.**
+
+Private evidence: `samples/evaluation/ordering-01/`. See [Ordering design and limits](ORDERING.md). No new runtime dependency, model call, upload, push or deployment. Changes remain local under the publishing hold. Earlier checkpoints below are historical.
+
+## Earlier checkpoint: cloze/drop-down support — December 4, 2026
+
+Parser version 9 adds labeled drop-down controls for one or more blanks, using the existing response-group model for saving, editing, grading and backups. The original question remains above the blank controls; full selected choice text wraps below each drop-down. Each blank requires one choice. Blank and choice order remain fixed, answers stay hidden before submission, and one point requires every blank to match the supplied key. Missing/conflicting keys remain ungraded and unchecked keys produce an **Unverified score**.
+
+Fresh extraction of **all 76 complete original PDFs (2,759 pages)** retains **3,863 question records: 3,730 playable and 133 unresolved**. All **65 cloze questions** are newly playable with supplied keys, bringing the total to **3,331 supplied keys and 399 playable keyless questions**. The previous 3,665 playable questions have no changes in compared prompts, choices, contexts, types, answers, matrices, groups, keys or rationales.
+
+An independent PyMuPDF source check matches all **65 prompts, 130 blank banks, 398 choice texts and 65 keys** after whitespace/Unicode normalization; existing supporting context is unchanged. **377 automated tests pass.** The rendered six-page synthetic PDF passes actual browser practice in Native/ATI themes, partial save/reload/resume, answer clearing, 5/5 unverified scoring with two ungraded items, optional editing, and backup export/restore. Three complete original PDFs representing numbered, slash-labelled and statement-based blanks pass real browser import/save/reload/resume/submit; exported semantic fields and original PDF bytes match the engine and source. The optional JSON example also passes keyboard selection and forward-only practice. Mobile controls fit at 390 CSS pixels without horizontal overflow.
+
+Remaining: **55 highlighting, 43 ordering, 31 unresolved matrix imports, three compound/date entries and one unlettered bow-tie**. Recognition requires clear blank banks and selection instructions; ambiguous structures remain preserved. This is source-fidelity testing, not clinical validation or universal layout support. **Reimport a copy or explicitly preview/apply a rebuild to use the importer; saved exams and edits are not silently rebuilt.**
+
+Private evidence: `samples/evaluation/cloze-01/`. See [Cloze design and limits](CLOZE.md). No new runtime dependency, model call, upload, push or deployment. Changes remain local under the publishing hold. Earlier checkpoints below are historical.
+
+## Earlier checkpoint: linked decisions and bow-ties — December 4, 2026
+
+Parser version 8 adds independent response groups to PDF import, Native/ATI practice, optional editing, grading, saved attempts, backups, and structured exam files. Each bank keeps its original labels, choices, and explicit selection limit. Answers remain hidden before submission. Groups and their choices are not shuffled; scoring uses one point only when every bank matches. Missing/conflicting keys remain ungraded; unchecked supplied keys remain labeled **Unverified**.
+
+Fresh extraction of **all 76 complete original PDFs (2,759 pages)** retains **3,863 records: 3,665 playable and 198 unresolved**. This enables **202 linked-decision/linked-multiple-response questions and 62 bow-ties**, with **262 supplied keys**. The corpus now has **3,266 supplied keys and 399 playable keyless questions**. None of the compared prompts, choices, contexts, types, answers, matrices, or rationales of the previous 3,401 playable questions changed.
+
+An independent PyMuPDF read matches every newly enabled prompt and all **1,929 choice texts** after whitespace/Unicode normalization. All 262 keys match printed evidence (256 positional checks and six named-bank checks). This verifies source fidelity, not clinical correctness. **358 automated tests pass.** A rendered eight-page synthetic PDF passes hidden-answer practice, both themes, selection limits, partial save/reload/resume, 6/6 unverified scoring with two ungraded items, editing, PDF review, and export/restore. Three complete original PDFs also pass real browser import/save/reload/resume/submit; their exported fields match engine output and original bytes exactly.
+
+Remaining: 65 cloze/drop-down, 55 highlighting, 43 ordering, 31 unresolved matrix imports, three compound/date entries, and one bow-tie with unlettered choices/text keys. Other layouts, multi-page horizontal response banks, conditional branching, OCR and official ATI partial-credit scoring remain unsupported. No clinical answer is inferred. **Reimport a copy or explicitly preview/apply a rebuild to use the new importer; saved exams and edits are not silently rebuilt.**
+
+Private evidence: `samples/evaluation/response-groups-01/`. Implementation details: [Response groups](RESPONSE-GROUPS.md). No new runtime dependency, model call, upload, push, or deployment. Earlier checkpoints below are historical.
+
+## Earlier checkpoint: local repair and all-76 evaluation — December 4, 2026
+
+Parser version 7 repairs question/case boundaries, multi-column response-bank spillover, choice markers and printed response blanks, numeric-key matching, false ordering recognition, and key/rationale association failures. Bounded case-stage history retains earlier authored material without answers or future updates. Focused cleanup names the context/unit rules and clears stale layout assignments; no broad rewrite, new runtime dependency or grading change.
+
+**All 76 complete originals have now been tested.** Fresh extraction across **2,759 pages retains 3,863 question records: 3,401 playable, 462 unsupported or unresolved.** There are **3,004 supplied keys**, still labeled unverified, and **397 playable questions in five genuinely keyless originals**, which remain ungraded. Supported records include 2,578 single-choice, 656 multiple-response, 43 select-N, 14 numeric and 110 matrix questions.
+
+The repaired prior 24 retain 1,507 records, with 1,407 playable and 1,095 keys. The final 24 retain 1,171 records, with 1,089 playable and 1,004 keys. All 48 were freshly imported through the actual local browser and passed response/save/reload/resume/submit. Actual exported backups validate, preserve original PDF bytes, and match fresh engine output. Independent checks match 2,414 basic question records (22 case-heading/table relocations checked separately), 82 playable matrix structures, and 2,099 supplied keys/rationale bodies. Final all-76 regression found only an additional correctly separated pair of rationale fields in the earlier 28; the other compared fields are unchanged.
+
+**321 automated tests pass**, plus 32 module syntax checks and diff checks. The rendered six-page synthetic PDF passed actual ATI-theme practice with **5/5 unverified**, one retained unsupported item, correct case-stage isolation and an exact exported-backup comparison.
+
+The 462 retained items include linked decisions, bow-ties, cloze, ordering, highlighting, 31 unreconstructed matrices and three compound/date entries. This is not universal PDF conversion, exhaustive exhibit verification or clinical validation. Complete linked-decision controls/scoring and universal unfolding-case history remain future work. **Reimport a copy or explicitly preview/apply a rebuild to use these fixes; existing saved exams and edits are unchanged.**
+
+Private consolidated report: `samples/evaluation/final-76/report.txt`. Baselines are preserved. **Nothing was uploaded or published; changes remain local pending the user's publishing direction.** Earlier checkpoints below are historical.
+
+## Next steps after the continuous local run
+
+The requested implementation, focused cleanup, all-76 extraction regression, independent source comparison and representative browser/backup checks are complete. No further evaluation batch is pending in the current 76-file collection. The user has authorized the GitHub release described above. New layout families can expand held-out validation later; do not treat the current collection’s full playability as universal recognition. Physical iPad/touch validation remains outstanding.
+
+## Earlier checkpoint: next 24 complete originals
+
+The requested 24-file batch (queue positions 29–52) is complete and paused at frozen revision `7e164a15069bbfe1d904e787e1d786c8c0902ff3`, parser 6. All 24 underwent actual browser import, response/save/reload/resume/submit and backup validation. Fresh independent references cover all 975 pages. **1,507 question IDs retained; 1,396 app-playable; 111 held out; 1,078 supplied-key grades unverified.** Original hashes match. The four originally keyless files were not paired with another version's key. No application changes, external uploads, pushes or deployments occurred.
+
+New failures: eight empty case records, four ordinary questions contaminated by a preceding bow-tie bank, one ordinary question falsely unsupported, two ordered responses incorrectly playable, four missing numeric keys, four false key conflicts, misplaced case material and five missing initial case associations in Q69–Q74. Of 1,088 playable questions in keyed originals, 909 rationale bodies match, 174 are missing and five are contaminated/truncated. All 43 playable matrix structures/modes/keys and the 1,078 supplied keys used for grading match independent references. Playability and question-ID counts do not establish import fidelity.
+
+Recommended next sequence (not yet implemented):
+1. Preserve this private baseline; reproduce case/exhibit and bow-tie boundary errors with synthetic fixtures and fix them without replacing saved user edits.
+2. Correct false interaction recognition, including conservative handling of ordered responses until supported controls exist.
+3. Repair numeric keys and false conflicts from numbered rationale steps; recover missing rationale styles and enforce rationale/appendix boundaries.
+4. Run appropriate regressions and reimport affected originals; only then continue the remaining 24 originals when authorized.
+5. Finish all original-file testing before considering publication. Linked-decision controls/scoring and full case-history design remain separate unfinished work.
+
+Private report: `samples/evaluation/complete-originals-03/report.txt`; source and actual-browser comparisons are adjacent. No universal-layout, exhaustive unsupported/exhibit, or clinical-correctness claim. **52/76 tested; 24 remain.**
+
+## Earlier checkpoint: context fix and focused cleanup
 
 The user authorized the footer/context fix, regression tests and same-16 retest, and requested code cleanup. Parser version 6 classifies a case-stage footer only with its bottom-margin location, smaller text and same-line page number; it preserves excluded text and source references as page furniture. Genuine case headings/ranges and later chart updates remain usable. Cleanup extracts named footer/range helpers, consolidates repetition-key normalization and expands context-assignment logic. No broad rewrite, dependency, grading or interaction change was made.
 
@@ -113,7 +206,7 @@ Show responses and key-based results. Preserve source rationales. Leave question
 - Select a specified number of answers.
 - Numeric entry.
 
-Matrix/grid was added in the later update below, with manual setup. Later additions: drop-down, ordering, drag-and-drop, text/table highlighting, hot spots, bow-ties, and automatic case-study/trend reconstruction. These remain planned. Shared case text and cropped exhibits can now be linked manually to selected questions.
+The initial scope above has since expanded to matrix/grid, linked decisions, bow-ties, cloze/drop-down and ordered-response controls, with bounded automatic recognition. Drag-and-drop, text/table highlighting, hot spots and universal case-study/trend reconstruction remain planned. Shared case text and cropped exhibits can also be linked manually to selected questions.
 
 ## Rules and validation
 

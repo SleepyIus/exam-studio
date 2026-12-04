@@ -1,0 +1,24 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Entry fields example",
+  "questions": [
+    {
+      "id": "paired-values",
+      "type": "fields",
+      "prompt": "Enter the practice values from the printed record: frequency in minutes and duration in seconds.",
+      "fields": [
+        {"id": "frequency", "label": "Frequency", "kind": "number", "unit": "minutes"},
+        {"id": "duration", "label": "Duration", "kind": "integer", "unit": "seconds"}
+      ],
+      "key": {"frequency": "3.5", "duration": "70"}
+    },
+    {
+      "id": "calendar-date",
+      "type": "fields",
+      "prompt": "Enter the practice date as MM/DD/YYYY.",
+      "fields": [{"id": "date", "label": "Date", "kind": "date", "unit": ""}],
+      "key": {"date": "07/27/2027"}
+    }
+  ]
+}

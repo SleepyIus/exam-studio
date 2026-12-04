@@ -1,0 +1,99 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Cloze example",
+  "questions": [
+    {
+      "id": "q1",
+      "number": "1",
+      "type": "cloze",
+      "prompt": "The blue label is a [1]. The triangle has [2] sides.",
+      "groups": [
+        {
+          "id": "blank1",
+          "prompt": "Blank 1",
+          "mode": "single",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "color"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "shape"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "number"
+            }
+          ]
+        },
+        {
+          "id": "blank2",
+          "prompt": "Blank 2",
+          "mode": "single",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "two"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "three"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "four"
+            }
+          ]
+        }
+      ],
+      "key": {
+        "blank1": [
+          "A"
+        ],
+        "blank2": [
+          "B"
+        ]
+      },
+      "rationale": "Blue is a color and a triangle has three sides."
+    },
+    {
+      "id": "q2",
+      "number": "2",
+      "type": "cloze",
+      "prompt": "Complete this statement: Green is a [1].",
+      "groups": [
+        {
+          "id": "blank1",
+          "prompt": "Blank 1",
+          "mode": "single",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "color"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "shape"
+            }
+          ]
+        }
+      ],
+      "key": {
+        "blank1": [
+          "A"
+        ]
+      },
+      "rationale": "Green is a color."
+    }
+  ]
+}

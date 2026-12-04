@@ -1,0 +1,240 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Synthetic response groups",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "linked",
+      "prompt": "Choose a color, then its first letter.",
+      "groups": [
+        {
+          "id": "g1",
+          "prompt": "First decision",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "Blue"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "Green"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "Red"
+            }
+          ],
+          "mode": "single"
+        },
+        {
+          "id": "g2",
+          "prompt": "Second decision",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "B"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "G"
+            }
+          ],
+          "mode": "single"
+        }
+      ],
+      "key": {
+        "g1": [
+          "A"
+        ],
+        "g2": [
+          "A"
+        ]
+      },
+      "rationale": "Blue starts with B."
+    },
+    {
+      "id": "q3",
+      "type": "bowtie",
+      "prompt": "Choose two labels in the side banks and one in the center.",
+      "groups": [
+        {
+          "id": "g1",
+          "prompt": "Actions to take",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "Read the blue label"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "Read the green label"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "Discard the red label"
+            }
+          ],
+          "mode": "selectN",
+          "selectCount": 2
+        },
+        {
+          "id": "g2",
+          "prompt": "Most likely condition",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "Blue and green"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "Red only"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "No labels"
+            }
+          ],
+          "mode": "single"
+        },
+        {
+          "id": "g3",
+          "prompt": "Parameters to monitor",
+          "choices": [
+            {
+              "id": "A",
+              "label": "A",
+              "text": "Blue label count"
+            },
+            {
+              "id": "B",
+              "label": "B",
+              "text": "Green label count"
+            },
+            {
+              "id": "C",
+              "label": "C",
+              "text": "Red label count"
+            }
+          ],
+          "mode": "selectN",
+          "selectCount": 2
+        }
+      ],
+      "key": {
+        "g1": [
+          "A",
+          "B"
+        ],
+        "g2": [
+          "A"
+        ],
+        "g3": [
+          "A",
+          "B"
+        ]
+      },
+      "rationale": "The two side selections match the center label."
+    },
+    {
+      "id": "q5",
+      "type": "bowtie",
+      "prompt": "Choose the condition, two actions, and two monitoring targets.",
+      "groups": [
+        {
+          "id": "g1",
+          "prompt": "Likely condition",
+          "choices": [
+            {
+              "id": "C1",
+              "label": "C1",
+              "text": "Color sorting"
+            },
+            {
+              "id": "C2",
+              "label": "C2",
+              "text": "Number sorting"
+            },
+            {
+              "id": "C3",
+              "label": "C3",
+              "text": "No sorting"
+            }
+          ],
+          "mode": "single"
+        },
+        {
+          "id": "g2",
+          "prompt": "Care components",
+          "choices": [
+            {
+              "id": "I1",
+              "label": "I1",
+              "text": "Read labels"
+            },
+            {
+              "id": "I2",
+              "label": "I2",
+              "text": "Group colors"
+            },
+            {
+              "id": "I3",
+              "label": "I3",
+              "text": "Ignore labels"
+            }
+          ],
+          "mode": "selectN",
+          "selectCount": 2
+        },
+        {
+          "id": "g3",
+          "prompt": "Monitoring targets",
+          "choices": [
+            {
+              "id": "M1",
+              "label": "M1",
+              "text": "Blue count"
+            },
+            {
+              "id": "M2",
+              "label": "M2",
+              "text": "Green count"
+            },
+            {
+              "id": "M3",
+              "label": "M3",
+              "text": "Blank count"
+            }
+          ],
+          "mode": "selectN",
+          "selectCount": 2
+        }
+      ],
+      "key": {
+        "g1": [
+          "C1"
+        ],
+        "g2": [
+          "I1",
+          "I2"
+        ],
+        "g3": [
+          "M1",
+          "M2"
+        ]
+      },
+      "rationale": "Each named bank has its own source labels."
+    }
+  ]
+}

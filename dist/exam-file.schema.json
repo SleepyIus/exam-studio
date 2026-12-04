@@ -869,6 +869,1092 @@
               "matrix"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "linked"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    "mode": {
+                      "enum": [
+                        "single",
+                        "multiple",
+                        "selectN"
+                      ]
+                    },
+                    "selectCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 26
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 2,
+                      "maxItems": 26
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "prompt",
+                    "mode",
+                    "choices"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 20
+              },
+              "key": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {},
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 26
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "bowtie"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    "mode": {
+                      "enum": [
+                        "single",
+                        "multiple",
+                        "selectN"
+                      ]
+                    },
+                    "selectCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 26
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 2,
+                      "maxItems": 26
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "prompt",
+                    "mode",
+                    "choices"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 20
+              },
+              "key": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {},
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 26
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "cloze"
+              },
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                    },
+                    "prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    },
+                    "mode": {
+                      "const": "single"
+                    },
+                    "selectCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 26
+                    },
+                    "choices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 80,
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 10000
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 2,
+                      "maxItems": 26
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "prompt",
+                    "mode",
+                    "choices"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 20
+              },
+              "key": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {},
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 26
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "groups"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "ordering"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 26
+              },
+              "key": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "minItems": 1,
+                "maxItems": 26
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "choices"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "highlight"
+              },
+              "choices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Z]$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 2,
+                "maxItems": 26
+              },
+              "key": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]$"
+                },
+                "minItems": 1,
+                "maxItems": 26
+              },
+              "selectCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 26
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "choices",
+              "selectCount"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+              },
+              "number": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "section": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 100
+              },
+              "prompt": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30000
+              },
+              "context": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "contextIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                },
+                "minItems": 0,
+                "maxItems": 100
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 30000
+              },
+              "source": {
+                "type": "object",
+                "properties": {
+                  "pages": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "minItems": 0,
+                    "maxItems": 250
+                  },
+                  "reference": {
+                    "type": "string",
+                    "minLength": 0,
+                    "maxLength": 3000
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "exhibits": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 250
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "rect": {
+                      "type": "array",
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "minItems": 4,
+                      "maxItems": 4
+                    }
+                  },
+                  "required": [
+                    "page",
+                    "title",
+                    "rect"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 20
+              },
+              "type": {
+                "const": "fields"
+              },
+              "fields": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80,
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "kind": {
+                      "enum": [
+                        "number",
+                        "integer",
+                        "date"
+                      ]
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 0,
+                      "maxLength": 80
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "kind",
+                    "unit"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 20
+              },
+              "key": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {},
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 0,
+                  "maxLength": 100
+                }
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "prompt",
+              "fields"
+            ],
+            "additionalProperties": false
           }
         ]
       },

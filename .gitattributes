@@ -1,0 +1,2 @@
+# Preserve fixture bytes and avoid treating PDF syntax as editable text.
+*.pdf binary

@@ -1,4 +1,5 @@
 import {point,unionBoxes} from './pdf-geometry.mjs';
+import {circlePath} from './empty-control.mjs';
 export const multiply=(a,b)=>[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]];
 const identity=[1,0,0,1,0,0];
 export const bounds=ps=>{const xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);return [Math.min(...xs),Math.min(...ys),Math.max(...xs)-Math.min(...xs),Math.max(...ys)-Math.min(...ys)];};
@@ -29,7 +30,7 @@ export function drawingEvidence(list,OPS,page){
   let start,last,vertices=[],straight=true,curveBefore=curves;
   const close=()=>{if(!start||!last)return;if(stroked)edge(last,start,straight);if(straight&&vertices.length===4){const b=mapped(vertices),axis=vertices.every((v,i)=>{const q=vertices[(i+1)%4];return Math.abs(v[0]-q[0])<.1||Math.abs(v[1]-q[1])<.1;});if(axis){if(stroked&&boxes.length<1000)boxes.push({id:`p${page.page}-box${boxes.length}`,...b,reliable:!state.clipped&&!state.dashed&&state.alpha>0});if(filled&&!stroked&&Math.min(b.box[2],b.box[3])<=2.5){const raw=bounds(vertices),horizontal=raw[2]>raw[3];edge(horizontal?[raw[0],raw[1]+raw[3]/2]:[raw[0]+raw[2]/2,raw[1]],horizontal?[raw[0]+raw[2],raw[1]+raw[3]/2]:[raw[0]+raw[2]/2,raw[1]+raw[3]],true);}}}last=start;};
   for(let k=0;k<data.length;){const cmd=data[k++];if(cmd===0){start=last=[data[k++],data[k++]];vertices=[start];straight=true;}else if(cmd===1){const p=[data[k++],data[k++]];if(last&&stroked)edge(last,p,straight);last=p;vertices.push(p);}else if(cmd===4)close();else if(cmd===2||cmd===3){const length=cmd===2?6:4;last=[data[k+length-2],data[k+length-1]];k+=length;straight=false;curves++;}else break;}
-  if((curves>curveBefore||filled)&&a[2]?.length===4&&marks.length<2000){const [x,y,u,v]=a[2],mark=mapped([[x,y],[u,y],[u,v],[x,v]]);if(mark.box[2]>3&&mark.box[3]>3)marks.push(mark);}
+  if((curves>curveBefore||filled)&&a[2]?.length===4&&marks.length<2000){const [x,y,u,v]=a[2],mark=mapped([[x,y],[u,y],[u,v],[x,v]]);if(mark.box[2]>3&&mark.box[3]>3){if(stroked&&!filled&&!state.clipped&&!state.dashed&&state.alpha>0&&circlePath(data)&&Math.max(mark.box[2],mark.box[3])<=18&&Math.abs(mark.box[2]-mark.box[3])<.3)mark.emptyControl=true;marks.push(mark);}}
  }
  if(list.fnArray.length>300000||lines.length>=12000)warnings.push('Drawing inspection reached its limit; some geometry remains only in the PDF.');
  return {lines,boxes,images,marks,curves,warnings};

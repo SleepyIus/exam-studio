@@ -1,3 +1,4 @@
+import {isGrouped} from './response-groups.mjs';
 // Pure review operations: no network, models, evaluation code or private sample data.
 export function validateRules(input={}){
  const rules={columns:input.columns||'auto',numberingStyle:input.numberingStyle||'auto',ignoreLines:input.ignoreLines||[]};
@@ -19,13 +20,13 @@ export function textCorrections(exam,find,replacement,fields=['options']){
  const allowed=new Set(['prompt','options','context','rationale']);if(!fields.length||fields.some(f=>!allowed.has(f)))throw Error('Choose a text field.');
  const changes=[];
  for(const q of exam.questions)for(const field of fields){
-  const parts=field==='options'?q.options.map((o,index)=>({value:o.text,index})):[{value:q[field]||'',index:null}];
-  for(const part of parts)if(part.value.includes(find))changes.push({questionId:q.id,number:q.number,field,index:part.index,before:part.value,after:part.value.split(find).join(replacement)});
+  const parts=field==='options'?(isGrouped(q)?q.groups.flatMap(g=>g.choices.map((c,index)=>({value:c.text,index,groupId:g.id}))):q.options.map((o,index)=>({value:o.text,index}))):[{value:q[field]||'',index:null}];
+  for(const part of parts)if(part.value.includes(find))changes.push({questionId:q.id,number:q.number,field,index:part.index,...(part.groupId?{groupId:part.groupId}:{}),before:part.value,after:part.value.split(find).join(replacement)});
  }return changes;
 }
 export function applyTextCorrections(exam,changes){
- for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(!q)throw Error('A question changed. Preview corrections again.');const before=c.field==='options'?q.options[c.index]?.text:q[c.field];if(before!==c.before)throw Error('The text changed. Preview corrections again.');}
- for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(c.field==='options')q.options[c.index].text=c.after;else q[c.field]=c.after;q.reviewed=false;q.keyConfirmed=false;q.matrixRowsIndependent=false;}
+ for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(!q)throw Error('A question changed. Preview corrections again.');const before=c.field==='options'?(c.groupId?q.groups?.find(g=>g.id===c.groupId)?.choices[c.index]?.text:q.options[c.index]?.text):q[c.field];if(before!==c.before)throw Error('The text changed. Preview corrections again.');}
+ for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(c.field==='options')(c.groupId?q.groups.find(g=>g.id===c.groupId).choices[c.index]:q.options[c.index]).text=c.after;else q[c.field]=c.after;q.reviewed=false;q.keyConfirmed=false;q.matrixRowsIndependent=false;}
  if(changes.length)exam.attempt=null;
 }
 export function reviewSnapshot(exam){return structuredClone(Object.fromEntries(['extraction','questions','warnings','unassigned','coverage','coverageCounts','importSettings','contexts','attempt','parserVersion','pageCount','coverageReviewed'].map(k=>[k,exam[k]])));}

@@ -1,0 +1,87 @@
+{
+  "format": "exam-studio-exam",
+  "version": 1,
+  "title": "Ordering example",
+  "questions": [
+    {
+      "id": "q1",
+      "type": "ordering",
+      "prompt": "Place all labels in the requested sequence: red, blue, green.",
+      "choices": [
+        {
+          "id": "A",
+          "text": "Blue"
+        },
+        {
+          "id": "B",
+          "text": "Red"
+        },
+        {
+          "id": "C",
+          "text": "Green"
+        }
+      ],
+      "key": [
+        "B",
+        "A",
+        "C"
+      ],
+      "rationale": "Red, blue and green are the requested labels."
+    },
+    {
+      "id": "q2",
+      "type": "ordering",
+      "prompt": "Arrange all four labels from shortest to longest.",
+      "choices": [
+        {
+          "id": "A",
+          "text": "Four"
+        },
+        {
+          "id": "B",
+          "text": "One"
+        },
+        {
+          "id": "C",
+          "text": "Three"
+        },
+        {
+          "id": "D",
+          "text": "Two"
+        }
+      ],
+      "key": [
+        "B",
+        "D",
+        "C",
+        "A"
+      ],
+      "rationale": "The counts progress from one to four."
+    },
+    {
+      "id": "q3",
+      "type": "ordering",
+      "prompt": "Place all labels in order from smallest to largest.",
+      "choices": [
+        {
+          "id": "A",
+          "text": "Three"
+        },
+        {
+          "id": "B",
+          "text": "One"
+        },
+        {
+          "id": "C",
+          "text": "Two"
+        }
+      ],
+      "key": [
+        "B",
+        "C",
+        "A"
+      ],
+      "rationale": "One, two and three are the requested counts."
+    }
+  ]
+}

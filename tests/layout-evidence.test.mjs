@@ -25,3 +25,15 @@ test('separate four-column and rotated filled-border family passes without rule 
  assert.equal(e.questions[8].type,'matrix');assert.deepEqual(e.questions[8].matrix.rows.map(r=>r.text),['Red','Blue']);assert.deepEqual(e.questions[8].matrix.columns.map(c=>c.text),['Warm','Cool']);assert.deepEqual(e.questions[8].matrix.key,{r1:['c1'],r2:['c2']});
  assert.equal(e.questions[9].type,'unsupported');assert.equal(e.questions[10].type,'unsupported');assert.equal(source[1].rotation,90);assert.equal(source[1].tables[0].reliable,true);assert.ok(source[1].tables[2].cells.some(c=>c.marked));validateExtraction(extractionRecord(source));
 });
+test('full-width question boundary follows all three response banks',()=>{
+ const items=[];const add=(text,x,y,w)=>items.push({text,x,y,w,h:11,eligible:true,displayBox:[x,y-11,w,11],sourceIds:['s'+items.length]});
+ add('Question 1 | Bow-tie',40,80,130);add('Select the requested labels from each of the three response banks.',40,100,480);
+ for(let bank=0;bank<3;bank++)for(let row=0;row<5;row++)add(`Bank ${bank+1} row ${row+1}`,40+bank*170,140+row*30,120);
+ add('Answer: ____',40,330,100);add('Question 2 | Choose one',40,365,150);
+ add('A full-width question follows the three banks. Choose the blue label.',40,387,485);add('A. Blue',40,412,65);add('B. Green',40,437,65);
+ const page={page:1,width:612,height:792,items};page.layout=analyzeLayout(page);
+ const lines=linesFromPages([page]).lines.map(l=>l.text),boundary=lines.findIndex(t=>t.startsWith('Question 2'));
+ assert.equal(lines.filter(t=>t.startsWith('Bank')).length,15);assert.ok(lines.slice(boundary).every(t=>!t.startsWith('Bank')));
+ const q=parseExam([page]).questions[1];assert.equal(q.type,'single');assert.deepEqual(q.options.map(o=>o.text),['Blue','Green']);
+ assert.deepEqual(analyzeLayout(page),page.layout);
+});

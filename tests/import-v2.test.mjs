@@ -46,8 +46,8 @@ test('case updates are preserved separately and never reveal future updates to e
 test('an explicit choice interaction mentioning a grid remains a choice question',()=>{
  const r=parseExam(pages(['Question 1 | Choose one','Which color is shown in the matrix example?','A. Blue','B. Green']));assert.equal(r.questions[0].type,'single');
 });
-test('date and multipart written responses are flagged rather than graded as one number',()=>{
- const r=parseExam(pages(['1. Enter the date in MM/DD/YYYY.','Answer: ______','2. Record frequency and duration.','Answer: ______']));assert.ok(r.questions.every(q=>q.type==='unsupported'&&!hasKey(q)));
+test('explicit date fields are recognized while ambiguous multipart responses remain unresolved',()=>{
+ const r=parseExam(pages(['1. Enter the date in MM/DD/YYYY.','Answer: ______','2. Record frequency and duration.','Answer: ______']));assert.deepEqual(r.questions.map(q=>q.type),['fields','unsupported']);assert.ok(r.questions.every(q=>!hasKey(q)));
 });
 test('layout settings validate ranges and never execute arbitrary patterns',()=>{
  assert.throws(()=>validateRules({questionStartPage:4,questionEndPage:2}));assert.throws(()=>validateRules({keyStartPage:2,questionEndPage:3}));assert.throws(()=>validateRules({numberingStyle:'eval'}));assert.deepEqual(validateRules({ignoreLines:['[a-z]+']} ).ignoreLines,['[a-z]+']);assert.throws(()=>validateProfiles([{id:'x',name:'',rules:{}}]));
