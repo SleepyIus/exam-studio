@@ -20,6 +20,8 @@ For source or bank changes, verify case dependencies, source-PDF associations, i
 
 For visual changes, check desktop and narrow layouts, keyboard focus, accessible names, asset loading, and both themes. The selected practice-page mark is shared by the app header and browser icon.
 
+Apple Home Screen icon links were checked for valid app-relative PNG paths, matching 152/167/180-pixel dimensions, and fully opaque pixels. The generated artwork was visually inspected. Confirm installation and any cached-icon refresh on a physical iPad or iPhone separately.
+
 Local export browser checks exercised a shuffled sample through save, reload, resume, submission, copy, text download, answered-PDF download, annotated-original download, and reopening Saved reports after reload. The dialog was checked in Native/ATI themes and at a narrow viewport.
 
 ## Local complete-file export audit
