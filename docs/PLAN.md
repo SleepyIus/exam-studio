@@ -246,3 +246,12 @@ Next: extend independent references to the remaining 24 exam versions and to num
 Implemented the current workflow decision in both Native and ATI themes. The normal setup contains one primary Start action and optional answer shuffling. Grading preferences, key attachments, matrix-row shuffling, and export are under More options. Editing, source inspection, coverage, bulk corrections, and explicit answer confirmation remain available outside the default study path. Known structural errors block only their affected questions; missing required PDF attachments block starting.
 
 196 automated checks pass, including 25 new checks for supplied-key grading across all five interaction families, mixed verification states, missing/invalid keys, subset retention, backup compatibility, and malformed saved attempts. Browser verification covers the sample PDF without review, shuffle/save/reload/resume, result labeling, explicit source/key reveal, incomplete-question opt-in, and a correctly scored matrix subset. Detailed evidence is in TESTING.md.
+
+
+## Previous-question toggle — December 3, 2026
+
+Added **Allow previous questions** to the short setup screen, enabled by default for each new attempt. Turning it off makes practice sequential: Previous and earlier question-list entries are disabled, and the list cannot skip beyond the next question. The navigation handler enforces the same rule as the controls, with bounds checks and protection against overlapping navigation clicks. A brief forward-only note appears during the attempt. Results still allow reviewing every question after submission.
+
+The setting is fixed for that attempt and persists with position, responses, choice order and subset IDs through save/resume and backup/restore. Legacy attempts without the setting keep their original navigation. Users can choose again when starting a retake. Both Native and ATI themes support the switch, including keyboard operation and narrow screens.
+
+Validation: 204 automated checks pass. Eight added navigation tests cover enabled/legacy behavior, first/middle/last positions, invalid destinations, subset backup fidelity, response/scoring preservation, and malformed settings. Browser checks verified both states, previous and list controls, theme switching, reload/resume, retakes and phone layout.

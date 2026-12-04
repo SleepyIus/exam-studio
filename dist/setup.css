@@ -38,3 +38,14 @@
 [data-theme="ati"] .setup-check input{accent-color:#c45a21}
 [data-theme="ati"] .setup-card{border-radius:6px;border-color:#d3d3d3}
 @media(max-width:640px){.setup-main{padding:16px 16px 32px}.setup-card{padding:24px 20px;border-radius:12px}.setup-card h1{font-size:1.5rem}.setup-facts{gap:12px;font-size:.875rem}.setup-symbol{margin-bottom:18px}.setup-secondary{flex-wrap:wrap}.setup-back{margin-bottom:10px}.setup-footer{font-size:.8rem}.setup-more .btn{white-space:normal}.setup-description{font-size:1rem}.edit-intro .btn{white-space:normal}.edit-choice.key-hidden{grid-template-columns:19px minmax(0,1fr) 26px}}
+
+.setup-navigation{margin:8px 0 20px}
+.setup-check input[role="switch"]{appearance:none;width:36px;height:21px;flex-basis:36px;margin-top:1px;border:1px solid #707d79;border-radius:12px;background:#707d79;position:relative;cursor:pointer;transition:background .15s}
+.setup-check input[role="switch"]::before{content:"";display:block;width:15px;height:15px;border-radius:50%;background:white;position:absolute;top:2px;left:2px;transition:transform .15s}
+.setup-check input[role="switch"]:checked{background:var(--green);border-color:var(--green)}
+.setup-check input[role="switch"]:checked::before{transform:translateX(15px)}
+.setup-check input[role="switch"]:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+[data-theme="ati"] .setup-check input[role="switch"]:checked{background:#b64d13;border-color:#b64d13}
+.forward-only-note{font-size:.875rem;color:var(--muted);margin:0 0 22px}
+.question-number:disabled{cursor:default;opacity:.45}
+@media(prefers-reduced-motion:reduce){.setup-check input[role="switch"],.setup-check input[role="switch"]::before{transition:none}}

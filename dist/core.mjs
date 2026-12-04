@@ -31,6 +31,11 @@ export function isFiniteNumber(v) {return typeof v==='number'?Number.isFinite(v)
 export function hasKey(q) {return q.keyConfirmed && (q.type==='matrix'?completeMatrix(q.matrix,q.matrix?.key):q.type==='numeric'?isFiniteNumber(q.numericAnswer):q.answer.length>0) && issuesFor(q).length===0;}
 export function hasSuppliedKey(q){return (q.keyConfirmed||q.keyStatus!=='supplied-unreadable')&&hasKey({...q,keyConfirmed:true});}
 export function keyForAttempt(q,attempt){return hasKey(q)||(attempt?.gradingMode==='supplied'&&hasSuppliedKey(q));}
+export function allowsPrevious(attempt){return attempt?.allowPrevious!==false;}
+export function canNavigateAttempt(attempt,target,total){
+  if(!attempt||!Number.isInteger(target)||target<0||target>=total)return false;
+  return allowsPrevious(attempt)||target===attempt.position||target===attempt.position+1;
+}
 // Content readiness is separate from checking or revealing the answer key.
 export function practiceIssuesFor(q) {
   return issuesFor({...q,answer:[],numericAnswer:'',tolerance:0,...(q.type==='matrix'?{matrix:{...q.matrix,key:{}}}:{})});
@@ -85,6 +90,7 @@ export function validateBackup(data) {
     for(const s of [e.source,e.keySource].filter(Boolean)) if(typeof s.name!=='string'||typeof s.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s.base64)) throw Error('Invalid PDF data in backup.');
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {
+      if(a.allowPrevious!==undefined&&typeof a.allowPrevious!=='boolean')throw Error('Invalid saved previous-question setting in backup.');
       if(a.gradingMode!==undefined&&!['confirmed','supplied'].includes(a.gradingMode))throw Error('Invalid saved grading mode in backup.');
       if(!a.answers||typeof a.answers!=='object'||Array.isArray(a.answers)||!Array.isArray(a.flags)||a.flags.some(id=>!ids.has(id))||!Number.isInteger(a.position)||a.position<0||a.position>=e.questions.length||!Number.isFinite(a.startedAt)||(a.finishedAt!==undefined&&!Number.isFinite(a.finishedAt))) throw Error('Invalid saved attempt in backup.');
       validateAttemptOrder(e,a);

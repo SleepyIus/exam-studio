@@ -175,3 +175,10 @@ Browser QA at an isolated localhost origin used nonclinical built-in fixtures:
 - Native and orange ATI setup layouts were inspected. A temporary 375px viewport had a 360px document and scroll width (15px scrollbar), with no horizontal overflow; the viewport was reset. No captured browser console errors.
 
 These checks do not certify every PDF layout, source exhibit, or clinical key. Parsed keys/rationales are hidden in the default workflow; source files and incorrectly extracted content are not automatically redacted. Historical test sections above describe earlier mandatory-review workflows and remain as historical evidence.
+
+
+## Previous-question toggle — December 3, 2026
+
+**204 tests passed, 0 failed.** Eight new checks in `tests/navigation.test.mjs` cover legacy/enabled navigation, every forward-only position and destination, range/type guards, saved enabled/disabled/legacy settings with subsets and shuffled choices, preserved responses and scoring, and rejection of malformed backup settings. No importer rules or clinical content changed.
+
+Browser QA used the built-in six-question sample at an isolated localhost origin. The setup switch defaulted on and could be toggled off with Space. With it off, answering question 1 and advancing to question 2 disabled Previous and question 1 in both Native and ATI; later entries beyond the next question were also disabled. Save, reload and resume retained position 2, the first response, and forward-only mode. After submission, a new retake defaulted on: Previous returned from question 2 to 1, the question list jumped to 6, and Previous then returned to 5. ATI setup at a temporary 375px viewport had equal document and scroll widths (360px plus scrollbar), with no horizontal overflow. The viewport was reset and preview closed. No captured browser console errors. Backup behavior was checked by automated round trips, not another browser export/restore cycle.

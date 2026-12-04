@@ -24,6 +24,7 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
 - Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses the orange direction clarified by the user: an orange assessment header and Continue button, white question area, neutral gray controls, compact question navigation, and orange accents throughout the library and review screens.
+- Toggle **Allow previous questions** in practice setup (on by default). Turn it off for forward-only practice: earlier questions and jumps beyond the next question are disabled until submission. The setting stays with saved/resumed attempts and backups; older attempts retain normal navigation.
 - Choose optional answer-choice and matrix-row shuffling before a new attempt. Review order exceptions and confirm independent matrix rows; saved attempts retain their exact display order.
 - Try the built-in synthetic sample to explore the complete workflow.
 
@@ -61,7 +62,7 @@ Use **Export backup** to retain questions, keys, original PDFs and structured JS
 node --test tests/*.test.mjs
 ```
 
-171 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
+204 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 
