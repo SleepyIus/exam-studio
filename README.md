@@ -6,7 +6,7 @@ The intended sources are nursing practice exams that the user and classmates cre
 
 ## Source repository and hosting
 
-The source and commit history are backed up in the private [SleepyIus/exam-studio repository](https://github.com/SleepyIus/exam-studio). The local checkout uses the `github` remote for this repository. Push committed updates with `git push github main`; this is not automatic synchronization.
+The source and commit history are backed up in the public [SleepyIus/exam-studio repository](https://github.com/SleepyIus/exam-studio), which the user recreated at the same address. The local checkout uses the `github` remote for this repository. Push committed updates with `git push github main`; this is not automatic synchronization. GitHub Pages is not configured; public repositories are eligible for Pages on GitHub Free.
 
 The [existing private app](https://exam-studio-practice-mjg.poetic-coati-2744.chatgpt.site/) remains hosted through Sites using `.openai/hosting.json`. A GitHub push does not deploy the website. Real exam files in `samples/` and temporary files in `work/` remain excluded. GitHub backs up the source code, not the browser's saved exams and attempts; use **Export backup** for those.
 

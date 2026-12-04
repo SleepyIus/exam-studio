@@ -85,7 +85,7 @@ Eighteen automated checks passed using synthetic material during implementation.
 
 ## Codex project
 
-The local project is **Practice Exam Studio** (project ID `0373ea37-dddf-48e2-adbc-f88d12efdc8c`). Its folder is attached, and the existing planning/build chat (ID `01a23cfa-6339-7bf0-b9c3-e5854c420886`) is in that project. Keep project organization separate from application storage and hosting.
+The local project is **Practice Exam Studio**. Its folder and planning/build chat are organized together. Keep project organization separate from application storage and hosting; internal chat/project identifiers are not needed in these source notes.
 
 ## Batch evaluation checkpoint — December 3, 2026
 
@@ -211,4 +211,10 @@ The new `shuffle.mjs` applies Fisher–Yates to eligible presentation lists with
 
 Conservative wording rules, recognized scales/ranges, attached exhibits, and a manual per-question order lock exclude choices from shuffling. Matrix rows require explicit independence confirmation during review and pass additional sequence checks. Content/shared-information edits clear independence. Rules cannot certify semantic independence; per-question review remains necessary. No new clinical answers, AI calls, advanced interactions, or automatic source interpretation were introduced.
 
-Validation: 147 automated tests pass, including 45 new shuffle checks; all 24 permutations for each supported choice family preserve scores, both matrix modes retain keys/columns, legacy attempts remain compatible, and malformed saved orders are rejected. Browser verification covered both themes, setup/cancel/defaults, dependency and manual exceptions, selection limits, shuffled matrix modes, reload/resume, 8/8 plus one ungraded result, original-label mapping, actual export/restore, source-content preservation, source-order retakes, independence reset after edits, and narrow layout. See `docs/TESTING.md`. Existing private Sites hosting and the private GitHub repository remain the release destinations.
+Validation: 147 automated tests pass, including 45 new shuffle checks; all 24 permutations for each supported choice family preserve scores, both matrix modes retain keys/columns, legacy attempts remain compatible, and malformed saved orders are rejected. Browser verification covered both themes, setup/cancel/defaults, dependency and manual exceptions, selection limits, shuffled matrix modes, reload/resume, 8/8 plus one ungraded result, original-label mapping, actual export/restore, source-content preservation, source-order retakes, independence reset after edits, and narrow layout. See `docs/TESTING.md`. Existing private Sites hosting and the GitHub repository remain the release destinations; the repository's updated visibility is recorded below.
+
+## Replacement GitHub repository — December 3, 2026
+
+The user deleted the original private repository after seeing an upgrade prompt and recreated `https://github.com/SleepyIus/exam-studio` as public. Respect the user's preference to avoid a paid GitHub plan. Verified the replacement's public visibility and its `main` head at `64dcc981da14dc9cddfdea3f4f80c55420c1d5ee`, containing the shuffle update. The existing `github` remote still points to the correct address; no reconnect or code re-upload was needed.
+
+GitHub Free supports public and private source repositories, but GitHub Pages on a private repository requires an eligible paid plan. Public repositories support Pages on GitHub Free. The exact prompt was not observed, so Pages is a likely explanation, not a confirmed cause. At verification, Pages was not enabled on the replacement. The existing Sites app retains its private audience; no hosting, access, or billing settings changed in this check. Real samples and browser-local exam data remain outside the repository. References: [GitHub plans](https://docs.github.com/en/get-started/learning-about-github/githubs-plans), [GitHub Pages availability](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages).
