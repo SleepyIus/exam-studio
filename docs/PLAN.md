@@ -2,9 +2,31 @@
 
 Last updated: December 4, 2026.
 
+## Current checkpoint: context fix and focused cleanup
+
+The user authorized the footer/context fix, regression tests and same-16 retest, and requested code cleanup. Parser version 6 classifies a case-stage footer only with its bottom-margin location, smaller text and same-line page number; it preserves excluded text and source references as page furniture. Genuine case headings/ranges and later chart updates remain usable. Cleanup extracts named footer/range helpers, consolidates repetition-key normalization and expands context-assignment logic. No broad rewrite, dependency, grading or interaction change was made.
+
+**287 tests pass; all 31 application/test modules pass syntax checks.** Eleven new regressions cover six stage labels, genuine body headings, page-break headings, explicit ranges, later-update isolation, ambiguous footer evidence and a five-page complete synthetic PDF. The fixture was rendered/inspected on all pages and passed browser practice, save/reload/resume and 4/4 unverified scoring.
+
+Fresh browser uploads of the same 16 full originals retain **640 questions, 374 playable keys and 266 unsupported items**. All **96 wrong context attachments are corrected**, with no other compared semantic-field changes. Independent source comparisons match 358 basic question fields, 16 matrices and 374 playable supplied keys/rationales. All 16 pass save/reload/resume/submit; the 53,565,060-byte actual UI backup validates and preserves original bytes and all 702 pages. The earlier 12 exams also pass semantic comparisons when replaying their saved extraction; they were not freshly uploaded again. Private evidence: `samples/evaluation/complete-originals-fixed-02/`.
+
+Existing saved exams/edits remain untouched; reimport a copy or explicitly preview/apply a rebuild to use version 6. **28 of 76 distinct complete originals tested; 48 remain.** Next: agree on linked-decision banks, selection limits and scoring, including earlier case-history access, before adding that interaction and resuming untouched batches. The footer fix does not implement automatic unfolding-case history or any of the 266 unsupported questions. Preserve the prior baseline below.
+
+## Earlier checkpoint: next 16 complete originals
+
+The user selected a 16-file batch. Completed actual browser imports of queue positions 13–28 using complete original PDFs, with embedded keys/rationales, no separate key attachment and no manual import repair. App revision remained `ceffc5795c9d17a48d2b1f51c860b75c7f0dfb27`. Results: **640/640 question records, 374 playable supplied keys, 266 unsupported**, including 174 linked decisions and 28 linked multiple-response items. Independent references match 358 basic question fields, 16 matrix structures and all 374 playable keys/rationale bodies. All 16 pass explicit subset selection, answer/save/reload/resume/submit; source bytes and all 702 pages match. These are eight topic pairs in one broad layout family, not 16 independent layouts.
+
+**New defect:** previous-page case-stage footers are attached as supporting information to source questions 19–24 in every file: 96 records, 70 playable. No shared case-history objects are created, and the supported subset excludes earlier unsupported stages. Prompt equality and playable counts therefore do not establish complete case-flow fidelity. No fixes were applied during this batch. Private report: `samples/evaluation/complete-originals-02/report.txt`.
+
+**28 of 76 complete originals tested; 48 remain.** Pause before another batch. Recommended next sequence:
+
+1. Fix footer/context association using a synthetic reproduction, then retest these 16 without overwriting this baseline or saved user edits.
+2. Define linked-decision banks, selection limits, key associations and scoring before adding their controls and recognition. Evaluate access to earlier case updates alongside that work; retaining an unsupported record is not an implemented interaction.
+3. Resume untouched complete-original batches with independent field comparisons, preserving each baseline and reporting unsupported content separately from extraction defects.
+
 ## Extraction recommendations from the other chat — implementation sequence
 
-The user authorized completing the remaining recommendations in one run. The foundations and remaining implementation stages are now complete within the conservative limits described in `docs/EXTRACTION.md`. The same 12 originals remain the regression set; the next untouched batch was not resumed.
+The user authorized completing the remaining recommendations in one run. The foundations and remaining implementation stages are now complete within the conservative limits described in `docs/EXTRACTION.md`. The same 12 originals were the regression set for this implementation checkpoint; the subsequent untouched batch is recorded above.
 
 1. **Completed: preserve richer raw extraction data.** Raw decoded strings, normalized strings, full transforms, font metrics, direction, line-end signals, authored ActualText and stable source links are retained. Original PDF bytes remain unchanged.
 2. **Completed: normalize coordinates.** Reading/display frames use full viewport transforms for rotation, crop offsets and UserUnit. Unsupported orientations remain available for review; source highlights follow display geometry.
@@ -17,7 +39,7 @@ The user authorized completing the remaining recommendations in one run. The fou
 
 Latest verification: **276 automated tests pass**. Tagged/untagged eight-page fixtures and a separate three-page four-column/rotated-table family were rendered and inspected. Browser imports match exact expected fields. Both matrix selection modes score correctly; the form response does not supply a missing key. Export/restore preserves questions, extraction metadata and completed responses exactly. The same 12 original PDFs passed fresh browser import, answer, save/reload/resume and submit: **545 retained, 531 usable supplied keys, 14 unsupported**, with no changed compared semantic fields and byte-identical original PDFs across all 300 pages. The full 80,187,527-byte export passes backup validation. Private evidence: `samples/evaluation/layout-upgrade-01/`; prior reports are preserved.
 
-Parser version 5 applies to new imports or an explicitly previewed/applied rebuild. Existing saved exams and edits are not automatically rebuilt. No AI, OCR, clinical answers, new interaction type or runtime dependency was added. Optional JSON/templates remain conveniences. Rich evidence increases backup size; individual exports remain available for the 100 MB restore limit. **The remaining 64 originals stay paused.** Next validation should use untouched complete files as a separate batch, not present these same-12 results as a new full-corpus success rate.
+Parser version 5 applies to new imports or an explicitly previewed/applied rebuild. Existing saved exams and edits are not automatically rebuilt. No AI, OCR, clinical answers, new interaction type or runtime dependency was added. Optional JSON/templates remain conveniences. Rich evidence increases backup size; individual exports remain available for the 100 MB restore limit. At this checkpoint, 64 originals remained; the newer batch above supersedes that queue count. These same-12 results are not a new full-corpus success rate.
 
 ## Completed fixes and same-12 browser retest
 

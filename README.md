@@ -6,6 +6,22 @@ The intended sources are nursing practice exams that the user and classmates cre
 
 The intended audience also includes people whose question-authoring workflow the project owner does not control. They must be able to keep their existing authoring tools, wording, and PDF layouts. A prescribed template, creation prompt, structured JSON export, or app-based exam builder must not become a requirement for PDF import. Those can remain optional conveniences; improving compatibility with varied existing documents is the priority. This requirement does not imply reliable automatic conversion of every PDF; ambiguous or unsupported content must remain preserved and clearly identified.
 
+## Case-context fix and code cleanup — December 4, 2026
+
+Parser version 6 separates changing case-stage footers from real case information using bottom-margin position, smaller type and a neighboring page number. Footer text remains in source coverage with its source references. Genuine case headings, explicitly printed ranges and later chart updates remain intact. Focused cleanup names these rules, consolidates repeated-text normalization and makes context assignment easier to follow. No dependency, grading change or new interaction was added.
+
+**287 automated tests pass.** Fresh browser uploads of the same 16 complete PDFs retain **640 questions, 374 playable supplied keys and 266 unsupported items**. All **96 incorrect context attachments are corrected**; compared prompts, choices, types, keys and rationales are unchanged. All 16 pass save/reload/resume/submit, and their source hashes and 702 pages match. Independent comparisons cover 358 basic questions, 16 matrices and 374 playable keys/rationale bodies. The actual browser backup passes validation. The five-page synthetic case fixture also passes browser practice and scoring; replaying the earlier 12 exams' saved extraction shows no semantic changes.
+
+Private report: `samples/evaluation/complete-originals-fixed-02/report.txt`. **Reimport a copy of the complete PDF to use the fix; saved exams and edits are not automatically replaced.** Full unfolding-case history and linked-decision controls remain future work. **28 of 76 distinct originals tested; 48 remain.** Next: define linked-decision controls and scoring before implementation. The baseline below is preserved.
+
+## Earlier next-16 complete-original baseline — December 4, 2026
+
+Tested queue positions 13–28 through actual browser uploads at frozen revision `ceffc5795c9d17a48d2b1f51c860b75c7f0dfb27`: one untouched complete PDF per exam, including its authored key and rationales. **640/640 source questions retained; 374 playable with supplied keys; 266 unsupported.** All 16 files passed explicit subset selection, response entry, save/reload/resume and submission with unverified scoring. All embedded source hashes and 702 page counts match.
+
+Independent comparisons match 358 basic prompts/choices/types, 16 matrix structures, and all 374 playable keys and rationale bodies after whitespace/Unicode normalization. **A context defect remains:** the preceding page's case-stage footer becomes supporting information on 96 records, including 70 playable questions. Thus playable counts are not clean-import counts. Unsupported items include 174 linked decisions and 28 linked multiple-response questions; neither interaction is implemented. These files are eight topic pairs in one broad layout family.
+
+No application code changed during this test batch. Private report: `samples/evaluation/complete-originals-02/report.txt`. **28 of 76 complete originals tested; 48 remain.** Pause before another batch. Next priority is the footer/context association, followed by an explicit linked-decision interaction and grading design. Earlier checkpoints below retain their historical results and queue counts.
+
 ## Layout extraction upgrade — December 4, 2026
 
 Completed the remaining implementation stages from “Improve Exam Studio without AI.” Parser version 5 adds region-based reading order for mixed, unequal and multiple columns, continuation pages and full-width headings; preserves boxed/sidebar material; extracts drawn table edges and empty cells; and uses tagged headings, lists, tables and form fields as optional evidence. Clear, unmarked matrix tables can become existing matrix controls when their instructions, labels, cells and source associations validate. Printed marks and saved form responses never become answer keys.
@@ -14,7 +30,7 @@ The optional extraction diagnostic view now shows reading regions, vector edges,
 
 Verification: **276 automated tests pass**. Fresh browser uploads of the same 12 complete originals retain **545 questions, 531 usable supplied keys and 14 unsupported items**. All compared semantic fields match the previous checkpoint, original PDF bytes/page counts match, and all 12 pass answer/save/reload/resume/submit with unverified scoring. Tagged and untagged synthetic PDFs, plus a separately designed four-column/rotated-table validation family, pass exact-field checks. Browser matrix scoring, Native/ATI controls, diagnostic alignment and backup restoration pass. Private evidence: `samples/evaluation/layout-upgrade-01/`.
 
-The secondary-reader recommendation was evaluated using an independent local reference reader and browser-package metadata. No additional recovery case was demonstrated, so no new runtime dependency was added. This does not establish universal PDF support. Merged/marked/ambiguous tables, complex clipping, unsupported interactions and scans still require manual handling. The remaining 64 originals stay paused. See [extraction design and limits](docs/EXTRACTION.md).
+The secondary-reader recommendation was evaluated using an independent local reference reader and browser-package metadata. No additional recovery case was demonstrated, so no new runtime dependency was added. This does not establish universal PDF support. Merged/marked/ambiguous tables, complex clipping, unsupported interactions and scans still require manual handling. At this checkpoint, 64 originals remained; the newer batch above supersedes that queue count. See [extraction design and limits](docs/EXTRACTION.md).
 
 ## Earlier extraction foundations — December 4, 2026
 
@@ -106,7 +122,7 @@ New PDF imports also store extraction diagnostics in backups. This can substanti
 node --test tests/*.test.mjs
 ```
 
-276 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, saved-layout validation, extraction geometry, multiple-column regions, vector cells, tags and form evidence. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore and rotated/cropped source pages. See `docs/TESTING.md` for evidence and remaining limits.
+287 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, saved-layout validation, extraction geometry, multiple-column regions, vector cells, tags and form evidence. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore and rotated/cropped source pages. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 

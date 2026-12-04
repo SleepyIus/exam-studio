@@ -15,6 +15,30 @@ const rationaleLine=/^(?:rationale|explanation|why)\s*:\s*(.*)$/i;
 const advanced=/bow[ -]?tie|matrix|cloze|drop[ -]?down|drag[ -]?(?:and[ -]?)?drop|highlight|hot[ -]?spot|ordered response|linked decisions?|select the condition,.*actions,.*parameters|place.*(?:order|sequence)|for each.*(?:row|finding|statement)/i;
 const badge=/^(?:UNDERSTAND|TAKE ACTION|CLINICAL JUDGMENT|CLINICAL APPLICATION|CRITICAL THINKING|FOUNDATIONAL THINKING|GENERATE SOLUTIONS|PRIORITIZE HYPOTHESES|RECOGNIZE CUES|ANALYZE CUES|SLIDE \d+(?:\/\d+)?)(?:\s+SELECT ALL THAT APPLY)?$/;
 const furniture=/^(?:(?:answer|response|notes)\s*:?\s*_+.*|(?:slide\s+\d+(?:\/\d+)?|items\s+\d+\s*[-–]\s*\d+)$|confidence(?:\s+check)?\s*[:\[]?.*|record (?:a letter|your answer).*|original (?:learning|ATI|practice).*|clinical judgment, prioritization.*)$/i;
+const caseHeading=/^(?:case(?: study| scenario)?\s*\d+\b|unfolding case\b|exhibit\s+[A-Z0-9]+\b|chart update\b|(?:hospital assessment|emergency department|monitored pediatric bed).*\d{1,2}:\d{2})/i;
+const caseStageLabel=/^unfolding case\s*[•·|:–—-]\s*(?:recognize cues|analy[sz]e cues|prioriti[sz]e hypotheses|generate solutions|take action|evaluate outcomes)$/i;
+const repetitionKey=text=>text.replace(/\d+/g,'#');
+
+// Stage labels vary by page, so exact repeated-text removal cannot identify them.
+// Require footer geometry, smaller type and a separate page number. The same
+// wording in a body heading must remain available as genuine case information.
+function caseFooterSegments(segments) {
+ const bodyHeights=segments.filter(s=>!s.extractionIssue&&s.y>s.height*.1&&s.y<s.height*.9).map(s=>s.h).sort((a,b)=>a-b);
+ const bodyHeight=bodyHeights[Math.floor(bodyHeights.length/2)];
+ const footers=new Set();
+ for(const line of segments){
+  if(line.extractionIssue||line.y<=line.height*.95||!caseStageLabel.test(line.text)||!(line.h<bodyHeight*.9))continue;
+  const number=segments.find(s=>!s.extractionIssue&&/^\d{1,3}$/.test(s.text)&&Math.abs(s.y-line.y)<3&&s.x>line.end+20&&s.x>s.width*.8);
+  if(number){footers.add(line.id);footers.add(number.id);}
+ }
+ return footers;
+}
+
+function printedCaseRange(context, firstQuestion) {
+ const match=context[0].text.match(/\bQ(?:uestions?\s*)?(\d+)\s*[-–]\s*Q?(\d+)\b/i);
+ if(!match||Number(match[1])!==Number(firstQuestion)||Number(match[2])<Number(match[1]))return null;
+ return {from:Number(match[1]),to:Number(match[2]),text:context.map(line=>line.text).join('\n')};
+}
 function heading(text){
  let m=text.match(/^(?:question\s+|q\s*)(\d{1,3})(?:\s*[.):\-])?\s*(.*)$/i);
  if(m)return {number:m[1],body:m[2],style:'word'};
@@ -51,15 +75,17 @@ export function linesFromPages(pages,settings={}) {
   }
   for(const [i,s] of segments.entries()){
    s.id=`p${index+1}-b${i}`;s.sourceText=s.text;s.text=clean(s.text);s.edge=s.y<p.height*.1||s.y>p.height*.95;
-   if(s.edge){const k=s.text.replace(/\d+/g,'#');if(!repeated.has(k))repeated.set(k,new Set());repeated.get(k).add(index);}
+   if(s.edge){const k=repetitionKey(s.text);if(!repeated.has(k))repeated.set(k,new Set());repeated.get(k).add(index);}
   }return segments.concat(p.items.filter(i=>i.text.trim()&&(i.eligible===false||i.layoutAside)).map((i,n)=>({...i,id:`p${index+1}-u${n}`,end:i.x+i.w,page:index+1,width:p.width,height:p.height,column:0,sourceText:i.text,extractionIssue:true,reason:i.layoutAside?'Tagged sidebar retained separately; confirm any question association.':i.geometryReason})));
  });
  const ignored=[],columnPages=[];
  const lines=grouped.flatMap((segments,index)=>{
+  const caseFooters=caseFooterSegments(segments);
   segments=segments.filter(s=>{
    if(s.extractionIssue){ignored.push(s);return false;}
+   if(caseFooters.has(s.id)){ignored.push({...s,reason:'Case-stage footer identified by page position, type size and page number'});return false;}
    const barePageNumber=/^\d{1,3}$/.test(s.text)&&s.y>s.height*.94&&(repeated.get('#')?.size||0)>1&&(s.x>s.width*.8||segments.filter(x=>Math.abs(x.y-s.y)<3).length===1);
-   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(s.text.replace(/\d+/g,'#'))?.size||0)>1;
+   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(repetitionKey(s.text))?.size||0)>1;
    if(barePageNumber||(/^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s+(?:questions|items))$/i.test(s.text)&&s.edge)||repeatedEdge){ignored.push({...s,reason:'Repeated page header or footer'});return false;}return true;
   });
   if(settings.columns!=='single'&&pages[index].layout?.ordered){const regions=pages[index].layout.regions;columnPages.push(index+1);return segments.map(s=>({...s,column:regions.find(r=>r.id===s.regionId)?.order??0})).sort((a,b)=>a.column-b.column||a.y-b.y||a.x-b.x);}
@@ -228,7 +254,7 @@ export function parseExam(pages,settings={}){
   if(furniture.test(text)){mark(line,'furniture','Response blank, confidence label or page furniture',null);continue;}
   const sh=text.match(sectionHeading);
   if(sh){rangeContext=null;sectionId=text.toLowerCase();sectionTitle=text;state='questions';q=null;mode=null;mark(line,'section','Explicit section identity',null);continue;}
-  if(/^(?:case(?: study| scenario)?\s*\d+\b|unfolding case\b|exhibit\s+[A-Z0-9]+\b|chart update\b|(?:hospital assessment|emergency department|monitored pediatric bed).*\d{1,2}:\d{2})/i.test(text)){q=null;state='context';pendingContext=[];rangeContext=null;}
+  if(caseHeading.test(text)){q=null;state='context';pendingContext=[];rangeContext=null;}
   let h=heading(text);
   const label=h?labelOf(h):'';
   if(h&&/^Q?\d+\b.*(?:form|through)|^(?:adds|is a marked|refers to)\b/i.test(h.body))h=null;
@@ -258,7 +284,13 @@ export function parseExam(pages,settings={}){
   if(h){
    mode??=h.style;state='questions';q=blankQuestion(h.number);q.options=[];q.documentId=documentId;q.sectionId=sectionId;q.sectionTitle=sectionTitle;
    q.identity=[documentId,sectionId,numberId(h.number)].join('::');q.sourceType=label||pendingBadge||'';pendingBadge='';q.prompt=label?'':h.body;q.pages=[line.page];q.sourceStart={page:line.page,y:line.y,x:line.x,column:line.column};q.lastY=line.y;q.keyStatus='absent';
-   if(pendingContext.length){const range=pendingContext[0].text.match(/\bQ(?:uestions?\s*)?(\d+)\s*[-–]\s*Q?(\d+)\b/i);if(range&&Number(range[1])===Number(h.number)&&Number(range[2])>=Number(range[1]))rangeContext={from:Number(range[1]),to:Number(range[2]),text:pendingContext.map(x=>x.text).join('\n')};q.context=pendingContext.map(x=>x.text).join('\n');pendingContext.forEach(x=>x.questionId=q.id);q.issues.push('Case information precedes this question. Verify its scope; use Shared information to link it to other questions explicitly.');pendingContext=[];}
+   if(pendingContext.length){
+    rangeContext=printedCaseRange(pendingContext,h.number);
+    q.context=pendingContext.map(line=>line.text).join('\n');
+    for(const block of pendingContext)block.questionId=q.id;
+    q.issues.push('Case information precedes this question. Verify its scope; use Shared information to link it to other questions explicitly.');
+    pendingContext=[];
+   }
    if(rangeContext&&Number(q.number)>=rangeContext.from&&Number(q.number)<=rangeContext.to)q.context=rangeContext.text;
    questions.push(q);part='prompt';mark(line,'question','Question heading');continue;
   }
@@ -312,5 +344,5 @@ export function parseExam(pages,settings={}){
  if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry in this AI-free prototype.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
- return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:5,settings:{...settings},pageCount:pages.length};
+ return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:6,settings:{...settings},pageCount:pages.length};
 }
