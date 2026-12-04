@@ -1,5 +1,6 @@
 import {recognizeMatrix,matchMatrixKey,matchIndexedMatrixKey} from './matrix-import.mjs';
 import {blankQuestion} from './core.mjs';
+import {unionBoxes} from './pdf-geometry.mjs';
 
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const numberId=s=>String(Number(s));
@@ -29,7 +30,7 @@ export function linesFromPages(pages,settings={}) {
  const repeated=new Map();
  const grouped=pages.map((p,index)=>{
   const rows=[];
-  const visible=p.items.filter(i=>i.text.trim());
+  const visible=p.items.filter(i=>i.text.trim()&&i.eligible!==false);
   // Small superscripts/subscripts and raised bubble labels follow their nearby
   // text baseline. Their x coordinates still determine character order.
   const items=visible.map(item=>{
@@ -44,18 +45,19 @@ export function linesFromPages(pages,settings={}) {
   for(const row of rows){let seg=null;
    for(const item of row.items.sort((a,b)=>a.x-b.x)){
     if(!seg||item.x-seg.end>Math.max(32,item.h*3)){
-     if(seg)segments.push(seg);seg={text:item.text,x:item.x,end:item.x+item.w,y:row.y,h:item.h,font:item.font||'',page:index+1,width:p.width,height:p.height,column:0};
-    }else{seg.text+=(item.x-seg.end>1.2&&!seg.text.endsWith(' ')?' ':'')+item.text;seg.end=Math.max(seg.end,item.x+item.w);seg.h=Math.max(seg.h,item.h);}
+     if(seg)segments.push(seg);seg={text:item.text,x:item.x,end:item.x+item.w,y:row.y,h:item.h,font:item.font||'',page:index+1,width:p.width,height:p.height,column:0,sourceIds:[...(item.sourceIds||[])],displayBox:item.displayBox};
+    }else{seg.text+=(item.x-seg.end>1.2&&!seg.text.endsWith(' ')?' ':'')+item.text;seg.end=Math.max(seg.end,item.x+item.w);seg.h=Math.max(seg.h,item.h);seg.sourceIds.push(...(item.sourceIds||[]));seg.displayBox=unionBoxes([seg.displayBox,item.displayBox].filter(Boolean));}
    }if(seg)segments.push(seg);
   }
   for(const [i,s] of segments.entries()){
-   s.id=`p${index+1}-b${i}`;s.text=clean(s.text);s.edge=s.y<p.height*.1||s.y>p.height*.95;
+   s.id=`p${index+1}-b${i}`;s.sourceText=s.text;s.text=clean(s.text);s.edge=s.y<p.height*.1||s.y>p.height*.95;
    if(s.edge){const k=s.text.replace(/\d+/g,'#');if(!repeated.has(k))repeated.set(k,new Set());repeated.get(k).add(index);}
-  }return segments;
+  }return segments.concat(p.items.filter(i=>i.text.trim()&&i.eligible===false).map((i,n)=>({...i,id:`p${index+1}-u${n}`,end:i.x+i.w,page:index+1,width:p.width,height:p.height,column:0,sourceText:i.text,extractionIssue:true,reason:i.geometryReason})));
  });
  const ignored=[],columnPages=[];
  const lines=grouped.flatMap((segments,index)=>{
   segments=segments.filter(s=>{
+   if(s.extractionIssue){ignored.push(s);return false;}
    const barePageNumber=/^\d{1,3}$/.test(s.text)&&s.y>s.height*.94&&(repeated.get('#')?.size||0)>1&&(s.x>s.width*.8||segments.filter(x=>Math.abs(x.y-s.y)<3).length===1);
    const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(s.text.replace(/\d+/g,'#'))?.size||0)>1;
    if(barePageNumber||(/^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s+(?:questions|items))$/i.test(s.text)&&s.edge)||repeatedEdge){ignored.push({...s,reason:'Repeated page header or footer'});return false;}return true;
@@ -201,8 +203,9 @@ export function applyKey(questions,key){
 export function parseExam(pages,settings={}){
  const {lines,columnPages,ignored}=linesFromPages(pages,settings),questions=[],warnings=[],keyLines=[],coverage=[];
  const documentId=settings.documentId||'local-document';let state='intro',q=null,part='prompt',mode=null,sectionId='',sectionTitle='',keySeen=false,pendingContext=[],rangeContext=null,pendingBadge='';
- const mark=(line,role,reason='',question=q)=>coverage.push({id:line.id,page:line.page,text:line.text,x:line.x,y:line.y,w:line.end-line.x,h:line.h,role,reason,questionId:question?.id||null});
- for(const line of ignored)mark(line,'furniture',line.reason,null);
+ const mark=(line,role,reason='',question=q)=>coverage.push({id:line.id,page:line.page,text:line.text,x:line.x,y:line.y,w:line.end-line.x,h:line.h,...(line.displayBox?{displayBox:line.displayBox}:{}),...(line.sourceIds?.length?{sourceIds:line.sourceIds}:{}),...(line.sourceText!==undefined?{sourceText:line.sourceText}:{}),role,reason,questionId:question?.id||null});
+ for(const line of ignored)mark(line,line.extractionIssue?'unassigned':'furniture',line.reason,null);
+ if(ignored.some(l=>l.extractionIssue))warnings.push('Some extracted text has unsupported orientation or lies outside the visible crop. It remains in source diagnostics for review.');
  const isStrong=h=>h&&['word','slash'].includes(h.style);
  const chosenStyle=settings.numberingStyle||'auto';
  const labelOf=h=>h.style==='word'?h.body.match(/^\|\s*(.*)$/)?.[1]:h.style==='slash'||(h.style==='plain'&&badge.test(h.body))?h.body:'';
@@ -235,7 +238,7 @@ export function parseExam(pages,settings={}){
   if(h&&['numbered','plain'].includes(h.style)&&q){
    const continuation=part==='prompt'&&line.page===q.sourceStart.page&&line.y-(q.lastY||q.sourceStart.y)<Math.max(18,line.h*1.6)&&Number(h.number)!==Number(q.number)+1;
    const plainContinuation=h.style==='plain'&&part==='prompt'&&!q.options.length&&/^[a-z]/.test(h.body)&&Number(h.number)!==Number(q.number)+1;
-   if(continuation||plainContinuation||(line.column===q.sourceStart.column&&line.x>q.sourceStart.x+18)||((q.type==='unsupported'||advanced.test(q.sourceType||q.prompt))&&Number(h.number)!==Number(q.number)+1))h=null;
+   if(continuation||plainContinuation||(line.page===q.sourceStart.page&&line.column===q.sourceStart.column&&line.x>q.sourceStart.x+18)||((q.type==='unsupported'||advanced.test(q.sourceType||q.prompt))&&Number(h.number)!==Number(q.number)+1))h=null;
   }
   if(h&&h.style==='plain'&&((mode&&mode!=='plain')||/^(?:original )?(?:questions|items)\b/i.test(h.body)))h=null;
   if(h&&h.style==='plain'){
@@ -306,5 +309,5 @@ export function parseExam(pages,settings={}){
  if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry in this AI-free prototype.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
- return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:3,settings:{...settings},pageCount:pages.length};
+ return {questions,warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:4,settings:{...settings},pageCount:pages.length};
 }

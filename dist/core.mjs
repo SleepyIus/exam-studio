@@ -1,3 +1,4 @@
+import {validateSourceGeometry} from './extraction-data.mjs';
 import {validateAttemptOrder,attemptQuestions} from './shuffle.mjs';
 import {validMatrix,validMatrixResponse,completeMatrix,matrixIssues,matrixMatches} from './matrix.mjs';
 import {cropValid,validateRules,validateProfiles} from './review.mjs';
@@ -89,6 +90,7 @@ export function validateBackup(data) {
     if(e.importSettings!==undefined)validateRules(e.importSettings);
     if(e.contexts!==undefined&&(!Array.isArray(e.contexts)||e.contexts.length>100||new Set(e.contexts.map(c=>c.id)).size!==e.contexts.length||e.contexts.some(c=>typeof c.id!=='string'||typeof c.title!=='string'||typeof c.text!=='string')))throw Error('Invalid shared information in backup.');
     if(e.coverage!==undefined&&(!Array.isArray(e.coverage)||e.coverage.length>100000||e.coverage.some(c=>typeof c.id!=='string'||typeof c.text!=='string'||typeof c.role!=='string'||typeof c.reason!=='string'||!Number.isInteger(c.page)||c.page<1||c.page>250||!(c.questionId===null||typeof c.questionId==='string'))))throw Error('Invalid source coverage data.');
+    validateSourceGeometry(e);
     for(const s of [e.source,e.keySource].filter(Boolean)) if(typeof s.name!=='string'||typeof s.base64!=='string'||!/^[A-Za-z0-9+/]*={0,2}$/.test(s.base64)) throw Error('Invalid PDF data in backup.');
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {

@@ -15,5 +15,5 @@ export function reviewQueue(exam){
 }
 // Geometry is optional in older backups; never invent an exact source location.
 export function sourceBoxes(exam,questionId,blockId,page){
- return coverageFor(exam).filter(c=>c.page===page&&(blockId?c.id===blockId:c.questionId===questionId)&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0).map(c=>({x:c.x,y:Math.max(0,c.y-c.h),w:c.w,h:c.h*1.35}));
+ return coverageFor(exam).filter(c=>c.page===page&&(blockId?c.id===blockId:c.questionId===questionId)&&[c.x,c.y,c.w,c.h].every(Number.isFinite)&&c.w>0&&c.h>0).map(c=>c.displayBox?{x:c.displayBox[0],y:c.displayBox[1],w:c.displayBox[2],h:c.displayBox[3]}:{x:c.x,y:Math.max(0,c.y-c.h),w:c.w,h:c.h*1.35});
 }

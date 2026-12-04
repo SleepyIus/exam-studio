@@ -1,0 +1,2065 @@
+[
+  {
+    "page": 1,
+    "width": 612,
+    "height": 792,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 0,
+    "readingRotation": 0,
+    "displayWidth": 612,
+    "displayHeight": 792,
+    "viewportTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "fonts": {
+      "g_d0_f1": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p1-t0",
+        "text": "1. Choose label 1.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          700
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f1",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p1-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          672
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f1",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p1-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          644
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f1",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "1. Choose label 1.",
+        "sourceIds": [
+          "p1-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f1",
+        "x": 60,
+        "y": 92,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          60,
+          81.13671875,
+          96.72,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            81.13671875
+          ],
+          [
+            60,
+            94.54296875
+          ],
+          [
+            156.72,
+            81.13671875
+          ],
+          [
+            156.72,
+            94.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p1-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f1",
+        "x": 60,
+        "y": 120,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          60,
+          109.13671875,
+          66.684,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            109.13671875
+          ],
+          [
+            60,
+            122.54296875
+          ],
+          [
+            126.684,
+            109.13671875
+          ],
+          [
+            126.684,
+            122.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p1-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f1",
+        "x": 60,
+        "y": 148,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          60,
+          137.13671875,
+          84.048,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            137.13671875
+          ],
+          [
+            60,
+            150.54296875
+          ],
+          [
+            144.048,
+            137.13671875
+          ],
+          [
+            144.048,
+            150.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 2,
+    "width": 612,
+    "height": 792,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 90,
+    "readingRotation": 0,
+    "displayWidth": 792,
+    "displayHeight": 612,
+    "viewportTransform": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "fonts": {
+      "g_d0_f2": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p2-t0",
+        "text": "2. Choose label 2.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          700
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f2",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p2-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          672
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f2",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p2-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          644
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f2",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "2. Choose label 2.",
+        "sourceIds": [
+          "p2-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f2",
+        "x": 60,
+        "y": 92,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          697.45703125,
+          60,
+          13.40625,
+          96.72
+        ],
+        "displayQuad": [
+          [
+            710.86328125,
+            60
+          ],
+          [
+            697.45703125,
+            60
+          ],
+          [
+            710.86328125,
+            156.72
+          ],
+          [
+            697.45703125,
+            156.72
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p2-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f2",
+        "x": 60,
+        "y": 120,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          669.45703125,
+          60,
+          13.40625,
+          66.684
+        ],
+        "displayQuad": [
+          [
+            682.86328125,
+            60
+          ],
+          [
+            669.45703125,
+            60
+          ],
+          [
+            682.86328125,
+            126.684
+          ],
+          [
+            669.45703125,
+            126.684
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p2-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f2",
+        "x": 60,
+        "y": 148,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          641.45703125,
+          60,
+          13.40625,
+          84.048
+        ],
+        "displayQuad": [
+          [
+            654.86328125,
+            60
+          ],
+          [
+            641.45703125,
+            60
+          ],
+          [
+            654.86328125,
+            144.048
+          ],
+          [
+            641.45703125,
+            144.048
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 3,
+    "width": 612,
+    "height": 792,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 180,
+    "readingRotation": 0,
+    "displayWidth": 612,
+    "displayHeight": 792,
+    "viewportTransform": [
+      -1,
+      0,
+      0,
+      1,
+      612,
+      0
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "fonts": {
+      "g_d0_f3": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p3-t0",
+        "text": "3. Choose label 3.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          700
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f3",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p3-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          672
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f3",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p3-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          644
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f3",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "3. Choose label 3.",
+        "sourceIds": [
+          "p3-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f3",
+        "x": 60,
+        "y": 92,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          455.28,
+          697.45703125,
+          96.72000000000003,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            552,
+            710.86328125
+          ],
+          [
+            552,
+            697.45703125
+          ],
+          [
+            455.28,
+            710.86328125
+          ],
+          [
+            455.28,
+            697.45703125
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p3-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f3",
+        "x": 60,
+        "y": 120,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          485.31600000000003,
+          669.45703125,
+          66.68399999999997,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            552,
+            682.86328125
+          ],
+          [
+            552,
+            669.45703125
+          ],
+          [
+            485.31600000000003,
+            682.86328125
+          ],
+          [
+            485.31600000000003,
+            669.45703125
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p3-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f3",
+        "x": 60,
+        "y": 148,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          467.952,
+          641.45703125,
+          84.048,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            552,
+            654.86328125
+          ],
+          [
+            552,
+            641.45703125
+          ],
+          [
+            467.952,
+            654.86328125
+          ],
+          [
+            467.952,
+            641.45703125
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 4,
+    "width": 612,
+    "height": 792,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 270,
+    "readingRotation": 0,
+    "displayWidth": 792,
+    "displayHeight": 612,
+    "viewportTransform": [
+      0,
+      -1,
+      -1,
+      0,
+      792,
+      612
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "fonts": {
+      "g_d0_f4": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p4-t0",
+        "text": "4. Choose label 4.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          700
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f4",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p4-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          672
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f4",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p4-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          644
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f4",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "4. Choose label 4.",
+        "sourceIds": [
+          "p4-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f4",
+        "x": 60,
+        "y": 92,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          81.13671875,
+          455.28,
+          13.40625,
+          96.72000000000003
+        ],
+        "displayQuad": [
+          [
+            81.13671875,
+            552
+          ],
+          [
+            94.54296875,
+            552
+          ],
+          [
+            81.13671875,
+            455.28
+          ],
+          [
+            94.54296875,
+            455.28
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p4-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f4",
+        "x": 60,
+        "y": 120,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          109.13671875,
+          485.31600000000003,
+          13.40625,
+          66.68399999999997
+        ],
+        "displayQuad": [
+          [
+            109.13671875,
+            552
+          ],
+          [
+            122.54296875,
+            552
+          ],
+          [
+            109.13671875,
+            485.31600000000003
+          ],
+          [
+            122.54296875,
+            485.31600000000003
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p4-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f4",
+        "x": 60,
+        "y": 148,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          137.13671875,
+          467.952,
+          13.40625,
+          84.048
+        ],
+        "displayQuad": [
+          [
+            137.13671875,
+            552
+          ],
+          [
+            150.54296875,
+            552
+          ],
+          [
+            137.13671875,
+            467.952
+          ],
+          [
+            150.54296875,
+            467.952
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 5,
+    "width": 560,
+    "height": 730,
+    "viewBox": [
+      20,
+      30,
+      580,
+      760
+    ],
+    "userUnit": 1,
+    "rotation": 0,
+    "readingRotation": 0,
+    "displayWidth": 560,
+    "displayHeight": 730,
+    "viewportTransform": [
+      1,
+      0,
+      0,
+      -1,
+      -20,
+      760
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      -20,
+      760
+    ],
+    "fonts": {
+      "g_d0_f5": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p5-t0",
+        "text": "5. Choose label 5.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          700
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f5",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p5-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          672
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f5",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p5-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          644
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f5",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "5. Choose label 5.",
+        "sourceIds": [
+          "p5-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f5",
+        "x": 40,
+        "y": 60,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          40,
+          49.13671875,
+          96.72,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            40,
+            49.13671875
+          ],
+          [
+            40,
+            62.54296875
+          ],
+          [
+            136.72,
+            49.13671875
+          ],
+          [
+            136.72,
+            62.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p5-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f5",
+        "x": 40,
+        "y": 88,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          40,
+          77.13671875,
+          66.684,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            40,
+            77.13671875
+          ],
+          [
+            40,
+            90.54296875
+          ],
+          [
+            106.684,
+            77.13671875
+          ],
+          [
+            106.684,
+            90.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p5-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f5",
+        "x": 40,
+        "y": 116,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          40,
+          105.13671875,
+          84.048,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            40,
+            105.13671875
+          ],
+          [
+            40,
+            118.54296875
+          ],
+          [
+            124.048,
+            105.13671875
+          ],
+          [
+            124.048,
+            118.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 6,
+    "width": 792,
+    "height": 612,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 90,
+    "readingRotation": 90,
+    "displayWidth": 792,
+    "displayHeight": 612,
+    "viewportTransform": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "readingTransform": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "fonts": {
+      "g_d0_f6": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p6-t0",
+        "text": "6. Choose label 6.",
+        "transform": [
+          0,
+          12,
+          -12,
+          0,
+          90,
+          60
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f6",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p6-t1",
+        "text": "A. First label",
+        "transform": [
+          0,
+          12,
+          -12,
+          0,
+          118,
+          60
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f6",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p6-t2",
+        "text": "B. Second label",
+        "transform": [
+          0,
+          12,
+          -12,
+          0,
+          146,
+          60
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f6",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "6. Choose label 6.",
+        "sourceIds": [
+          "p6-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f6",
+        "x": 60,
+        "y": 90,
+        "w": 96.72,
+        "h": 12,
+        "displayBox": [
+          60,
+          79.13671875,
+          96.72,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            79.13671875
+          ],
+          [
+            60,
+            92.54296875
+          ],
+          [
+            156.72,
+            79.13671875
+          ],
+          [
+            156.72,
+            92.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p6-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f6",
+        "x": 60,
+        "y": 118,
+        "w": 66.684,
+        "h": 12,
+        "displayBox": [
+          60,
+          107.13671875,
+          66.684,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            107.13671875
+          ],
+          [
+            60,
+            120.54296875
+          ],
+          [
+            126.684,
+            107.13671875
+          ],
+          [
+            126.684,
+            120.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p6-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f6",
+        "x": 60,
+        "y": 146,
+        "w": 84.048,
+        "h": 12,
+        "displayBox": [
+          60,
+          135.13671875,
+          84.048,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            135.13671875
+          ],
+          [
+            60,
+            148.54296875
+          ],
+          [
+            144.048,
+            135.13671875
+          ],
+          [
+            144.048,
+            148.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 7,
+    "width": 1000,
+    "height": 1360,
+    "viewBox": [
+      0,
+      0,
+      500,
+      680
+    ],
+    "userUnit": 2,
+    "rotation": 0,
+    "readingRotation": 0,
+    "displayWidth": 1000,
+    "displayHeight": 1360,
+    "viewportTransform": [
+      2,
+      0,
+      0,
+      -2,
+      0,
+      1360
+    ],
+    "readingTransform": [
+      2,
+      0,
+      0,
+      -2,
+      0,
+      1360
+    ],
+    "fonts": {
+      "g_d0_f7": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p7-t0",
+        "text": "7. Choose label 7.",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          550
+        ],
+        "width": 96.72,
+        "height": 12,
+        "font": "g_d0_f7",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p7-t1",
+        "text": "A. First label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          522
+        ],
+        "width": 66.684,
+        "height": 12,
+        "font": "g_d0_f7",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p7-t2",
+        "text": "B. Second label",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          494
+        ],
+        "width": 84.04799999999999,
+        "height": 12,
+        "font": "g_d0_f7",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "7. Choose label 7.",
+        "sourceIds": [
+          "p7-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f7",
+        "x": 120,
+        "y": 260,
+        "w": 193.44,
+        "h": 24,
+        "displayBox": [
+          120,
+          238.2734375,
+          193.44,
+          26.8125
+        ],
+        "displayQuad": [
+          [
+            120,
+            238.2734375
+          ],
+          [
+            120,
+            265.0859375
+          ],
+          [
+            313.44,
+            238.2734375
+          ],
+          [
+            313.44,
+            265.0859375
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "A. First label",
+        "sourceIds": [
+          "p7-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f7",
+        "x": 120,
+        "y": 316,
+        "w": 133.368,
+        "h": 24,
+        "displayBox": [
+          120,
+          294.2734375,
+          133.368,
+          26.8125
+        ],
+        "displayQuad": [
+          [
+            120,
+            294.2734375
+          ],
+          [
+            120,
+            321.0859375
+          ],
+          [
+            253.368,
+            294.2734375
+          ],
+          [
+            253.368,
+            321.0859375
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "B. Second label",
+        "sourceIds": [
+          "p7-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f7",
+        "x": 120,
+        "y": 372,
+        "w": 168.096,
+        "h": 24,
+        "displayBox": [
+          120,
+          350.2734375,
+          168.096,
+          26.8125
+        ],
+        "displayQuad": [
+          [
+            120,
+            350.2734375
+          ],
+          [
+            120,
+            377.0859375
+          ],
+          [
+            288.096,
+            350.2734375
+          ],
+          [
+            288.096,
+            377.0859375
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  },
+  {
+    "page": 8,
+    "width": 612,
+    "height": 792,
+    "viewBox": [
+      0,
+      0,
+      612,
+      792
+    ],
+    "userUnit": 1,
+    "rotation": 0,
+    "readingRotation": 0,
+    "displayWidth": 612,
+    "displayHeight": 792,
+    "viewportTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "readingTransform": [
+      1,
+      0,
+      0,
+      -1,
+      0,
+      792
+    ],
+    "fonts": {
+      "g_d0_f8": {
+        "family": "sans-serif",
+        "ascent": 0.9052734375,
+        "descent": -0.2119140625,
+        "vertical": false
+      }
+    },
+    "rawItems": [
+      {
+        "id": "p8-t0",
+        "text": "Answer key",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          720
+        ],
+        "width": 62.01599999999999,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t1",
+        "text": "1. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          695
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t2",
+        "text": "2. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          670
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t3",
+        "text": "3. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          645
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t4",
+        "text": "4. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          620
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t5",
+        "text": "5. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          595
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t6",
+        "text": "6. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          570
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": true
+      },
+      {
+        "id": "p8-t7",
+        "text": "7. B",
+        "transform": [
+          12,
+          0,
+          0,
+          12,
+          60,
+          545
+        ],
+        "width": 21.348,
+        "height": 12,
+        "font": "g_d0_f8",
+        "direction": "ltr",
+        "hasEOL": false
+      }
+    ],
+    "items": [
+      {
+        "text": "Answer key",
+        "sourceIds": [
+          "p8-t0"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 72,
+        "w": 62.01599999999999,
+        "h": 12,
+        "displayBox": [
+          60,
+          61.13671875,
+          62.01599999999999,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            61.13671875
+          ],
+          [
+            60,
+            74.54296875
+          ],
+          [
+            122.01599999999999,
+            61.13671875
+          ],
+          [
+            122.01599999999999,
+            74.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "1. B",
+        "sourceIds": [
+          "p8-t1"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 97,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          86.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            86.13671875
+          ],
+          [
+            60,
+            99.54296875
+          ],
+          [
+            81.348,
+            86.13671875
+          ],
+          [
+            81.348,
+            99.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "2. B",
+        "sourceIds": [
+          "p8-t2"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 122,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          111.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            111.13671875
+          ],
+          [
+            60,
+            124.54296875
+          ],
+          [
+            81.348,
+            111.13671875
+          ],
+          [
+            81.348,
+            124.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "3. B",
+        "sourceIds": [
+          "p8-t3"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 147,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          136.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            136.13671875
+          ],
+          [
+            60,
+            149.54296875
+          ],
+          [
+            81.348,
+            136.13671875
+          ],
+          [
+            81.348,
+            149.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "4. B",
+        "sourceIds": [
+          "p8-t4"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 172,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          161.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            161.13671875
+          ],
+          [
+            60,
+            174.54296875
+          ],
+          [
+            81.348,
+            161.13671875
+          ],
+          [
+            81.348,
+            174.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "5. B",
+        "sourceIds": [
+          "p8-t5"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 197,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          186.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            186.13671875
+          ],
+          [
+            60,
+            199.54296875
+          ],
+          [
+            81.348,
+            186.13671875
+          ],
+          [
+            81.348,
+            199.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "6. B",
+        "sourceIds": [
+          "p8-t6"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": true,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 222,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          211.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            211.13671875
+          ],
+          [
+            60,
+            224.54296875
+          ],
+          [
+            81.348,
+            211.13671875
+          ],
+          [
+            81.348,
+            224.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      },
+      {
+        "text": "7. B",
+        "sourceIds": [
+          "p8-t7"
+        ],
+        "replacement": false,
+        "direction": "ltr",
+        "hasEOL": false,
+        "font": "g_d0_f8",
+        "x": 60,
+        "y": 247,
+        "w": 21.348,
+        "h": 12,
+        "displayBox": [
+          60,
+          236.13671875,
+          21.348,
+          13.40625
+        ],
+        "displayQuad": [
+          [
+            60,
+            236.13671875
+          ],
+          [
+            60,
+            249.54296875
+          ],
+          [
+            81.348,
+            236.13671875
+          ],
+          [
+            81.348,
+            249.54296875
+          ]
+        ],
+        "angle": 0,
+        "eligible": true,
+        "geometryReason": "",
+        "clipped": false
+      }
+    ]
+  }
+]

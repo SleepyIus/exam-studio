@@ -2,6 +2,23 @@
 
 Last updated: December 4, 2026.
 
+## Extraction recommendations from the other chat — implementation sequence
+
+The user approved the recommended foundation phase after discussing the advice from “Improve Exam Studio without AI.” Preserve the completed baseline before changing extraction; verify synthetic documents and the same 12 originals before taking on another untouched batch.
+
+1. **Completed: preserve richer raw extraction data.** New imports retain raw decoded strings, normalized strings, full text transforms, font metrics, direction, line-end signals, authored ActualText replacements, and stable source-item references. Original PDF bytes remain unchanged.
+2. **Completed: normalize coordinates.** Separate reading and display frames use full PDF.js viewport transforms, including rotation, crop offsets and UserUnit. Text with unsupported orientation is retained for review. Source highlights use display bounds; legacy saved exams keep their prior fallback. Indentation comparisons no longer cross unrelated page coordinate frames.
+3. **Next extraction stage: region-based layout analysis.** Detect headings, unequal/multiple columns, continuation regions, sidebars and boxes before reconstructing reading order. Use held-out layout families and exact field comparisons, rather than question counts alone.
+4. **Later: vector graphics and table geometry.** Recover candidate lines, cells and empty boundaries conservatively; a grid alone must not imply an interactive matrix or an answer key.
+5. **Later: tagged PDF and form evidence.** Treat embedded structure as optional corroborating evidence, never as an authoring requirement or automatic source of correct answers.
+6. **Conditional later work: secondary local extraction.** First measure gaps using independent reference tools. Add another browser runtime only if measured benefit, license, size and performance justify it.
+
+The other chat also recommended diagnostics: the first version is now implemented under the optional source-review tools. It shows raw text bounds, parsed coverage bounds, raw/normalized strings and links, plus a local page export. Region/table overlays depend on the later stages above. It reports what the reader returned and cannot prove that no content was lost.
+
+Foundation verification: 256 automated tests passed; all eight synthetic PDF pages were rendered and visually inspected; actual browser import found all seven synthetic questions/keys. Synthetic export/restore preserved questions, diagnostics and the completed attempt. Highlight alignment on rotated/cropped pages and cropped-exhibit rendering were inspected. The same 12 original PDFs passed browser import, answer, save/reload/resume and submit again: all 545 questions and their compared semantic fields match the prior browser baseline; 531 usable keys and 14 unsupported items remain. Exported original bytes and all 300 source pages match. Private evidence: `samples/evaluation/extraction-foundations-01/`.
+
+Parser version 4 and optional diagnostic metadata apply to new imports or an explicitly previewed/applied rebuild. Existing saved exams and edits are not automatically rebuilt. No AI, OCR, new extraction dependency, region detector or vector-cell reconstruction was added in this phase. Rich metadata increases storage/backup size; individual exports remain available for the 100 MB restore limit. **The remaining 64 originals stay paused.** Continue incremental extraction work and independent validation without changing the simple practice workflow or grading rules.
+
 ## Completed fixes and same-12 browser retest
 
 The user authorized fixing the complete-original failures before proceeding. Parser version 3 now recognizes bare question/choice banks and decorative badges, uses explicitly authored PDF ActualText instead of guessing glyph mappings, handles compound key headings/STOP boundaries, recovers compact embedded keys, matches complete question-local matrix keys, reconstructs labeled response banks and supported wrapped grids, and propagates explicitly printed case ranges. Unresolved text glyphs and ambiguous matrix structures block practice. Supplied keys stay unconfirmed; no clinical content is generated.

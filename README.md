@@ -6,7 +6,17 @@ The intended sources are nursing practice exams that the user and classmates cre
 
 The intended audience also includes people whose question-authoring workflow the project owner does not control. They must be able to keep their existing authoring tools, wording, and PDF layouts. A prescribed template, creation prompt, structured JSON export, or app-based exam builder must not become a requirement for PDF import. Those can remain optional conveniences; improving compatibility with varied existing documents is the priority. This requirement does not imply reliable automatic conversion of every PDF; ambiguous or unsupported content must remain preserved and clearly identified.
 
-## Import fixes and complete-original retest — December 4, 2026
+## Extraction foundations — December 4, 2026
+
+Implemented the first two extraction recommendations from “Improve Exam Studio without AI,” plus a developer diagnostic view. New PDF imports retain decoded raw text alongside normalized text, full transforms, direction, line-end signals, font metrics, and stable source-item links. Parser version 4 uses the complete page viewport transformation for rotation, crop offsets, and page units. Parsing coordinates and displayed source coordinates are kept separate, so rotated text can be read in order while highlights follow the original PDF. Unsupported text orientations remain visible in diagnostics and unassigned coverage.
+
+**Fix import → Show source PDF / file → Advanced import tools → Extraction diagnostics** shows extracted text boxes and parsed source-block links for the current page, with a local JSON export. It does not confirm keys or rebuild saved edits. Existing exams remain unchanged; reimport a copy to capture the new metadata. This is the PDF reader's decoded output, not the original encoded glyph stream or proof of lossless extraction.
+
+Verification: **256 automated tests pass**. An eight-page synthetic PDF covers orthogonal rotations, rotated content, crop offsets, mixed page sizes, and page units. The same 12 complete originals were uploaded again through the browser: **545 retained questions, 531 usable supplied keys, 14 unsupported items**, with no changed prompt/choice/context/type/matrix/key/rationale fields versus the previous verified browser export. All 12 passed save, reload, resume, and submit. The synthetic exam's backup restored its diagnostics, questions, and completed attempt exactly. Source highlights and exhibit cropping were visually checked. Private evidence: `samples/evaluation/extraction-foundations-01/`.
+
+Region-based layout analysis, vector table geometry, tagged PDF/form evidence, and any secondary extraction reader remain later stages. The remaining 64 original PDFs have not been retested. No AI service or new runtime dependency was added.
+
+## Earlier import fixes and complete-original retest — December 4, 2026
 
 Retested the **same 12 complete original PDFs through actual browser uploads** after fixing question/answer boundaries, bare numbering and choice labels, decorative text extraction, embedded keys, matrix reconstruction, and explicit shared-case ranges. All **545 real questions** are now retained; **531 are usable with matching supplied keys**, including 12 matrices. The remaining **14 unsupported questions** stay saved and require manual setup or exclusion. Nine exams have every question usable; three contain unsupported interactions.
 
@@ -78,13 +88,15 @@ PDFs are processed locally and are not uploaded by the app. Each browser profile
 
 Use **Export backup** to retain questions, keys, original PDFs and structured JSON, instructions, citations, source coverage, shared information, exhibit crop coordinates, saved layout profiles, the current attempt, and up to 20 recent score summaries. Layout profiles are stored in localStorage; exams use IndexedDB. **Undo last operation** restores one review snapshot in the current session and replaces any subsequent changes; it does not survive a page reload. Export a backup before extensive edits. **Restore backup** imports copies without overwriting existing exams. Keep exported backups somewhere you control. A private Sites login controls access to the app, but does not synchronize its browser storage.
 
+New PDF imports also store extraction diagnostics in backups. This can substantially increase size for documents drawn one character at a time. The 12-original verification backup, including two synthetic copies, was about 69 MB. Restore currently accepts files below 100 MB; use the individual exam export buttons when a full-library backup exceeds that limit. Earlier backups without diagnostics remain supported.
+
 ## Validation
 
 ```sh
 node --test tests/*.test.mjs
 ```
 
-241 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
+256 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, saved-layout validation, and extraction geometry/metadata. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, a two-column PDF, and rotated/cropped source pages. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 
