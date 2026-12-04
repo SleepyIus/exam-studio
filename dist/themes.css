@@ -131,7 +131,8 @@
 [data-theme="ati"] .answer-option:hover { background:#fafafa; border-color:#d6d6d6; }
 [data-theme="ati"] .answer-option.chosen { background:#fff5e9; border-color:#cc873c; }
 [data-theme="ati"] .answer-option:focus-within { outline:2px solid #974705; outline-offset:2px; }
-[data-theme="ati"] .answer-option .answer-letter,[data-theme="ati"] .choice-check { display:none; }
+[data-theme="ati"] .choice-check { display:none; }
+[data-theme="ati"] .answer-option .answer-letter { display:inline-flex; min-width:20px; height:auto; padding:0; border:0; border-radius:0; background:transparent; color:var(--ink); font-size:1rem; font-weight:600; }
 [data-theme="ati"] .answer-option input { position:static; opacity:1; flex:0 0 18px; width:18px; height:18px; margin:3px 0 0; accent-color:#a64e09; }
 [data-theme="ati"] .question-tools { margin-top:22px; }
 [data-theme="ati"] .question-tools .text-button { color:#666; font-size:.875rem; }

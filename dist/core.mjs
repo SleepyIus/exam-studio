@@ -1,3 +1,4 @@
+import {validateAttemptOrder} from './shuffle.mjs';
 import {validMatrix,validMatrixResponse,completeMatrix,matrixIssues,matrixMatches} from './matrix.mjs';
 import {cropValid,validateRules,validateProfiles} from './review.mjs';
 export const TYPES = {single:'Multiple choice',multiple:'Select all that apply',selectN:'Select a number',numeric:'Numeric answer',matrix:'Matrix / grid',unsupported:'Needs manual setup'};
@@ -52,6 +53,7 @@ export function validateBackup(data) {
       if(typeof q.id!=='string'||!Object.hasOwn(TYPES,q.type)||typeof q.prompt!=='string'||typeof q.rationale!=='string'||typeof q.context!=='string'||!Array.isArray(q.options)||q.options.length>26||!Array.isArray(q.answer)||!Array.isArray(q.pages)||!Array.isArray(q.issues)) throw Error('A question in this backup is invalid.');
       if(q.options.some(o=>typeof o.label!=='string'||typeof o.text!=='string')||q.answer.some(a=>typeof a!=='string')||q.issues.some(a=>typeof a!=='string')||q.pages.some(p=>!Number.isInteger(p)||p<1)) throw Error('Invalid question data in backup.');
       if(!['string','number'].includes(typeof q.numericAnswer)||typeof q.keyConfirmed!=='boolean'||typeof q.reviewed!=='boolean'||!(q.tolerance===null||Number.isFinite(q.tolerance))||!(q.selectCount===null||Number.isInteger(q.selectCount))) throw Error('Invalid answer settings in backup.');
+      for(const field of ['keepOptionOrder','matrixRowsIndependent'])if(q[field]!==undefined&&typeof q[field]!=='boolean')throw Error('Invalid question shuffle setting in backup.');
       if((q.type==='matrix'||q.matrix!==undefined)&&!validMatrix(q.matrix))throw Error('Invalid matrix settings in backup.');
       if(q.contextIds!==undefined&&(!Array.isArray(q.contextIds)||q.contextIds.some(id=>typeof id!=='string'||!e.contexts?.some(c=>c.id===id))))throw Error('Invalid shared information reference.');
       if(q.exhibits!==undefined&&(!Array.isArray(q.exhibits)||q.exhibits.length>20||q.exhibits.some(x=>!Number.isInteger(x.page)||x.page<1||x.page>250||typeof x.title!=='string'||!cropValid(x.rect))))throw Error('Invalid exhibit crop in backup.');
@@ -70,6 +72,7 @@ export function validateBackup(data) {
     const ids=new Set(e.questions.map(q=>q.id)), a=e.attempt;
     if(a!=null) {
       if(!a.answers||typeof a.answers!=='object'||Array.isArray(a.answers)||!Array.isArray(a.flags)||a.flags.some(id=>!ids.has(id))||!Number.isInteger(a.position)||a.position<0||a.position>=e.questions.length||!Number.isFinite(a.startedAt)||(a.finishedAt!==undefined&&!Number.isFinite(a.finishedAt))) throw Error('Invalid saved attempt in backup.');
+      validateAttemptOrder(e,a);
       for(const [id,value] of Object.entries(a.answers)) {
         const q=e.questions.find(q=>q.id===id);
         if(!q||(q.type==='matrix'?!validMatrixResponse(q.matrix,value):q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');

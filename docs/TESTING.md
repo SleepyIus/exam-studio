@@ -131,3 +131,20 @@ This evidence verifies bounded synthetic workflows, not clinical answers or univ
 Appearance-only change following the user's orange-color clarification. `node --test tests/*.test.mjs`: **102 passed, 0 failed**; theme JavaScript syntax and diff whitespace checks passed. No redundant CSS implementation tests were added.
 
 Browser QA on localhost used the existing nonclinical structured sample. The orange header and Continue button, gray toolbar, white body, highlighted selected response, and library/review styling rendered correctly. Single-choice, SATA, matrix selections, and question navigation worked. Switching Native → ATI preserved the selected answer; the ATI preference survived reload. The library and matrix assessment both measured 375px document width and 375px scroll width under a temporary narrow-viewport check. The viewport was reset and the temporary preview closed. No console errors were captured. Primary button text uses dark gray on orange to keep readable contrast; this is an inspired theme, not a verified pixel match to the user's unspecified ATI version.
+
+
+## Shuffle feature verification — December 3, 2026
+
+`node --test tests/*.test.mjs`: **147 passed, 0 failed** (102 existing + 45 new checks in `tests/shuffle.test.mjs`). New checks enumerate all 24 four-choice permutations separately for single, multiple, and select-N questions, compare scoring using original identities, and assert source questions are unchanged. They also cover matrix single/multiple modes, fixed columns, exact matching, ungraded choices, conservative exception rules across question/shared/exam text, manual order locks, independent-row opt-in, 26 labels, retakes, legacy backups, complete saved-order validation, and independence reset on bulk/shared-context edits.
+
+Browser QA used `fixtures/shuffle-workflow.exam.json`, a nine-question nonclinical fixture, at an isolated localhost origin. Four choice questions and two explicitly approved matrices shuffled; an all-of-the-above question, a manually locked question, and numeric entry kept source order. Verified:
+
+- Setup toggles initially unchecked, scope counts updating, cancel preserving the prior view/results, and resume bypassing setup.
+- Single-choice, SATA, select-N (including rejection of a third selection), numeric, and both matrix interaction modes; fixed matrix columns and identity-based keys.
+- Native/ATI switching without answer/order changes; ATI letters visible after correcting its previous hidden-letter styling.
+- Saved matrix order and all selected responses after exit, reload, and resume. Source-order retake with both settings off.
+- Submission result of **8/8 graded and 1 ungraded**. Results mapped displayed B to original C for a selected SATA answer; source rationale text stayed unchanged with its source-label map.
+- A real browser **Export exam** download and **Restore backup** into a separate copy, retaining 8/8 results and choice/row maps. The exported file passed the production backup validator; parsed original JSON, all prompts/choice text, matrix rows/columns, supplied keys, and rationales matched the synthetic source. The authoring importer reserializes JSON formatting, so source equivalence is semantic, not byte-for-byte formatting identity.
+- Editing matrix text clears the explicit independence checkbox. At a 375px viewport request, the available content width and scroll width were both 360px; setup remained scrollable with reachable actions and no horizontal overflow. No browser console errors were observed.
+
+No private real-exam corpus was re-evaluated for this presentation feature. Wording rules cannot identify every semantic dependency, and automatic bow-tie recognition/support remains outside scope.

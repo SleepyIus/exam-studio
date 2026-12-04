@@ -25,7 +25,7 @@ export function textCorrections(exam,find,replacement,fields=['options']){
 }
 export function applyTextCorrections(exam,changes){
  for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(!q)throw Error('A question changed. Preview corrections again.');const before=c.field==='options'?q.options[c.index]?.text:q[c.field];if(before!==c.before)throw Error('The text changed. Preview corrections again.');}
- for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(c.field==='options')q.options[c.index].text=c.after;else q[c.field]=c.after;q.reviewed=false;q.keyConfirmed=false;}
+ for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(c.field==='options')q.options[c.index].text=c.after;else q[c.field]=c.after;q.reviewed=false;q.keyConfirmed=false;q.matrixRowsIndependent=false;}
  if(changes.length)exam.attempt=null;
 }
 export function reviewSnapshot(exam){return structuredClone(Object.fromEntries(['questions','warnings','unassigned','coverage','coverageCounts','importSettings','contexts','attempt','parserVersion','pageCount','coverageReviewed'].map(k=>[k,exam[k]])));}
@@ -36,7 +36,7 @@ export function contextsFor(exam,q){return (exam.contexts||[]).filter(c=>(q.cont
 export function linkContext(exam,context,questionIds){
  if(!questionIds.length||questionIds.some(id=>!exam.questions.some(q=>q.id===id)))throw Error('Select existing questions for the shared information.');
  exam.contexts??=[];const existing=exam.contexts.find(c=>c.id===context.id);if(existing)Object.assign(existing,context);else exam.contexts.push(context);
- for(const q of exam.questions)if(questionIds.includes(q.id)||(q.contextIds||[]).includes(context.id)){q.contextIds=[...new Set([...(q.contextIds||[]),context.id])];q.reviewed=false;q.keyConfirmed=false;}
+ for(const q of exam.questions)if(questionIds.includes(q.id)||(q.contextIds||[]).includes(context.id)){q.contextIds=[...new Set([...(q.contextIds||[]),context.id])];q.reviewed=false;q.keyConfirmed=false;q.matrixRowsIndependent=false;}
  exam.attempt=null;
 }
 export function coverageFor(exam){

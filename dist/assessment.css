@@ -44,3 +44,16 @@
 #creation-prompt { font-family:ui-monospace,SFMono-Regular,monospace; font-size:.875rem; margin-top:8px; }
 @media(max-width:1000px){.structured-callout { flex-direction:column; align-items:stretch; }.structured-callout .tool-actions { flex-direction:row; }}
 @media(max-width:520px){.structured-callout { padding:18px; }.structured-callout .tool-actions { flex-direction:column; }}
+
+/* Attempt setup and source-order review controls, shared by both themes. */
+.order-controls { border-block:1px solid var(--line); padding:16px 0; margin:20px 0; }
+.order-controls h3 { font-size:1rem; margin:0 0 12px; }
+.order-controls .inline-check,.shuffle-settings .inline-check { display:flex; align-items:flex-start; gap:10px; font-size:1rem; line-height:1.5; }
+.order-controls input[type="checkbox"],.shuffle-settings input[type="checkbox"] { flex:0 0 auto; width:19px; height:19px; margin:3px 0 0; }
+.shuffle-settings { border-block:1px solid var(--line); padding:18px 0 4px; margin:18px 0; }
+.shuffle-settings .helper { margin:8px 0 20px 29px; }
+.shuffle-summary { background:var(--mint); color:var(--ink); border:1px solid var(--line); padding:14px; font-size:1rem; line-height:1.6; }
+.shuffle-exceptions { margin:16px 0; }
+.shuffle-exceptions summary { cursor:pointer; font-size:.875rem; font-weight:600; }
+.shuffle-exceptions ul { max-height:25vh; overflow:auto; padding-left:22px; line-height:1.6; font-size:.875rem; }
+.source-label-map { overflow-wrap:anywhere; }

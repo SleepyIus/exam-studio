@@ -201,3 +201,14 @@ Validation: all 102 existing checks passed; browser checks covered library/revie
 The user authorized creating the repository in their signed-in GitHub account. Created `SleepyIus/exam-studio` with private visibility and uploaded the existing `main` branch and commit history. The initial GitHub head matched local commit `a28c302c88fc558d7b4351ed2d68d13be68f1bcf`. Configured the local `github` remote for future pushes; synchronization is explicit, not automatic.
 
 Only tracked project files are included. The checked history contains no real files from `samples/` (only `.gitkeep`), `work/`, or `.env` files. Existing Sites hosting and its private audience remain unchanged, and GitHub Pages is not enabled. Browser-local libraries and attempts still require the app's export/restore workflow. No application behavior changed in this repository setup.
+
+
+## Optional choice and matrix-row shuffling — December 3, 2026
+
+Implemented the discussed first version after the user's “Lets proceed.” New-attempt setup has separate choice and matrix-row toggles, initially off, with eligible counts and fixed-order reasons. Resume bypasses setup; cancelling a retake preserves prior results. Question/case-stage order and matrix columns are fixed.
+
+The new `shuffle.mjs` applies Fisher–Yates to eligible presentation lists without mutating questions or keys. Original choice labels and matrix row/column IDs remain response/scoring identities. Attempts store versioned settings and full permutations for eligible questions. Display letters are reassigned A–Z; results include source labels and a source-to-attempt map beside unchanged rationales. ATI choice letters are now visible so its controls and results use consistent labels.
+
+Conservative wording rules, recognized scales/ranges, attached exhibits, and a manual per-question order lock exclude choices from shuffling. Matrix rows require explicit independence confirmation during review and pass additional sequence checks. Content/shared-information edits clear independence. Rules cannot certify semantic independence; per-question review remains necessary. No new clinical answers, AI calls, advanced interactions, or automatic source interpretation were introduced.
+
+Validation: 147 automated tests pass, including 45 new shuffle checks; all 24 permutations for each supported choice family preserve scores, both matrix modes retain keys/columns, legacy attempts remain compatible, and malformed saved orders are rejected. Browser verification covered both themes, setup/cancel/defaults, dependency and manual exceptions, selection limits, shuffled matrix modes, reload/resume, 8/8 plus one ungraded result, original-label mapping, actual export/restore, source-content preservation, source-order retakes, independence reset after edits, and narrow layout. See `docs/TESTING.md`. Existing private Sites hosting and the private GitHub repository remain the release destinations.

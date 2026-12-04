@@ -24,6 +24,7 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
 - Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses the orange direction clarified by the user: an orange assessment header and Continue button, white question area, neutral gray controls, compact question navigation, and orange accents throughout the library and review screens.
+- Choose optional answer-choice and matrix-row shuffling before a new attempt. Review order exceptions and confirm independent matrix rows; saved attempts retain their exact display order.
 - Try the built-in synthetic sample to explore the complete workflow.
 
 Every question requires review before practice; PDF imports also require source-coverage review. Structured files offer an explicit whole-exam confirmation after checking all questions and supplied keys. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice and matrix scoring use exact matching, one point per question; every matrix row must match, with incomplete rows counted as unanswered. A partial matrix key must be completed or cleared before confirmation. Numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
@@ -60,7 +61,7 @@ Use **Export backup** to retain questions, keys, original PDFs and structured JS
 node --test tests/*.test.mjs
 ```
 
-102 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
+147 checks cover structural parsing, exact text and key associations, ambiguous or missing data, scoring, backup integrity, source coverage, literal corrections/undo, section-scoped keys, shared information, crop bounds, and saved-layout validation. Browser checks cover PDF import/rendering, all five interaction families, selection limits, save/reload/resume, submission, ungraded results, export/restore, and a two-column PDF. See `docs/TESTING.md` for evidence and remaining limits.
 
 ## Project structure
 
@@ -133,3 +134,16 @@ Clear PDF matrix extraction retains the original source text and coverage, requi
 The user clarified that the familiar ATI appearance uses orange. The ATI theme now follows that preference throughout the app: orange assessment header and main actions, neutral gray utility bars, white question panels, flat borders, simple radio/checkbox controls, subtle orange response highlights, and horizontal library navigation. Native retains its original green styling. The exact ATI product/version was not established, so this is an orange ATI-inspired theme, not a claim of an exact screen reproduction.
 
 ATI styles are consolidated in `dist/themes.css`; shared matrix/review styles remain in `dist/assessment.css`. The old competing blue and red rules were removed. Theme changes preserve questions, responses, grading, and the browser's saved appearance preference. No official ATI logos or exam content were added.
+
+
+## Optional practice shuffling — December 3, 2026
+
+**Start practice**, **Start exam**, and **Practice again** open a setup dialog with **Shuffle answer choices** and **Shuffle matrix rows**, both initially off. It shows eligible counts, the resulting scope, and reasons questions must keep their order. Cancelling preserves the existing attempt/results. **Resume exam** keeps the saved order without opening setup again.
+
+Single-choice, SATA, and select-N questions can shuffle while their original choice labels remain the scoring identities. Display letters run A–Z in shuffled order. Results show both attempt and source labels; supplied rationales remain unchanged with a label map alongside them. ATI and Native both display choice letters. The source question/choice arrays, keys, selection limits, question order, and case-stage links remain unchanged. Missing or unconfirmed keys remain ungraded.
+
+Rules keep detected positional/letter references (such as “All of the above” and “Both A and C”), recognized scales/ranges, and questions with attached exhibits in source order. These conservative checks are not proof that every other question is independent. During review, use **Keep original choice order for this question** for additional dependencies, including references from other questions or source images.
+
+Matrix columns never shuffle. To make rows eligible, check **These rows are independent and may be shuffled** during question review, then confirm the question/key. Leave it unchecked for sequences, grouped rows, or dependencies. Detected sequence wording still prevents shuffling. Content edits clear this independence confirmation; ordinary review confirmation does not imply independence.
+
+Each new attempt stores its settings and exact choice/row permutations. Navigation, theme changes, reload/resume, results, and backup/restore use those saved permutations. Old attempts/backups retain original order. Invalid or incomplete saved permutations are rejected. A retake generates another random order when enabled; repeating a previous order by chance is possible. No AI calls, matrix-column shuffling, question-order shuffling, or new bow-tie interaction is included.
