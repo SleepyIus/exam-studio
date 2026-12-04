@@ -18,3 +18,4 @@ Read `README.md` and `docs/PLAN.md` before continuing implementation.
 - Update the plan and README as decisions or implementation status change.
 
 - Keep README.md and public documentation concise. Store detailed local development history in ignored `private-notes/`; do not publish those notes. Older public documentation remains in Git history by user choice.
+- The user authorized GitHub Pages publication. Publish only `dist/` using `.github/workflows/pages.yml` so the main Pages address opens the app. Keep real exams, private notes, and audit artifacts excluded. This does not authorize deployment to the separate private Sites app.

@@ -28,4 +28,6 @@ Physical iPad/touch validation and new held-out PDF layout families remain usefu
 
 Keep the public README and documentation focused on usage and technical behavior. Detailed local development records belong in ignored `private-notes/`; real exams belong in ignored `samples/` and temporary audit artifacts in ignored `work/`.
 
-The GitHub source repository is public. GitHub uploads do not deploy the existing private Sites app. Preserve `.openai/hosting.json` and do not change the Sites audience or deploy there without further direction.
+The GitHub source repository is public. GitHub Pages serves the app directly at https://sleepyius.github.io/exam-studio/. The Pages workflow tests each push to `main`, then publishes only `dist/`; keep its publishing source set to GitHub Actions. Do not deploy the repository root or its README as the website.
+
+GitHub Pages publication does not deploy the existing private Sites app. Preserve `.openai/hosting.json` and do not change the Sites audience or deploy there without further direction.

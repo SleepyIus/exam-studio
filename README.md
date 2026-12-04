@@ -2,6 +2,8 @@
 
 A browser-based tool that turns practice PDFs into interactive exams. Import a document, choose your settings, and practice with answers hidden until submission.
 
+**[Open Exam Studio](https://sleepyius.github.io/exam-studio/)**
+
 <img src="dist/logo.svg" alt="Exam Studio practice-page logo" width="72">
 
 ## Features
@@ -42,3 +44,5 @@ node --test tests/*.test.mjs
 ```
 
 See [project scope](docs/PLAN.md), [verification guidance](docs/TESTING.md), and [study tools](docs/STUDY-FEATURES.md). Automated tests use synthetic fixtures. Personal exams, backups, and local development notes are excluded from source publication.
+
+GitHub Pages publishes only `dist/` through `.github/workflows/pages.yml` after the tests pass on `main`. Set the repository's Pages publishing source to **GitHub Actions**. The README and development files are not part of the deployed app.
