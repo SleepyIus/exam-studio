@@ -24,71 +24,9 @@
 .matrix-grid td:focus-within { background:#e5eff7; }
 .matrix-scroll:focus-visible { outline:2px solid var(--green); outline-offset:3px; }
 
-/* Assessment-taking layout, based on ATI's public student guide. */
-[data-theme="ati"] .app-shell[data-view="exam"] { background:#fff; min-height:100vh; }
-[data-theme="ati"] .app-shell[data-view="exam"] .topbar { min-height:46px; height:auto; padding:8px 28px; border:0; background:#f7f8f9; }
-[data-theme="ati"] .app-shell[data-view="exam"] .breadcrumb { font-size:.8rem; }
-[data-theme="ati"] .app-shell[data-view="exam"] .local-badge { display:none; }
-[data-theme="ati"] .app-shell[data-view="exam"] .theme-picker select { padding-block:5px; }
-[data-theme="ati"] .session-main { max-width:none; padding:0 28px 12px; }
-[data-theme="ati"] .session-main .ati-only { display:flex; }
-[data-theme="ati"] .session-main .native-only { display:none; }
-[data-theme="ati"] .session-heading { position:relative; border:0; border-top:5px solid #e24f4a; border-radius:0; background:#fff; color:#363b40; padding:22px 18px 28px; margin:0; gap:24px; }
-[data-theme="ati"] .session-heading::after { content:""; position:absolute; left:0; right:0; bottom:0; height:6px; background:repeating-linear-gradient(125deg,#fff 0 4px,#c7e3ed 4px 5px,#fff 5px 8px); }
-[data-theme="ati"] .assessment-brand { align-items:center; gap:8px; color:#555; }
-[data-theme="ati"] .assessment-brand > .icon { color:#d74d47; width:36px; height:36px; }
-[data-theme="ati"] .assessment-brand > span { font-size:1.6rem; line-height:1; font-weight:400; letter-spacing:-1px; }
-[data-theme="ati"] .assessment-brand > span > span { display:block; letter-spacing:3px; font-size:.65rem; margin-top:5px; }
-[data-theme="ati"] .session-title { flex:1; }
-[data-theme="ati"] .session-heading .eyebrow { display:none; }
-[data-theme="ati"] .session-heading h1 { font-size:1rem; font-weight:600; line-height:1.4; }
-[data-theme="ati"] .session-heading .btn { border:0; text-transform:uppercase; font-size:.75rem; color:#555; }
-[data-theme="ati"] .session-layout { display:block; }
-[data-theme="ati"] .session-layout > .navigator { display:none; }
-[data-theme="ati"] .exam-sheet { border:0; border-radius:0; min-height:calc(100vh - 210px); display:flex; flex-direction:column; overflow:visible; }
-[data-theme="ati"] .exam-progress { background:#fff; font-size:.9rem; padding:22px 18px 12px; color:#393e43; align-items:flex-start; }
-[data-theme="ati"] .assessment-tools { align-items:center; justify-content:flex-end; gap:20px; font-weight:400; }
-[data-theme="ati"] .assessment-tools .btn { border:1px solid #ccc; border-radius:0; color:#555; background:#fff; text-transform:uppercase; font-size:.8rem; }
-[data-theme="ati"] .assessment-tools .btn[aria-pressed="true"] { border-color:#a66e00; color:#795000; background:#fff8df; }
-[data-theme="ati"] .untimed { font-size:.8rem; color:#555; }
-[data-theme="ati"] .assessment-navigation { position:relative; }
-[data-theme="ati"] .assessment-navigation > summary { font-size:.8rem; cursor:pointer; padding:9px 12px; border:1px solid #ccc; text-transform:uppercase; }
-[data-theme="ati"] .assessment-jump { position:absolute; z-index:5; right:0; width:290px; max-height:65vh; overflow:auto; padding:18px; background:#fff; border:1px solid #bbb; box-shadow:0 5px 20px #0002; }
-[data-theme="ati"] .assessment-jump .question-grid { margin-top:16px; }
-[data-theme="ati"] .question-body { padding:40px 18px 30px; flex:1; min-height:300px; }
-[data-theme="ati"] .question-body h2 { font-family:Arial,Helvetica,sans-serif; font-size:1rem; line-height:1.65; font-weight:600; margin-bottom:0; }
-[data-theme="ati"] .assessment-divider { height:6px; margin:32px 0 24px; background:radial-gradient(circle,#a1cbd8 1.5px,transparent 2px) 0 50%/16px 6px repeat-x; }
-[data-theme="ati"] .answer-instruction { color:#555; font-size:.9rem; margin-bottom:18px; }
-[data-theme="ati"] .answer-options { max-width:none; }
-[data-theme="ati"] .answer-option { padding:10px 8px 10px 0; margin:0; border:0; border-radius:0; font-size:1rem; gap:12px; background:transparent; }
-[data-theme="ati"] .answer-option:hover { border:0; background:#f7f9fa; }
-[data-theme="ati"] .answer-option.chosen { border:0; background:transparent; }
-[data-theme="ati"] .answer-option .answer-letter { display:none; }
-[data-theme="ati"] .answer-option input { width:18px; height:18px; margin-top:3px; accent-color:#596c76; }
-[data-theme="ati"] .question-tools { margin-top:24px; }
-[data-theme="ati"] .question-tools .text-button { color:#62676b; font-size:.85rem; }
-[data-theme="ati"] .exam-footer { background:#fff; border:0; padding:20px 18px; gap:18px; }
-[data-theme="ati"] .exam-footer .btn { border:1px solid #c5c5c5; border-radius:0; background:linear-gradient(#f0f0f0,#d8d8d8); color:#414141; text-transform:uppercase; font-size:.8rem; padding:12px 22px; }
-[data-theme="ati"] .exam-footer .btn:hover:not(:disabled) { background:#cfd5d8; }
-[data-theme="ati"] .exam-footer > span { font-size:.8rem; color:#656b6f; }
-[data-theme="ati"] .assessment-note { justify-content:center; color:#6c7175; font-size:.75rem; margin:18px 0 0; }
+/* Shared controls keep their Native layout; ATI overrides live in themes.css. */
 @media(max-width:1000px){.guided-review { flex-wrap:wrap; }.guided-review > div { flex-basis:100%; }.guided-review select { flex-basis:50%; }}
-@media(max-width:700px){
- [data-theme="ati"] .session-main { padding:0 10px 12px; }
- [data-theme="ati"] .session-heading { padding:18px 8px 24px; gap:12px; flex-wrap:wrap; }
- [data-theme="ati"] .assessment-brand { display:none!important; }
- [data-theme="ati"] .session-heading h1 { font-size:.95rem; }
- [data-theme="ati"] .session-heading .btn { padding:8px; }
- [data-theme="ati"] .exam-progress { padding:18px 8px; gap:14px; flex-wrap:wrap; }
- [data-theme="ati"] .assessment-tools { gap:10px; flex-wrap:wrap; }
- [data-theme="ati"] .question-body { padding:25px 8px; }
- [data-theme="ati"] .exam-footer { padding:16px 8px; flex-wrap:wrap; }
- [data-theme="ati"] .exam-footer > span { display:none; }
- [data-theme="ati"] .assessment-navigation { position:static; }
- [data-theme="ati"] .assessment-jump { right:18px; }
- .guided-review { padding:14px; }.guided-review select { flex-basis:100%; }
- .matrix-edit-line { gap:6px; }.matrix-edit-line .btn { padding:8px; }
-}
+@media(max-width:700px){.guided-review { padding:14px; }.guided-review select { flex-basis:100%; }.matrix-edit-line { gap:6px; }.matrix-edit-line .btn { padding:8px; }}
 
 .structured-callout { display:flex; gap:24px; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); padding:24px; border-radius:var(--radius); margin:24px 0; }
 .structured-callout h2 { font-size:1.2rem; margin:0 0 8px; }

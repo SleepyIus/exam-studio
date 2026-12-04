@@ -1,7 +1,7 @@
 // Apply the saved appearance before styles paint. Theme changes never rebuild the app.
 (() => {
   const key = 'exam-studio-theme';
-  const colors = {native: '#123c36', ati: '#164f78'};
+  const colors = {native: '#123c36', ati: '#ed8b23'};
   function apply(value) {
     const theme = Object.hasOwn(colors, value) ? value : 'native';
     document.documentElement.dataset.theme = theme;

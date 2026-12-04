@@ -17,7 +17,7 @@ Implementation resumed at the user's request on December 3, 2026. Prototype 02, 
 - Inspect every extracted text block in source coverage, including excluded lines, answer material, and unassigned content. Confirm coverage before practice.
 - Preview literal text corrections across selected fields and restore the previous draft. Save validated page/heading/column settings as reusable local layouts.
 - Link shared case information explicitly to a selected range of questions; keep later updates out of earlier questions.
-- Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses an assessment-taking layout with a red top rule, white question area, simple answer controls, compact question navigation, and gray Continue buttons.
+- Switch between **Native** and **ATI** using the **Theme** menu at the top of any screen. Native keeps the original green design; ATI uses the orange direction clarified by the user: an orange assessment header and Continue button, white question area, neutral gray controls, compact question navigation, and orange accents throughout the library and review screens.
 - Try the built-in synthetic sample to explore the complete workflow.
 
 Every question requires review before practice; PDF imports also require source-coverage review. Structured files offer an explicit whole-exam confirmation after checking all questions and supplied keys. Keys must be explicitly confirmed; absent or unconfirmed keys remain ungraded. The app never creates clinical answers or rationales. Choice and matrix scoring use exact matching, one point per question; every matrix row must match, with incomplete rows counted as unanswered. A partial matrix key must be completed or cleared before confirmation. Numeric scoring supports an editable absolute tolerance, defaulting to zero. This is not official ATI scoring.
@@ -120,3 +120,10 @@ The structured contract preserves question types, prompts, choices, supplied key
 **Try an exam file** demonstrates all five interaction families with seven nonclinical questions, including both matrix modes and one unkeyed question. `dist/exam-file.schema.json` and `dist/creation-prompt.txt` document the contract. Structured import reduces layout guessing; it does not verify clinical correctness or guarantee that an external AI follows the requested format.
 
 Clear PDF matrix extraction retains the original source text and coverage, requires visual review of every reconstructed cell, and never treats a printed selection mark as a confirmed key. This update was checked with synthetic PDFs and browser sessions. It does not add OCR, ordering, drop-down, bow-tie, or universal automatic interpretation, and it does not claim a new success rate across the private real-exam collection.
+
+
+## Orange ATI theme refinement — December 3, 2026
+
+The user clarified that the familiar ATI appearance uses orange. The ATI theme now follows that preference throughout the app: orange assessment header and main actions, neutral gray utility bars, white question panels, flat borders, simple radio/checkbox controls, subtle orange response highlights, and horizontal library navigation. Native retains its original green styling. The exact ATI product/version was not established, so this is an orange ATI-inspired theme, not a claim of an exact screen reproduction.
+
+ATI styles are consolidated in `dist/themes.css`; shared matrix/review styles remain in `dist/assessment.css`. The old competing blue and red rules were removed. Theme changes preserve questions, responses, grading, and the browser's saved appearance preference. No official ATI logos or exam content were added.

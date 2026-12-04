@@ -124,3 +124,10 @@ Browser QA used localhost and synthetic content only:
 - The new creation guide and library fit a narrow viewport (375px document width and scroll width); the temporary viewport was reset. No browser console errors were captured. A development screenshot is kept in ignored `work/structured-import/`.
 
 This evidence verifies bounded synthetic workflows, not clinical answers or universal layout recognition. No new 94-file real-corpus success rate is claimed. Existing matrices with uncertain geometry, unsupported advanced formats, and scans still need manual handling or a future feature.
+
+
+## Orange ATI theme correction — December 3, 2026
+
+Appearance-only change following the user's orange-color clarification. `node --test tests/*.test.mjs`: **102 passed, 0 failed**; theme JavaScript syntax and diff whitespace checks passed. No redundant CSS implementation tests were added.
+
+Browser QA on localhost used the existing nonclinical structured sample. The orange header and Continue button, gray toolbar, white body, highlighted selected response, and library/review styling rendered correctly. Single-choice, SATA, matrix selections, and question navigation worked. Switching Native → ATI preserved the selected answer; the ATI preference survived reload. The library and matrix assessment both measured 375px document width and 375px scroll width under a temporary narrow-viewport check. The viewport was reset and the temporary preview closed. No console errors were captured. Primary button text uses dark gray on orange to keep readable contrast; this is an inspired theme, not a verified pixel match to the user's unspecified ATI version.

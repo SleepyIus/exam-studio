@@ -186,3 +186,12 @@ The user authorized structured exam-file import, a reusable creation prompt, and
 - Verification: 102 automated checks, actual PDF.js extraction and browser import of a two-page synthetic fixture, all interaction families, explicit confirmation gates, 6/6 scoring plus one ungraded question, shared-stage isolation, exhibit rendering, save/resume, source validation errors, and narrow-layout checks. See TESTING.md for exact coverage and limits.
 
 The requested update is complete and prepared for publication to the existing owner-private Site. Further interaction work (ordering, drop-down, bow-tie), OCR, automatic case reconstruction, and additional real-corpus fidelity audits remain separate future tasks.
+
+
+## Orange ATI appearance correction — December 3, 2026
+
+The user reported that the ATI theme still did not match the color or feel of ATI, then clarified that orange is the familiar color. This supersedes the earlier blue/gray and red-strip design choices. The exact ATI product/version remains unspecified; the user's orange preference takes precedence over the blue/white public-guide examples.
+
+Implemented an orange header and main actions, neutral utility bars, white question area, flat controls, orange selected-answer treatment, and matching library/import/results/modal styling. ATI library navigation is horizontal; Native retains its established layout. Consolidated ATI rules into themes.css to remove conflicting overrides. No scoring, parser, storage, or interaction behavior changed. Public references reviewed for layout context: ATI's older Student Help assessment example and the TEAS institution quickstart guide; neither is claimed to establish the user's exact screen.
+
+Validation: all 102 existing checks passed; browser checks covered library/review, single-choice/SATA/matrix controls, navigation, Native/ATI answer preservation, persisted ATI preference, and a 375px content viewport without horizontal overflow. A screenshot of the orange assessment is retained under ignored work/ati-theme/.
