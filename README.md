@@ -11,7 +11,7 @@ A browser-based tool that turns practice PDFs into interactive exams. Import a d
 - Import text-based PDFs or structured exam JSON using local rules, without AI services or API keys.
 - Practice multiple choice, multiple response, select-N, numeric, matrix, linked-decision, bow-tie, drop-down, ordered-response, highlight, and numeric/date entry questions.
 - Organize a question bank by course and exam block, archive materials, and build custom exams from several sources.
-- Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout with a line extending across the answer row. Progress tiles show a diagonal color split for questions that are both answered and flagged.
+- Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout with a line extending across the answer row. Answered-and-flagged progress tiles split diagonally, with flag color in the upper-right half.
 - Choose Native or ATI-inspired appearance and adjust text size and spacing.
 - Save progress locally and export or restore backups.
 - Use **Your exams**, **Question bank**, **Import exam**, and **Tools & backup** in one tab row in either theme. Saved exams open first; the tabs stay visible while scrolling. Find help under Tools & backup.
