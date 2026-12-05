@@ -1,4 +1,17 @@
-/* Library sections share the same navigation in Native and ATI. */
+/* A single workspace header and tab row in Native and ATI. */
+.app-shell.workspace-shell { display:block; }
+.workspace-shell > .main-shell { margin-left:0; width:100%; }
+.workspace-shell .workspace-header {
+  height:auto;
+  min-height:80px;
+  padding:16px 32px;
+  flex-wrap:nowrap;
+  background:var(--white,#fff);
+}
+.workspace-header .brand { display:flex; align-items:center; width:auto; margin:0; padding:0; min-height:44px; }
+.workspace-header .topbar-controls { margin-left:auto; }
+.workspace-header .theme-picker select { min-height:44px; }
+[data-theme="ati"] .workspace-header { border-bottom:3px solid var(--ati-orange); }
 .library-tabs {
   position:sticky;
   top:0;
@@ -26,10 +39,10 @@
 .library-tab:hover { background:var(--mint); color:var(--green); }
 .library-tab[aria-selected="true"] { color:var(--green); border-bottom-color:var(--green); background:var(--mint); }
 .library-tab:focus-visible { outline:3px solid var(--green); outline-offset:-5px; }
-.library-content.library-main { padding-top:28px; }
+.library-content.library-main,.library-panel > .library-main { padding-top:28px; }
 .library-panel[hidden] { display:none!important; }
 .library-panel:focus-visible { outline:2px solid var(--green); outline-offset:6px; }
-.library-content :is(button,input,select,a,[tabindex]) { scroll-margin-top:82px; }
+.library-panel :is(button,input,select,a,[tabindex]) { scroll-margin-top:82px; }
 .library-content .page-heading { margin-bottom:22px; }
 .library-content .page-heading h1 { display:flex; align-items:center; gap:12px; }
 .library-total { font-size:1rem; font-weight:600; line-height:1.4; letter-spacing:0; color:var(--green); background:var(--mint); padding:3px 10px; border-radius:7px; }
@@ -47,6 +60,8 @@
 .library-tool-card p { color:var(--muted); line-height:1.7; }
 .library-tool-card .helper { margin:18px 0 0; }
 .library-tool-card .btn,.library-empty-actions .btn,.library-content .tab { min-height:44px; }
+.library-help { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; margin-top:22px; font-size:.875rem; color:var(--muted); }
+.library-help .btn { min-height:44px; }
 [data-theme="ati"] .library-tabs { padding-inline:32px; gap:0; }
 [data-theme="ati"] .library-tab[aria-selected="true"] { border-bottom-color:var(--ati-orange); background:var(--ati-tint); }
 [data-theme="ati"] :is(.library-tool-card,.library-tool-icon,.library-total) { border-radius:2px; }
@@ -62,9 +77,12 @@
   .library-tools-grid { grid-template-columns:1fr; }
 }
 @media(max-width:700px) {
+  .workspace-shell .workspace-header { min-height:74px; padding:12px 18px; gap:12px; }
+  .workspace-header .local-badge { display:none; }
+  .workspace-header .topbar-controls { gap:0; }
   .library-tabs,[data-theme="ati"] .library-tabs { padding-inline:12px; gap:0; }
-  .library-tab { flex:1; min-width:0; padding:12px 8px; min-height:60px; }
-  .library-content.library-main { padding-top:22px; }
+  .library-tab { flex:1; min-width:0; padding:12px 6px; min-height:62px; font-size:.875rem; }
+  .library-content.library-main,.library-panel > .library-main { padding-top:22px; }
   .library-content .page-heading h1 { font-size:1.7rem; }
   .library-tool-card { padding:22px; }
   .library-tool-actions .btn { flex:1 1 150px; }

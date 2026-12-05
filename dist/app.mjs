@@ -31,7 +31,7 @@ const ready=e=>practiceSummary(e).canStart;
 let revealAnswers=false,showSource=false;
 const sessionQuestions=()=>attemptQuestions(current);
 const activeQ=()=>current?(view==='exam'?sessionQuestions():current.questions)[position]:null;
-const bank=createBankUI({fallbackWorkspace:defaultWorkspace,report:message=>{storageError=message;},exams:()=>exams,persist,modal,render,show:()=>{view='bank';render();},open:e=>{current=e;position=0;showSetup();}});
+const bank=createBankUI({fallbackWorkspace:defaultWorkspace,report:message=>{storageError=message;},exams:()=>exams,persist,modal,render,show:()=>selectLibraryTab('bank'),open:e=>{current=e;position=0;showSetup();}});
 const study=createStudyTools({question:activeQ,attempt:()=>current?.attempt,persist,toast});
 let readingQuestion=null;
 document.addEventListener('exam-theme-change',e=>{if(!e.detail.persisted)toast('Theme changed for this session. Browser storage is unavailable, so the preference could not be saved.');});
@@ -42,10 +42,14 @@ function scheduleSave(){clearTimeout(saveTimer);const exam=current;updateSaveLab
 async function flush(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;await persist();}}
 window.addEventListener('beforeunload',e=>{if(saveTimer||saving||storageError){e.preventDefault();e.returnValue='';}});
 
-function shell(content){return `<div class="app-shell" data-view="${view}"><aside class="sidebar"><button class="brand" data-action="library" aria-label="Exam Studio home"><img class="brand-mark" src="./logo.svg" alt="" width="38" height="44"><span class="brand-wordmark">Exam Studio</span></button><div class="workspace-label">YOUR WORKSPACE</div><button class="nav-item ${view==='library'&&libraryTab!=='import'?'active':''}" data-action="library">${icon('grid')} Exam library <span class="nav-count">${exams.length}</span></button><button class="nav-item ${view==='bank'?'active':''}" data-action="bank-open">${icon('book')} Question bank</button><button class="nav-item ${view==='library'&&libraryTab==='import'?'active':''}" data-action="library-tab" data-value="import">${icon('plus')} Import an exam</button><div class="sidebar-bottom"><div class="local-icon">${icon('shield')}</div><strong>Your space to practice.</strong><p>Exams stay in this browser.<br>Export a backup to keep a copy.</p><button class="text-button" data-action="help">About Exam Studio</button></div></aside><div class="main-shell"><header class="topbar"><div class="breadcrumb">My workspace <span>/</span> <strong>${view==='library'?'Exam library':view==='bank'?'Question bank':view==='setup'?'Practice setup':view==='review'?'Fix import':view==='exam'?'Practice session':'Results'}</strong></div><div class="topbar-controls"><span class="local-badge">${icon('shield')} On-device storage</span><label class="theme-picker" for="theme-select">Theme<select id="theme-select"><option value="native" ${document.documentElement.dataset.theme!=='ati'?'selected':''}>Native</option><option value="ati" ${document.documentElement.dataset.theme==='ati'?'selected':''}>ATI</option></select></label></div></header>${storageError?`<div class="banner danger">${esc(storageError)} ${button('Export backup','export-all','small')}</div>`:''}${content}</div></div>`;}
+function shell(content){
+ const workspace=view==='library'||view==='bank';
+ const identity=view==='exam'?'<div class="breadcrumb"><strong>Practice session</strong></div>':'<button class="brand" data-action="library" aria-label="Exam Studio home"><img class="brand-mark" src="./logo.svg" alt="" width="38" height="44"><span class="brand-wordmark">Exam Studio</span></button>';
+ return `<div class="app-shell workspace-shell" data-view="${view}"><div class="main-shell"><header class="topbar ${view==='exam'?'':'workspace-header'}">${identity}<div class="topbar-controls"><span class="local-badge">${icon('shield')} On-device storage</span><label class="theme-picker" for="theme-select">Theme<select id="theme-select"><option value="native" ${document.documentElement.dataset.theme!=='ati'?'selected':''}>Native</option><option value="ati" ${document.documentElement.dataset.theme==='ati'?'selected':''}>ATI</option></select></label></div></header>${workspace?libraryNavigation():''}${storageError?`<div class="banner danger">${esc(storageError)} ${button('Export backup','export-all','small')}</div>`:''}${content}</div></div>`;
+}
 function render(){
   if(view==='library')$('#app').innerHTML=shell(libraryView());
-  if(view==='bank')$('#app').innerHTML=shell(bank.view());
+  if(view==='bank')$('#app').innerHTML=shell(`<div ${libraryPanel('bank')}>${bank.view()}</div>${libraryTabs.filter(([id])=>id!=='bank').map(([id])=>`<div ${libraryPanel(id)}></div>`).join('')}`);
   if(view==='setup')$('#app').innerHTML=shell(setupView());
   if(view==='review'){$('#app').innerHTML=shell(reviewView());if(showSource)renderSource();}
   if(view==='exam')$('#app').innerHTML=shell(examView());
@@ -56,45 +60,48 @@ function render(){
   }
   const key=view==='exam'?current.id+':'+activeQ()?.id:null;study.mount(view==='exam',key!==readingQuestion);readingQuestion=key;
 }
-const libraryTabs=[['exams','Your exams'],['import','Import exam'],['tools','Tools & backup']];
+const libraryTabs=[['exams','Your exams'],['bank','Question bank'],['import','Import exam'],['tools','Tools & backup']];
 let libraryTab='exams';
+function libraryNavigation(){
+ return `<nav class="library-tabs" role="tablist" aria-label="Workspace sections">${libraryTabs.map(([id,label])=>`<button type="button" id="library-tab-${id}" class="library-tab" role="tab" aria-selected="${libraryTab===id}" aria-controls="library-panel-${id}" tabindex="${libraryTab===id?0:-1}" data-action="library-tab" data-value="${id}">${label}</button>`).join('')}</nav>`;
+}
+function libraryPanel(id){return `id="library-panel-${id}" class="library-panel" role="tabpanel" aria-labelledby="library-tab-${id}" tabindex="0" ${libraryTab!==id?'hidden':''}`;}
 function selectLibraryTab(tab,{focus=false}={}){
  if(!libraryTabs.some(([id])=>id===tab))return;
  libraryTab=tab;
- if(view!=='library'){view='library';render();}
+ const nextView=tab==='bank'?'bank':'library';
+ if(view!==nextView){view=nextView;render();}
  for(const [id]of libraryTabs){
   const active=id===tab,button=document.getElementById('library-tab-'+id);
   button.setAttribute('aria-selected',String(active));button.tabIndex=active?0:-1;
   document.getElementById('library-panel-'+id).hidden=!active;
  }
- document.querySelector('.nav-item[data-action="library"]')?.classList.toggle('active',tab!=='import');
- document.querySelector('.nav-item[data-action="library-tab"]')?.classList.toggle('active',tab==='import');
  window.scrollTo({top:0,behavior:'auto'});
  if(focus)document.getElementById('library-tab-'+tab).focus({preventScroll:true});
 }
 function libraryView(){
  const shown=exams.filter(e=>bank.visible(e)&&(filter==='all'||(filter==='ready'?ready(e):practiceSummary(e).blocked.length>0||!ready(e)))&&e.title.toLowerCase().includes(query.toLowerCase()));
- const tabs=`<div class="library-tabs" role="tablist" aria-label="Exam library sections">${libraryTabs.map(([id,label])=>`<button type="button" id="library-tab-${id}" class="library-tab" role="tab" aria-selected="${libraryTab===id}" aria-controls="library-panel-${id}" tabindex="${libraryTab===id?0:-1}" data-action="library-tab" data-value="${id}">${label}</button>`).join('')}</div>`;
- const panel=id=>`id="library-panel-${id}" class="library-panel" role="tabpanel" aria-labelledby="library-tab-${id}" tabindex="0" ${libraryTab!==id?'hidden':''}`;
- return `${tabs}<main class="library-main library-content">
-  <section ${panel('exams')}>
+ return `<main class="library-main library-content">
+  <section ${libraryPanel('exams')}>
    <div class="page-heading"><div><h1>Your exams <span class="library-total">${exams.length}</span></h1><p>Choose an exam to start or pick up where you left off.</p></div>${button(icon('plus')+' Import exam','library-tab','primary','data-value="import"')}</div>
    <section class="library-section" aria-label="Saved exams">${bank.selectors()}
     <div class="library-toolbar"><div class="tabs" aria-label="Filter exams">${[['all','All exams'],['ready','Ready to practice'],['draft','Needs fixes']].map(([v,l])=>`<button class="tab ${filter===v?'selected':''}" data-action="filter" data-value="${v}" aria-pressed="${filter===v}">${l}</button>`).join('')}</div><label class="search">${icon('search')}<input id="search" type="search" value="${esc(query)}" placeholder="Find an exam" aria-label="Find an exam"></label></div>
     <div class="exam-grid">${shown.map(examCard).join('')||`<div class="empty-state"><div class="empty-icon">${icon('book')}</div><h2>${exams.length?'No matching exams':'Your practice starts here.'}</h2><p>${exams.length?'Try another filter, course, or exam block.':'Import your first exam, try a sample, or restore a backup from another device.'}</p>${!exams.length?`<div class="library-empty-actions">${button('Import an exam','library-tab','primary','data-value="import"')}${button('Try a sample','demo','secondary')}${button('Restore backup','restore','quiet')}</div>`:''}</div>`}</div>
    </section>
   </section>
-  <section ${panel('import')}>
+  <div ${libraryPanel('bank')}></div>
+  <section ${libraryPanel('import')}>
    <div class="page-heading"><div><h1>Import exam</h1><p>Bring your practice questions. Keep the answers hidden until you finish.</p></div></div>
    <section class="import-hero" id="drop-zone"><div class="hero-copy"><span class="pill">FROM PAPER TO PRACTICE</span><h2>Give your PDF<br>a fresh start.</h2><p>Import your exam. Keep the answers hidden.<br>Start when you’re ready.</p><div class="hero-actions">${button(icon('upload')+' Choose a file','import','primary')}${button('Try a sample','demo','quiet')}${button('Try a matrix','matrix-demo','quiet')}</div><span class="drop-hint">Drop a PDF (20 MB) or exam JSON (5 MB) here</span></div><div class="paper-art" aria-hidden="true"><div class="back-paper"></div><div class="front-paper"><div class="paper-top"><span>Practice session</span><span>01 / 06</span></div><div class="paper-line long"></div><div class="paper-line medium"></div><div class="paper-answer"><i></i><b></b></div><div class="paper-answer selected"><i>✓</i><b></b><em>Selected</em></div><div class="paper-answer"><i></i><b></b></div><div class="paper-footer"><span>Take it one question at a time.</span></div></div><div class="floating-check">${icon('check')}</div></div></section>
    <p class="library-import-note">New exams go into your selected course and exam block. ${button('Choose course / block','library-course','text-button')}</p>
   </section>
-  <section ${panel('tools')}>
+  <section ${libraryPanel('tools')}>
    <div class="page-heading"><div><h1>Tools & backup</h1><p>Move your progress between devices or prepare your next exam.</p></div></div>
    <div class="library-tools-grid">
     <section class="library-tool-card"><span class="library-tool-icon">${icon('download')}</span><h2>Keep your progress</h2><p>Back up your exams, answers, and original PDFs. Restore the file on another device to continue.</p><div class="library-tool-actions">${button('Export backup','export-all','primary',exams.length?'':'disabled')}${button('Restore backup','restore','secondary')}</div><p class="helper">Saved in this browser. Devices do not sync automatically.</p></section>
     <section class="library-tool-card"><span class="library-tool-icon">${icon('file')}</span><h2>Make your next import simpler</h2><p>Use the optional creation prompt to ask your AI for an exam file alongside the PDF, with questions, keys, and tables in place.</p><div class="library-tool-actions">${button('Get creation prompt','creation-guide','primary')}${button('Try an exam file','structured-demo','secondary')}</div></section>
    </div>
+   <div class="library-help">${button('About Exam Studio','help','quiet')}<span>Help, supported formats, and storage.</span></div>
   </section>
   <footer class="library-footer"><span>Made for focused practice.</span><span>PDFs are processed on your device · No AI</span></footer>
  </main>`;
@@ -289,7 +296,7 @@ function showValidation(){const q=activeQ(),p=revealAnswers?issuesFor(q):practic
 
 $('#app').addEventListener('keydown',e=>{
  const tab=e.target.closest('.library-tab[role="tab"]');
- if(!tab||view!=='library'||busy||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!tab||!['library','bank'].includes(view)||busy||e.altKey||e.ctrlKey||e.metaKey)return;
  const index=libraryTabs.findIndex(([id])=>id===tab.dataset.value),count=libraryTabs.length;
  const target={ArrowRight:(index+1)%count,ArrowLeft:(index+count-1)%count,Home:0,End:count-1}[e.key];
  if(target===undefined)return;
