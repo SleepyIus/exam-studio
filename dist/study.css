@@ -28,6 +28,21 @@ html[data-theme=ati] .question-body h2{font-size:var(--reading-font)}
 
 .app-shell [hidden]{display:none!important}
 
+/* Keep study settings out of the question layout while the disclosure is open. */
+.study-tools:has(details[open]) { z-index:30; }
+.study-tools summary { min-height:44px; }
+.study-settings {
+ position:fixed;
+ width:420px;
+ max-width:calc(100vw - 24px);
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ box-shadow:0 12px 36px #123c3629;
+}
+.study-settings-header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.study-settings-header .btn { min-height:44px; }
+[data-theme="ati"] .study-settings { border-color:#bbb; border-top:3px solid var(--ati-orange); border-radius:2px; box-shadow:0 12px 36px #0003; }
+
 /* Extend each personal strike from the answer text toward the end of its row. */
 .choice-row .answer-text { flex:1; min-width:0; position:relative; }
 .struck-choice > .answer-text { text-decoration:line-through; text-decoration-thickness:2px; color:#68756f; }

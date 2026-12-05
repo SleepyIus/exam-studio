@@ -5,6 +5,27 @@ export function createStudyTools(api){
  try{const p=JSON.parse(localStorage.getItem(KEY)||'null');if(p){if(['standard','large','larger'].includes(p.size))prefs.size=p.size;if(['standard','relaxed'].includes(p.spacing))prefs.spacing=p.spacing;prefs.strikeout=p.strikeout===true;}}catch{}
  const apply=()=>{document.documentElement.dataset.readingSize=prefs.size;document.documentElement.dataset.readingSpacing=prefs.spacing;};apply();
  const save=()=>{apply();try{localStorage.setItem(KEY,JSON.stringify(prefs));}catch{api.toast('Study settings changed for this session. Browser storage is unavailable.');}};
+ function closeSettings(returnFocus=false){
+  const details=document.querySelector('.study-tools details[open]');if(!details)return;
+  details.open=false;if(returnFocus)details.querySelector('summary').focus({preventScroll:true});
+ }
+ function positionSettings(){
+  const details=document.querySelector('.study-tools details[open]');if(!details)return;
+  const trigger=details.querySelector('summary').getBoundingClientRect(),panel=details.querySelector('.study-settings');
+  const gap=12,width=document.documentElement.clientWidth,height=window.innerHeight;
+  if(trigger.bottom<0||trigger.top>height){closeSettings();return;}
+  panel.style.maxHeight='none';
+  const below=Math.max(0,height-trigger.bottom-gap-8),above=Math.max(0,trigger.top-gap-8);
+  const useAbove=below<Math.min(320,panel.offsetHeight)&&above>below;
+  panel.style.maxHeight=Math.max(44,useAbove?above:below)+'px';
+  panel.style.left=Math.max(gap,Math.min(trigger.left,width-panel.offsetWidth-gap))+'px';
+  panel.style.top=Math.max(gap,useAbove?trigger.top-panel.offsetHeight-8:trigger.bottom+8)+'px';
+ }
+ window.addEventListener('resize',positionSettings);
+ window.addEventListener('scroll',positionSettings,{passive:true});
+ document.addEventListener('exam-theme-change',positionSettings);
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.study-tools details'))closeSettings();});
+ document.addEventListener('focusin',e=>{if(!e.target.closest('.study-tools details'))closeSettings();});
  function strikes(){
   const q=api.question(),attempt=api.attempt();if(!active||!q||!['single','multiple','selectN'].includes(q.type))return;
   document.querySelectorAll('.answer-option').forEach(label=>{
@@ -19,14 +40,19 @@ export function createStudyTools(api){
   active=on;
   if(on){
    const section=document.createElement('div');section.className='study-tools';
-   section.innerHTML=`<button class="btn quiet small" data-reading-toggle aria-pressed="false">Reading bar <kbd>R</kbd></button><details><summary>Study tools</summary><div class="study-settings"><label>Text size<select id="study-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label><label>Spacing<select id="study-spacing"><option value="standard">Standard</option><option value="relaxed">Relaxed</option></select></label><label class="compact-check"><input id="study-strike" type="checkbox"> Answer-choice strikeout</label><p class="helper">Strikeouts are personal marks, separate from your answer. Available for multiple choice, select all, and select a specified number.</p></div></details>`;
+   section.innerHTML=`<button class="btn quiet small" data-reading-toggle aria-pressed="false">Reading bar <kbd>R</kbd></button><details><summary>Study tools</summary><div class="study-settings" role="region" aria-label="Study tools settings"><div class="study-settings-header"><strong>Study tools</strong><button type="button" class="btn quiet small" data-study-close aria-label="Close study tools">Close</button></div><label>Text size<select id="study-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label><label>Spacing<select id="study-spacing"><option value="standard">Standard</option><option value="relaxed">Relaxed</option></select></label><label class="compact-check"><input id="study-strike" type="checkbox"> Answer-choice strikeout</label><p class="helper">Strikeouts are personal marks, separate from your answer. Available for multiple choice, select all, and select a specified number.</p></div></details>`;
    document.querySelector('.session-heading').after(section);
+   section.querySelector('details').addEventListener('toggle',positionSettings);
+   section.querySelector('summary').addEventListener('click',e=>{
+    e.preventDefault();const details=section.querySelector('details');details.open=!details.open;positionSettings();
+   });
    section.querySelector('#study-size').value=prefs.size;section.querySelector('#study-spacing').value=prefs.spacing;section.querySelector('#study-strike').checked=prefs.strikeout;
    strikes();
   }
   bar.mount(on?document.querySelector('.question-body'):null,{reset});
  }
  document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-study-close]')){closeSettings(true);return;}
   if(e.target.closest('[data-reading-toggle]')){bar.activate();return;}
   const button=e.target.closest('[data-strike]');if(!button||!active)return;
   const q=api.question(),attempt=api.attempt(),label=button.dataset.strike;
@@ -39,6 +65,7 @@ export function createStudyTools(api){
   save();if(el.id==='study-strike'){document.querySelectorAll('.choice-row').forEach(row=>row.replaceWith(row.querySelector('.answer-option')));strikes();}
  });
  document.addEventListener('keydown',e=>{
+  if(active&&e.key==='Escape'&&!e.defaultPrevented&&document.querySelector('.study-tools details[open]')){e.preventDefault();closeSettings(true);return;}
   if(!active||e.key.toLowerCase()!=='r'||e.repeat||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||document.querySelector('dialog[open]')||e.target.closest('input,textarea,select,[contenteditable]')||getSelection()?.toString())return;
   e.preventDefault();bar.activate();
  });
