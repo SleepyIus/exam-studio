@@ -1,9 +1,11 @@
 import {captureAttemptContent,buildAttemptReport} from './attempt-report.mjs';
 import {showAnswerExports} from './export-ui.mjs';
+import {showBackupExport,showBackupRestore} from './backup-ui.mjs';
+import {prepareBackupRestore} from './backup-transfer.mjs';
 import {createBankUI} from './bank-ui.mjs';
 import {createStudyTools} from './study-tools.mjs';
 import {sourceForQuestion} from './question-bank.mjs';
-import {restoreWorkspace,locationOf,locationArchived,defaultWorkspace} from './workspace.mjs';
+import {defaultWorkspace} from './workspace.mjs';
 import {isFields,blankFields,fieldsView,fieldsEditor,fieldAnswer,fieldValue,fieldHint} from './entry-fields.mjs';
 import {highlightView,toggleHighlight} from './highlight.mjs';
 import {changeOrder,orderAnswer} from './ordering.mjs';
@@ -15,12 +17,12 @@ import {examFromFile,validateSourcePages,canConfirmStructured} from './exam-file
 import {blankMatrix,completeMatrix,removeMatrixPart} from './matrix.mjs';
 import {reviewQueue,sourceBoxes} from './review-queue.mjs';
 import {validateRules,validateProfiles,textCorrections,applyTextCorrections,reviewSnapshot,restoreReviewSnapshot,cropValid,exhibitsFor,contextsFor,linkContext,coverageFor} from './review.mjs';
-import {TYPES,uid,blankQuestion,issuesFor,practiceIssuesFor,practiceSummary,hasKey,keyForAttempt,allowsPrevious,canNavigateAttempt,answered,scoreExam,validateBackup} from './core.mjs';
+import {TYPES,uid,blankQuestion,issuesFor,practiceIssuesFor,practiceSummary,hasKey,keyForAttempt,allowsPrevious,canNavigateAttempt,answered,scoreExam} from './core.mjs';
 import {parseExam,parseAnswerKey,applyKey,linesFromPages} from './parser.mjs';
 import {extractPDF,openPDF} from './pdf.mjs';
 import {extractionRecord} from './pdf-geometry.mjs';
 import {diagnosticSummary} from './extraction-data.mjs';
-import {getExams,saveExam,deleteExam,toBackup,decodeSource,decodeExam,saveWorkspace,getProfiles,saveProfiles} from './storage.mjs';
+import {getExams,saveExam,saveExams,deleteExam,saveWorkspace,getProfiles,saveProfiles} from './storage.mjs';
 
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={book:'<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-3h5v15h-5a4 4 0 0 0-3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M14 3H5v18h14V8zM14 3v6h5M8 13h8M8 17h5"/>',upload:'<path d="M12 16V3m-4 4 4-4 4 4M4 15v6h16v-6"/>',check:'<path d="m5 12 4 4L19 6"/>',flag:'<path d="M5 21V3m0 1c5-4 8 4 14 0v10c-6 4-9-4-14 0"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',download:'<path d="M12 3v13m-4-4 4 4 4-4M4 17v4h16v-4"/>',alert:'<path d="m12 3 10 18H2zM12 9v5M12 17h.01"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',chevron:'<path d="m9 5 7 7-7 7"/>',edit:'<path d="m15 4 5 5M4 20l4-1L21 6l-5-5L3 14z"/>'};
@@ -92,7 +94,7 @@ function libraryView(){
   <div ${libraryPanel('bank')}></div>
   <section ${libraryPanel('import')}>
    <div class="page-heading"><div><h1>Import exam</h1><p>Bring your practice questions. Keep the answers hidden until you finish.</p></div></div>
-   <section class="import-hero" id="drop-zone"><div class="hero-copy"><span class="pill">FROM PAPER TO PRACTICE</span><h2>Give your PDF<br>a fresh start.</h2><p>Import your exam. Keep the answers hidden.<br>Start when you’re ready.</p><div class="hero-actions">${button(icon('upload')+' Choose a file','import','primary')}${button('Try a sample','demo','quiet')}${button('Try a matrix','matrix-demo','quiet')}</div><span class="drop-hint">Drop a PDF (20 MB) or exam JSON (5 MB) here</span></div><div class="paper-art" aria-hidden="true"><div class="back-paper"></div><div class="front-paper"><div class="paper-top"><span>Practice session</span><span>01 / 06</span></div><div class="paper-line long"></div><div class="paper-line medium"></div><div class="paper-answer"><i></i><b></b></div><div class="paper-answer selected"><i>✓</i><b></b><em>Selected</em></div><div class="paper-answer"><i></i><b></b></div><div class="paper-footer"><span>Take it one question at a time.</span></div></div><div class="floating-check">${icon('check')}</div></div></section>
+   <section class="import-hero" id="drop-zone"><div class="hero-copy"><span class="pill">FROM PAPER TO PRACTICE</span><h2>Give your PDF<br>a fresh start.</h2><p>Import your exam. Keep the answers hidden.<br>Start when you’re ready.</p><div class="hero-actions">${button(icon('upload')+' Choose a file','import','primary')}${button('Paste backup','paste-backup','secondary')}${button('Try a sample','demo','quiet')}${button('Try a matrix','matrix-demo','quiet')}</div><span class="drop-hint">Drop a PDF (20 MB) or exam JSON (5 MB) here</span></div><div class="paper-art" aria-hidden="true"><div class="back-paper"></div><div class="front-paper"><div class="paper-top"><span>Practice session</span><span>01 / 06</span></div><div class="paper-line long"></div><div class="paper-line medium"></div><div class="paper-answer"><i></i><b></b></div><div class="paper-answer selected"><i>✓</i><b></b><em>Selected</em></div><div class="paper-answer"><i></i><b></b></div><div class="paper-footer"><span>Take it one question at a time.</span></div></div><div class="floating-check">${icon('check')}</div></div></section>
    <p class="library-import-note">New exams go into your selected course and exam block. ${button('Choose course / block','library-course','text-button')}</p>
   </section>
   <section ${libraryPanel('tools')}>
@@ -258,8 +260,22 @@ async function attachKey(){const file=await pickFile('.pdf,application/pdf');if(
  if(sections.length){if(!await modal('Match the answer key',`<p>This key will be associated with this exam only. Choose a section if the key uses question numbers that restart.</p><label>Target section<select id="key-section"><option value="">All sections; require unique matches</option>${sections.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')}</select></label>`,'Read key'))return;sectionId=$('#key-section').value;}
  showBusy('Reading the answer key…');try{const bytes=new Uint8Array(await file.arrayBuffer()),pages=await extractPDF(bytes),{lines}=linesFromPages(pages),key=parseAnswerKey(lines,{documentId:current.documentId||current.id,sectionId});for(const q of current.questions)q.documentId??=current.documentId||current.id;current.warnings.push(...applyKey(current.questions,key));current.attempt=null;reviewUndo.delete(current.id);current.keySection=sectionId;current.keySource={name:file.name,bytes};current.keyExtraction=extractionRecord(pages);pdfIdentity=null;await persist();hideBusy();render();toast(`${key.entries.size} key entries read. Answers stay hidden until you finish.`);}catch(e){hideBusy();toast(e.message);}}
 function download(name,object){const blob=new Blob([JSON.stringify(object)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
-function exportExams(items){download(items.length===1?items[0].title.replace(/[^\w\s-]/g,'')+'-backup.json':'exam-studio-backup.json',toBackup(items,layoutProfiles,bank.workspace));}
-async function restore(){const file=await pickFile('.json,application/json');if(!file)return;try{if(file.size>1024*1024*1024)throw Error('Choose a backup smaller than 1 GB.');const data=validateBackup(JSON.parse(await file.text()));if(data.layoutProfiles?.length){layoutProfiles=validateProfiles([...layoutProfiles,...data.layoutProfiles.map(p=>({...p,id:uid(),name:p.name.slice(0,69)+' (restored)'}))]);saveProfiles(layoutProfiles);}const restored=restoreWorkspace(bank.workspace,data.workspace);const restoredFirst=data.exams.find(e=>!e.archived&&restored.map.has(locationOf(e).courseId+'\n'+locationOf(e).blockId));if(restoredFirst){const loc=locationOf(restoredFirst),destination=restored.map.get(loc.courseId+'\n'+loc.blockId);if(!locationArchived(restored.workspace,destination))restored.workspace.active=destination;}saveWorkspace(restored.workspace);bank.setWorkspace(restored.workspace);for(const e of data.exams){const loc=locationOf(e),organization=restored.map.get(loc.courseId+'\n'+loc.blockId)||{...bank.workspace.active};const exam={...decodeExam(e),organization,id:uid(),title:e.title+' (restored)',source:decodeSource(e.source),keySource:decodeSource(e.keySource),warnings:Array.isArray(e.warnings)?e.warnings.filter(w=>typeof w==='string'):[],unassigned:Array.isArray(e.unassigned)?e.unassigned.filter(x=>typeof x.text==='string'&&Number.isInteger(x.page)):[],attempt:e.attempt||null,history:e.history||[]};exam.questions.forEach(q=>{if(issuesFor(q).length)q.reviewed=false;});await persist(exam);}view='library';libraryTab='exams';render();window.scrollTo({top:0,behavior:'auto'});toast(`${data.exams.length} exams restored as separate copies.`);}catch(e){toast('Backup could not be restored: '+e.message);}}
+async function exportExams(items){await showBackupExport(items,layoutProfiles,bank.workspace);}
+async function restore(paste=false){await flush();showBackupRestore({restore:restoreData,paste});}
+async function restoreData(data){
+ const prepared=prepareBackupRestore(data,bank.workspace,layoutProfiles),previousWorkspace=bank.workspace,previousProfiles=layoutProfiles;
+ saving++;
+ try{
+  try{saveProfiles(prepared.profiles);saveWorkspace(prepared.workspace);await saveExams(prepared.exams);}
+  catch(error){
+   try{saveProfiles(previousProfiles);saveWorkspace(previousWorkspace);}catch{storageError='Restore failed and organization settings could not be recovered. Keep your backup file and export your current library before leaving.';render();}
+   throw error;
+  }
+  layoutProfiles=prepared.profiles;bank.setWorkspace(prepared.workspace);exams.unshift(...prepared.exams);
+  view='library';libraryTab='exams';render();window.scrollTo({top:0,behavior:'auto'});
+  toast(`${prepared.exams.length} exams restored as separate copies, including their attached PDFs.`);
+ }finally{saving--;}
+}
 let startingExam=false,navigating=false;
 async function startExam(resume=false){
  if(startingExam)return;startingExam=true;
@@ -320,12 +336,12 @@ $('#app').addEventListener('click',async e=>{const el=e.target.closest('[data-ac
  if(action==='demo'){const r=await fetch('./sample-exam.pdf');if(!r.ok)throw Error('The sample PDF could not be loaded.');await importPDF(new File([await r.blob()],'Sample practice exam.pdf',{type:'application/pdf'}));return;}
  if(action==='matrix-demo'){await importMatrixDemo();return;}
  if(action==='filter'){filter=el.dataset.value;render();return;}
- if(action==='restore'){await restore();return;}
- if(action==='export-all'){await flush();exportExams(exams);return;}
+ if(action==='restore'||action==='paste-backup'){await restore(action==='paste-backup');return;}
+ if(action==='export-all'){await flush();await exportExams(exams);return;}
  if(action==='export-answers'){await flush();const exam=el.dataset.id?exams.find(e=>e.id===el.dataset.id):current;await showAnswerExports(exam,{persist,toast});return;}
- if(action==='export-current'){await flush();exportExams([current]);return;}
+ if(action==='export-current'){await flush();await exportExams([current]);return;}
  if(action==='show-results'){current=exams.find(x=>x.id===el.dataset.id);view='results';render();window.scrollTo(0,0);return;}
- if(action==='export'){exportExams([exams.find(x=>x.id===el.dataset.id)]);return;}
+ if(action==='export'){await flush();await exportExams([exams.find(x=>x.id===el.dataset.id)]);return;}
  if(action==='delete'){const item=exams.find(x=>x.id===el.dataset.id);if(await modal('Delete this saved exam?',`<p>${esc(item.title)} and its local attempts will be removed from this browser. Export a backup first if you want to keep a copy.</p>`,'Delete exam')){await deleteExam(item.id);exams=exams.filter(x=>x.id!==item.id);render();}return;}
  if(action==='edit'){revealAnswers=false;showSource=false;await flush();current=exams.find(x=>x.id===el.dataset.id);position=0;sourcePage=1;sourceKind='source';sourceBlock=null;view='review';render();return;}
  if(action==='start-card'||action==='resume'){current=exams.find(x=>x.id===el.dataset.id);if(action==='resume')await startExam(true);else showSetup();return;}

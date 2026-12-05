@@ -3,6 +3,13 @@ let connection;
 function db(){return connection??=(new Promise((resolve,reject)=>{const r=indexedDB.open('exam-studio-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('exams',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(Error('Browser storage is unavailable. Enable site storage to save exams.'));}));}
 export async function getExams(){const d=await db();return new Promise((res,rej)=>{const r=d.transaction('exams').objectStore('exams').getAll();r.onsuccess=()=>res(r.result.sort((a,b)=>b.updatedAt-a.updatedAt));r.onerror=()=>rej(r.error);});}
 export async function saveExam(exam){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('exams','readwrite');t.objectStore('exams').put(exam);t.oncomplete=()=>res();t.onerror=()=>rej(Error('Could not save this exam. Your browser storage may be full. Export a backup before leaving.'));t.onabort=()=>rej(Error('Saving was interrupted. Export a backup before leaving.'));});}
+// A restore commits all new copies together; a failed write leaves none behind.
+export async function saveExams(exams){const d=await db();return new Promise((resolve,reject)=>{
+ const transaction=d.transaction('exams','readwrite');
+ transaction.oncomplete=()=>resolve();
+ transaction.onabort=transaction.onerror=()=>reject(Error('The backup could not be saved. No exams were restored. Your browser storage may be full.'));
+ try{for(const exam of exams)transaction.objectStore('exams').put(exam);}catch(error){transaction.abort();reject(error);}
+});}
 export async function deleteExam(id){const d=await db();return new Promise((res,rej)=>{const t=d.transaction('exams','readwrite');t.objectStore('exams').delete(id);t.oncomplete=()=>res();t.onerror=()=>rej(t.error);});}
 export function toBackup(exams,layoutProfiles=[],workspace){return {format:'exam-studio',version:1,layoutProfiles,...(workspace?{workspace}:{}),exportedAt:new Date().toISOString(),exams:exams.map(encodeExam)};}
 function encodeSource(s){if(!s)return null;const bytes=new Uint8Array(s.bytes);let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));return {name:s.name,base64:btoa(binary)};}

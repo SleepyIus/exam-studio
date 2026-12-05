@@ -13,7 +13,7 @@ A browser-based tool that turns practice PDFs into interactive exams. Import a d
 - Organize a question bank by course and exam block, archive materials, and build custom exams from several sources.
 - Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout with a line extending across the answer row. Answered-and-flagged progress tiles split diagonally, with flag color in the upper-right half.
 - Choose Native or ATI-inspired appearance and adjust text size and spacing.
-- Save progress locally and export or restore backups.
+- Save progress locally and transfer complete backups by JSON file or copy/paste, including attached original PDFs.
 - Use **Your exams**, **Question bank**, **Import exam**, and **Tools & backup** in one tab row in either theme. Saved exams open first; the tabs stay visible while scrolling. Find help under Tools & backup.
 - After submission, copy answers for AI review, download text, or export an answered PDF or annotated original PDF. Reports preserve shuffled answer mappings and supplied-key status.
 
@@ -30,6 +30,8 @@ Open [Exam Studio locally](http://127.0.0.1:4173/) and keep the server running. 
 ## Storage and scoring
 
 PDF processing happens in your browser. Each device, browser profile, and site address has a separate library; there is no account synchronization. Clearing browser site data removes saved exams. Use **Export backup** to keep a copy or move your library to another device.
+
+In **Tools & backup → Export backup**, choose **Download JSON file** or **Copy backup text**. Both include the same attached original PDFs, keys, saved progress, and completed reports; the dialog lists the PDFs included. On the receiving device, open **Restore backup**, choose the file or paste the complete text, check it, then restore. Imports are separate copies and do not overwrite existing exams. **Import exam → Paste backup** opens the same paste option. Copy/paste supports backups up to 10 MB; use the file option for larger backups. New backups include a transfer check that detects changed or incomplete data. PDFs that were never attached cannot be included.
 
 On iPad or iPhone, use Safari's **Add to Home Screen** to create a shortcut with the Exam Studio logo. Export a backup before replacing an existing shortcut, and retain the old shortcut until you have confirmed your exams are available in the new one.
 

@@ -62,6 +62,17 @@
 .library-tool-card .btn,.library-empty-actions .btn,.library-content .tab { min-height:44px; }
 .library-help { display:flex; align-items:center; flex-wrap:wrap; gap:4px 16px; margin-top:22px; font-size:.875rem; color:var(--muted); }
 .library-help .btn { min-height:44px; }
+.backup-dialog { width:620px; }
+.backup-dialog .modal-body { overflow-wrap:anywhere; }
+.backup-dialog textarea { width:100%; font:13px/1.5 ui-monospace,monospace; margin-top:8px; }
+.backup-dialog [hidden] { display:none!important; }
+.backup-dialog [role="status"] { min-height:1.5em; margin:16px 0; }
+.backup-dialog summary { cursor:pointer; font-weight:600; }
+.backup-pdf-list { padding-left:22px; max-height:180px; overflow:auto; margin:12px 0; }
+.backup-pdf-list li { margin:8px 0; }
+.backup-pdf-list small { display:block; color:var(--muted); }
+.backup-dialog [data-backup-summary] { border-block:1px solid var(--line); padding-block:14px; margin-top:18px; }
+.backup-dialog .btn { min-height:44px; }
 [data-theme="ati"] .library-tabs { padding-inline:32px; gap:0; }
 [data-theme="ati"] .library-tab[aria-selected="true"] { border-bottom-color:var(--ati-orange); background:var(--ati-tint); }
 [data-theme="ati"] :is(.library-tool-card,.library-tool-icon,.library-total) { border-radius:2px; }
