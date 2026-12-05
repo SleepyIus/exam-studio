@@ -28,6 +28,24 @@
 @media(max-width:1000px){.guided-review { flex-wrap:wrap; }.guided-review > div { flex-basis:100%; }.guided-review select { flex-basis:50%; }}
 @media(max-width:700px){.guided-review { padding:14px; }.guided-review select { flex-basis:100%; }.matrix-edit-line { gap:6px; }.matrix-edit-line .btn { padding:8px; }}
 
+/* Progress uses a diagonal split when a question is both answered and flagged. */
+:root { --progress-answered:#e5efdf; --progress-flagged:#f3d58d; }
+[data-theme="ati"] { --progress-answered:#fff0dc; }
+.question-number.flagged { background:var(--progress-flagged); border-color:#b88a32; color:var(--ink); }
+.question-number.flagged::after { content:none; }
+.question-number.answered.flagged,
+.legend-box.answered.flagged { background:linear-gradient(135deg,var(--progress-answered) 0 50%,var(--progress-flagged) 50% 100%); }
+.question-flag { position:absolute; top:2px; right:2px; display:flex; color:#76551a; pointer-events:none; }
+.question-flag .icon { width:10px; height:10px; }
+.legend-box.answered:not(.flagged) { background:var(--progress-answered); }
+.legend-box.flagged { border-color:#b88a32; }
+.legend-box.flagged:not(.answered) { background:var(--progress-flagged); }
+@media(forced-colors:active) {
+ .question-number.answered { border:2px solid ButtonText; }
+ .question-number.current { outline:2px solid Highlight; outline-offset:2px; }
+ .question-flag { color:ButtonText; }
+}
+
 .structured-callout { display:flex; gap:24px; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--line); padding:24px; border-radius:var(--radius); margin:24px 0; }
 .structured-callout h2 { font-size:1.2rem; margin:0 0 8px; }
 .structured-callout p { color:var(--muted); margin:0; max-width:640px; font-size:1rem; line-height:1.6; }

@@ -5,7 +5,7 @@
 .bank-selection,.bank-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:20px 0}.bank-selection{position:sticky;top:0;z-index:5;background:var(--surface,#fff);padding:14px;border:1px solid #dbe4df;border-radius:12px}.bank-selection strong{margin-right:auto}
 .bank-list{display:grid;gap:12px}.bank-row{background:var(--surface,#fff);border:1px solid #dbe4df;border-radius:12px;padding:18px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}.bank-question{display:flex;gap:12px;align-items:center;flex:1;min-width:220px}.bank-question input{width:20px;height:20px}.bank-question span{display:grid;gap:5px}.bank-question small{color:#65756e}.bank-row details{max-width:100%;font-size:14px}.bank-row details[open]{flex-basis:100%;order:3}.bank-row details p{white-space:pre-wrap}
 .study-tools{display:flex;align-items:start;gap:14px;margin:12px 0 20px;position:relative;z-index:6}.study-tools summary{padding:10px;cursor:pointer;font-weight:600}.study-settings{background:var(--surface,#fff);padding:20px;border:1px solid #dbe4df;border-radius:12px;max-width:420px;display:grid;gap:15px}.study-settings label{display:grid;gap:5px}.study-tools kbd{font-size:11px;border:1px solid currentColor;padding:1px 4px;margin-left:7px;border-radius:3px}
-.choice-row{display:flex;gap:8px;align-items:stretch;margin:10px 0}.choice-row>.answer-option{flex:1;margin:0;min-width:0}.strike-button{align-self:center;min-width:48px;min-height:44px;border:1px solid #abbcb6;border-radius:7px;background:transparent;color:inherit;font-size:12px;cursor:pointer}.struck-choice>span:not(.answer-letter):not(.choice-check){text-decoration:line-through;text-decoration-thickness:2px;color:#68756f}.strike-button[aria-pressed=true]{background:#e8eee9}
+.choice-row{display:flex;gap:8px;align-items:stretch;margin:10px 0}.choice-row>.answer-option{flex:1;margin:0;min-width:0}.strike-button{align-self:center;min-width:48px;min-height:44px;border:1px solid #abbcb6;border-radius:7px;background:transparent;color:inherit;font-size:12px;cursor:pointer}.strike-button[aria-pressed=true]{background:#e8eee9}
 :root{--reading-font:16px;--reading-leading:1.65}[data-reading-size=large]{--reading-font:19px}[data-reading-size=larger]{--reading-font:22px}[data-reading-spacing=relaxed]{--reading-leading:2}
 .question-body{font-size:var(--reading-font);line-height:var(--reading-leading)}.question-body .answer-option,.question-body .matrix-grid,.question-body .group-grid,.question-body .context,.question-body .answer-instruction{font-size:var(--reading-font);line-height:var(--reading-leading)}.question-body h2{font-size:calc(var(--reading-font)*1.35);line-height:var(--reading-leading)}
 .reading-bar,[data-reading-toggle]{display:none}.reading-bar[hidden],[data-reading-toggle][hidden]{display:none!important}
@@ -27,3 +27,16 @@ html[data-theme=ati] .question-body h2{font-size:var(--reading-font)}
 @media screen and (min-width:1024px) and (min-height:600px){html[data-theme] .reading-bar-open .question-body{padding-inline:58px}}
 
 .app-shell [hidden]{display:none!important}
+
+/* Extend each personal strike from the answer text toward the end of its row. */
+.choice-row .answer-text { flex:1; min-width:0; position:relative; }
+.struck-choice > .answer-text { text-decoration:line-through; text-decoration-thickness:2px; color:#68756f; }
+.struck-choice > .answer-text::after {
+ content:"";
+ position:absolute;
+ inset-inline:0;
+ top:calc(.5em * var(--reading-leading));
+ border-top:2px solid currentColor;
+ transform:translateY(-50%);
+ pointer-events:none;
+}
