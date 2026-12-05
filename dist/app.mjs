@@ -37,6 +37,17 @@ const bank=createBankUI({fallbackWorkspace:defaultWorkspace,report:message=>{sto
 const study=createStudyTools({question:activeQ,attempt:()=>current?.attempt,persist,toast});
 let readingQuestion=null;
 document.addEventListener('exam-theme-change',e=>{if(!e.detail.persisted)toast('Theme changed for this session. Browser storage is unavailable, so the preference could not be saved.');});
+function revealCurrentQuestion(grid){
+ const tile=grid.querySelector('[aria-current="step"]');
+ if(!tile||!grid.clientHeight)return;
+ const bounds=grid.getBoundingClientRect(),target=tile.getBoundingClientRect();
+ if(target.top<bounds.top+4)grid.scrollTop+=target.top-bounds.top-4;
+ else if(target.bottom>bounds.bottom-4)grid.scrollTop+=target.bottom-bounds.bottom+4;
+}
+function revealQuestionNavigators(){document.querySelectorAll('.question-grid').forEach(revealCurrentQuestion);}
+document.addEventListener('exam-theme-change',revealQuestionNavigators);
+window.addEventListener('resize',revealQuestionNavigators);
+document.addEventListener('toggle',e=>{if(e.target.matches('.assessment-navigation[open]'))revealQuestionNavigators();},true);
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4200);}
 async function persist(exam=current){if(!exam)return;if(!exams.some(e=>e.id===exam.id))bank.assign(exam);exam.documentId??=exam.id;for(const q of exam.questions){q.documentId??=exam.documentId;q.sectionId??='';q.identity=[q.documentId,q.sectionId,/^\d+$/.test(q.number)?String(Number(q.number)):q.number].join('::');}exam.updatedAt=Date.now();saving++;try{await saveExam(structuredClone(exam));storageError='';const i=exams.findIndex(e=>e.id===exam.id);if(i<0)exams.unshift(exam);else exams[i]=exam;updateSaveLabel('Saved on this browser');return true;}catch(e){storageError=e.message;toast(e.message);updateSaveLabel('Save failed — export a backup');return false;}finally{saving--;}}
 function updateSaveLabel(text){const el=$('#save-label');if(el)el.textContent=text;}
@@ -50,6 +61,7 @@ function shell(content){
  return `<div class="app-shell workspace-shell" data-view="${view}"><div class="main-shell"><header class="topbar ${view==='exam'?'':'workspace-header'}">${identity}<div class="topbar-controls"><span class="local-badge">${icon('shield')} On-device storage</span><label class="theme-picker" for="theme-select">Theme<select id="theme-select"><option value="native" ${document.documentElement.dataset.theme!=='ati'?'selected':''}>Native</option><option value="ati" ${document.documentElement.dataset.theme==='ati'?'selected':''}>ATI</option></select></label></div></header>${workspace?libraryNavigation():''}${storageError?`<div class="banner danger">${esc(storageError)} ${button('Export backup','export-all','small')}</div>`:''}${content}</div></div>`;
 }
 function render(){
+  const navigationScroll=Array.from(document.querySelectorAll('.question-grid'),grid=>grid.scrollTop);
   if(view==='library')$('#app').innerHTML=shell(libraryView());
   if(view==='bank')$('#app').innerHTML=shell(`<div ${libraryPanel('bank')}>${bank.view()}</div>${libraryTabs.filter(([id])=>id!=='bank').map(([id])=>`<div ${libraryPanel(id)}></div>`).join('')}`);
   if(view==='setup')$('#app').innerHTML=shell(setupView());
@@ -60,7 +72,12 @@ function render(){
    for(const el of document.querySelectorAll('.edit-tools,[data-action="attach-key"],[data-action="attach-source"],[data-action="add-question"],[data-action="split"],[data-action="merge"],[data-action="attach-exhibit"],[data-action="crop-exhibit"],[data-action="share-exhibit"],[data-action="shared-context"]'))el.hidden=true;
    if(view==='review'&&activeQ()?.origin){const note=document.createElement('p');note.className='helper';note.textContent='Source: '+activeQ().origin.title+' · Question '+activeQ().origin.number+'. This is an independent copy. Change source-wide import settings in the original exam.';document.querySelector('.edit-intro').append(note);}
   }
-  const key=view==='exam'?current.id+':'+activeQ()?.id:null;study.mount(view==='exam',key!==readingQuestion);readingQuestion=key;
+  const key=view==='exam'?current.id+':'+activeQ()?.id:null;
+  if(view==='exam')document.querySelectorAll('.question-grid').forEach((grid,i)=>{
+   grid.scrollTop=navigationScroll[i]||0;
+   if(key!==readingQuestion)revealCurrentQuestion(grid);
+  });
+  study.mount(view==='exam',key!==readingQuestion);readingQuestion=key;
 }
 const libraryTabs=[['exams','Your exams'],['bank','Question bank'],['import','Import exam'],['tools','Tools & backup']];
 let libraryTab='exams';
@@ -218,12 +235,12 @@ function examView(){
  const legend=()=>'<div class="nav-legend"><span><i class="legend-box answered" aria-hidden="true"></i> Answered</span><span><i class="legend-box flagged" aria-hidden="true"></i> Flagged</span><span><i class="legend-box answered flagged" aria-hidden="true"></i> Answered &amp; flagged</span></div>';
  const flag=()=>button(icon('flag')+(attempt.flags.includes(q.id)?' Flagged':' Flag'),'flag','quiet small',`aria-pressed="${attempt.flags.includes(q.id)}"`);
  return `<main class="session-main"><div class="session-heading"><span class="assessment-brand ati-only"><img class="brand-mark" src="./logo.svg" alt="" width="31" height="36"><span class="brand-wordmark">Exam Studio</span></span><div class="session-title"><div class="eyebrow">PRACTICE SESSION</div><h1>${esc(current.title)}</h1></div>${button('<span class="native-only">Save & exit</span><span class="ati-only">Close & save</span>','exit-exam','secondary')}</div>
- <div class="session-layout"><section class="exam-sheet"><div class="exam-progress"><span>Question: <strong>${position+1}</strong> of ${total}</span><span class="native-only">${esc(TYPES[q.type])}</span><div class="assessment-tools ati-only"><span class="untimed">Untimed practice</span>${flag()}<details class="assessment-navigation"><summary>Questions</summary><div class="assessment-jump"><strong>${done} of ${total} complete</strong><div class="question-grid">${grid()}</div>${legend()}<p class="helper">Outline = current question.</p>${button('Review & submit','submit','secondary small')}</div></details></div></div><div class="progress-track native-only"><div style="width:${done/total*100}%"></div></div>
+ <div class="session-layout"><section class="exam-sheet"><div class="exam-progress"><span>Question: <strong>${position+1}</strong> of ${total}</span><span class="native-only">${esc(TYPES[q.type])}</span><div class="assessment-tools ati-only"><span class="untimed">Untimed practice</span>${flag()}<details class="assessment-navigation"><summary>Questions</summary><div class="assessment-jump"><strong>${done} of ${total} complete</strong><div class="question-grid" role="region" aria-label="Question navigation" tabindex="0">${grid()}</div>${legend()}<p class="helper">Outline = current question.</p>${button('Review & submit','submit','secondary small')}</div></details></div></div><div class="progress-track native-only"><div style="width:${done/total*100}%"></div></div>
  <div class="question-body">${allowsPrevious(attempt)?'':'<p class="forward-only-note">Forward only · You can’t return to earlier questions during this attempt.</p>'}${sourceForQuestion(current,q).instructions?`<details class="context"><summary>Exam instructions</summary><div>${esc(sourceForQuestion(current,q).instructions)}</div></details>`:''}${q.context?`<details class="context" open><summary>Supporting information</summary><div>${esc(q.context)}</div></details>`:''}${sharedView(q)}${exhibitButtons(q)}<h2>${esc(q.prompt)}</h2><div class="assessment-divider ati-only" aria-hidden="true"></div><p class="answer-instruction">${instructions(q)}</p>
  ${isFields(q)?fieldsView(q,answer):q.type==='highlight'?highlightView(q,answer):q.type==='ordering'?orderingView(q,answer):isGrouped(q)?groupGrid(q,answer):q.type==='matrix'?matrixGrid(q,answer):q.type==='numeric'?`<label class="numeric-response">Your answer<input id="numeric-response" inputmode="decimal" autocomplete="off" value="${esc(answer??'')}" placeholder="Enter a number"><span class="helper">Use numbers and a decimal point if needed.</span></label>`:`<fieldset class="answer-options"><legend class="sr-only">${instructions(q)}</legend>${displayChoices(q,attempt).map(o=>`<label class="answer-option ${Array.isArray(answer)&&answer.includes(o.label)?'chosen':''}"><input name="answer" type="${q.type==='single'?'radio':'checkbox'}" value="${esc(o.label)}" ${Array.isArray(answer)&&answer.includes(o.label)?'checked':''}><span class="answer-letter">${esc(o.displayLabel)}</span><span class="answer-text">${esc(o.text)}</span><span class="choice-check">${icon('check')}</span></label>`).join('')}</fieldset>`}
  <div class="question-tools"><span class="native-only">${flag()}</span>${button('Clear answer','clear-answer','text-button')}</div></div>
  <div class="exam-footer">${button('Previous','exam-prev','secondary',position===0||!allowsPrevious(attempt)?'disabled':'')}<span>Your progress is saved automatically.</span>${button(position===total-1?'Review & submit':'<span class="native-only">Next question</span><span class="ati-only">Continue</span>',position===total-1?'submit':'exam-next','primary')}</div></section>
- <aside class="navigator"><h3>Your progress</h3><div class="progress-number">${done}<span> / ${total} answered</span></div><div class="question-grid">${grid()}</div>${legend()}<div class="scoring-note"><strong>A practice score, on your terms.</strong><p>1 point per correct answer. Every matrix row, response group, entry field or ordered sequence must match the key. Missing or invalid keys stay ungraded; unchecked keys give an unverified score.</p><span>This is not ATI’s official scoring.</span></div>${button('Review & submit','submit','primary full')}</aside></div><p class="assessment-note ati-only">Exam Studio · Independent practice tool · Exact-match scoring</p></main>`;
+ <aside class="navigator"><h3>Your progress</h3><div class="progress-number">${done}<span> / ${total} answered</span></div><div class="question-grid" role="region" aria-label="Question navigation" tabindex="0">${grid()}</div>${legend()}<details class="scoring-note"><summary>How scoring works</summary><p>1 point per correct answer. Every matrix row, response group, entry field or ordered sequence must match the key. Missing or invalid keys stay ungraded; unchecked keys give an unverified score.</p><span>This is not ATI’s official scoring.</span></details>${button('Review & submit','submit','primary full')}</aside></div><p class="assessment-note ati-only">Exam Studio · Independent practice tool · Exact-match scoring</p></main>`;
 }
 function readableAnswer(q,v,attempt=null){
  if(isFields(q))return fieldAnswer(q,v);
