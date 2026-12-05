@@ -40,8 +40,9 @@ export function createStudyTools(api){
   active=on;
   if(on){
    const section=document.createElement('div');section.className='study-tools';
-   section.innerHTML=`<button class="btn quiet small" data-reading-toggle aria-pressed="false">Reading bar <kbd>R</kbd></button><details><summary>Study tools</summary><div class="study-settings" role="region" aria-label="Study tools settings"><div class="study-settings-header"><strong>Study tools</strong><button type="button" class="btn quiet small" data-study-close aria-label="Close study tools">Close</button></div><label>Text size<select id="study-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label><label>Spacing<select id="study-spacing"><option value="standard">Standard</option><option value="relaxed">Relaxed</option></select></label><label class="compact-check"><input id="study-strike" type="checkbox"> Answer-choice strikeout</label><p class="helper">Strikeouts are personal marks, separate from your answer. Available for multiple choice, select all, and select a specified number.</p></div></details>`;
-   document.querySelector('.topbar-controls').prepend(section);
+   section.innerHTML=`<details><summary>Settings</summary><div class="study-settings" role="region" aria-label="Exam settings"><div class="study-settings-header"><strong>Settings</strong><button type="button" class="btn quiet small" data-study-close aria-label="Close settings">Close</button></div><label>Theme<select id="theme-select"><option value="native">Native</option><option value="ati">ATI</option></select></label><button type="button" class="btn secondary small" data-reading-toggle aria-pressed="false">Reading bar <kbd>R</kbd></button><label>Text size<select id="study-size"><option value="standard">Standard</option><option value="large">Large</option><option value="larger">Larger</option></select></label><label>Spacing<select id="study-spacing"><option value="standard">Standard</option><option value="relaxed">Relaxed</option></select></label><label class="compact-check"><input id="study-strike" type="checkbox"> Answer-choice strikeout</label><p class="helper">Strikeouts are personal marks, separate from your answer. Available for multiple choice, select all, and select a specified number.</p></div></details>`;
+   document.querySelector('.session-actions').prepend(section);
+   section.querySelector('#theme-select').value=document.documentElement.dataset.theme==='ati'?'ati':'native';
    section.querySelector('details').addEventListener('toggle',positionSettings);
    section.querySelector('summary').addEventListener('click',e=>{
     e.preventDefault();const details=section.querySelector('details');details.open=!details.open;positionSettings();
@@ -53,7 +54,7 @@ export function createStudyTools(api){
  }
  document.addEventListener('click',async e=>{
   if(e.target.closest('[data-study-close]')){closeSettings(true);return;}
-  if(e.target.closest('[data-reading-toggle]')){bar.activate();return;}
+  if(e.target.closest('[data-reading-toggle]')){closeSettings(true);bar.activate();return;}
   const button=e.target.closest('[data-strike]');if(!button||!active)return;
   const q=api.question(),attempt=api.attempt(),label=button.dataset.strike;
   if(!q.options.some(o=>o.label===label))return;

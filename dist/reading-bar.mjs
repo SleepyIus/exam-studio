@@ -25,7 +25,10 @@ export function createReadingBar() {
       guide.hidden = true;
       toggle?.setAttribute('aria-pressed','false');
       if(toggle)toggle.title = 'Show a draggable guide across one line of text (R)';
-      if(returnFocus && toggle && !toggle.hidden)toggle.focus({preventScroll:true});
+      if(returnFocus && toggle && !toggle.hidden){
+        const closed=toggle.closest('details:not([open])');
+        (closed?.querySelector('summary')||toggle).focus({preventScroll:true});
+      }
     }
     function stopDrag() {
       const pointer = drag?.id, handle = drag?.handle;
