@@ -22,6 +22,8 @@ For visual changes, check desktop and narrow layouts, keyboard focus, accessible
 
 Apple Home Screen icon links were checked for valid app-relative PNG paths, matching 152/167/180-pixel dimensions, and fully opaque pixels. The generated artwork was visually inspected. Confirm installation and any cached-icon refresh on a physical iPad or iPhone separately.
 
+Library tabs were browser-checked in both themes at 1280×960, 834×1112, and 390×844. Checks covered one visible panel, keyboard arrows/Home/End with retained focus, tab touch targets, horizontal overflow, sticky navigation, sample import, retained search, backup/restore, and a shuffled saved response resumed unchanged after tab switching. Restoring a backup returns to Your exams and respects the restored course/block selection. Physical iPad touch testing remains separate.
+
 Local export browser checks exercised a shuffled sample through save, reload, resume, submission, copy, text download, answered-PDF download, annotated-original download, and reopening Saved reports after reload. The dialog was checked in Native/ATI themes and at a narrow viewport.
 
 ## Local complete-file export audit

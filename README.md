@@ -14,6 +14,7 @@ A browser-based tool that turns practice PDFs into interactive exams. Import a d
 - Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout.
 - Choose Native or ATI-inspired appearance and adjust text size and spacing.
 - Save progress locally and export or restore backups.
+- Use the library's **Your exams**, **Import exam**, and **Tools & backup** tabs in either theme. Saved exams open first; the tabs stay visible while scrolling.
 - After submission, copy answers for AI review, download text, or export an answered PDF or annotated original PDF. Reports preserve shuffled answer mappings and supplied-key status.
 
 ## Run locally
