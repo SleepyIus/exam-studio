@@ -32,6 +32,9 @@
  overscroll-behavior-y:contain;
  scrollbar-gutter:stable;
  padding:4px;
+ /* Overlay scrollbars ignore scrollbar-gutter. Use the panel inset for their lane. */
+ padding-inline-end:20px;
+ margin-inline-end:-16px;
  align-content:start;
 }
 .question-grid .question-number { min-height:44px; }
