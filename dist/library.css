@@ -98,3 +98,15 @@
   .library-tool-card { padding:22px; }
   .library-tool-actions .btn { flex:1 1 150px; }
 }
+
+/* Optional Drive backup stays in Tools & backup. */
+.drive-card [data-drive-status]{font-weight:600;}
+.drive-card [data-drive-options]{margin-top:16px;}
+.drive-card .setup-check{display:flex;align-items:center;gap:10px;}
+.drive-card details{margin-top:12px;}
+.drive-card details label{display:grid;gap:6px;margin-top:12px;}
+.drive-card [data-drive-account]{overflow-wrap:anywhere;}
+.drive-card [hidden]{display:none!important;}
+.drive-backup-list{list-style:none;padding:0;display:grid;gap:12px;max-height:55dvh;overflow-y:auto;}
+.drive-backup-list li{display:grid;gap:8px;border:1px solid var(--border,#d8e1db);padding:14px;border-radius:8px;overflow-wrap:anywhere;}
+.drive-backup-list button{justify-self:start;min-height:44px;}
