@@ -31,7 +31,7 @@ export function questionUnits(exam){
   for(const id of q.contextIds||[])keys.push('context:'+id);
   if(q.bankGroup)keys.push('manual:'+q.bankGroup);
   const text=(q.context||'')+'\n'+q.prompt;
-  for(const m of text.matchAll(/\b(?:case(?: study| scenario)?\s+([A-Z]|\d+))(?=\s*(?:[|/:–—-]|$))/gim))keys.push('case:'+m[1].toLowerCase());
+  for(const m of text.matchAll(/\b(?:case(?: study| scenario)?\s+([A-Z]|\d+))(?=\s*(?:[|/:·–—-]|$))/gim))keys.push('case:'+m[1].toLowerCase());
   if(q.context.trim())keys.push('intro:'+normalize(q.context).slice(0,160));
   for(const m of text.matchAll(/\bQ(?:uestions?\s*)?(\d+)\s*[-–]\s*Q?(\d+)\b/gi)){
    const from=Number(m[1]),to=Number(m[2]);if(to>=from&&to-from<100)for(let j=0;j<qs.length;j++)if((qs[j].sectionId||'')===section&&(qs[j].origin?.bundleId||qs[j].documentId||exam.id)===scope&&Number(qs[j].number)>=from&&Number(qs[j].number)<=to)join(i,j);

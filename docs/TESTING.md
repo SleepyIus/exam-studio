@@ -8,7 +8,9 @@ Run the existing synthetic regression suite:
 node --test tests/*.test.mjs
 ```
 
-The current suite contains 467 passing tests covering import structure, key association, validation, question interactions, scoring, navigation, shuffling, custom snapshots, organization, backup compatibility, and answered-exam exports. Fixture PDFs and their generators are included; personal exam files are not.
+The suite covers import structure, key association, validation, question interactions, scoring, navigation, shuffling, custom snapshots, organization, backup compatibility, and answered-exam exports. Fixture PDFs and their generators are included; personal exam files are not.
+
+The cover-sheet fixture covers blank response sheets, plain numbered stems, prefixed answer-key headings, scalar units, titled case continuations, and inline vector figures. Negative tests reject borrowed choice banks, conflicting units/keys, and uncertain figure bounds. Crops are checked in reading and rotated display coordinates. The fixture places every question before the key and rationales.
 
 Export checks cover all 11 supported interaction types, shuffled labels and matrix rows, reordered questions, repeated numbers in mixed sources, partial/unanswered/ungraded responses, optional key exclusion, immutable content, legacy labeling, backup round trips, exact original marks and conservative fallback, source-digest matching, exhibit embedding, long pagination, and explicit unsupported-glyph errors. Seven synthetic choice marks were verified across rotated, cropped, and mixed-size source pages. Generated PDFs were rendered with Poppler and their extracted text checked for response and Unicode fidelity.
 

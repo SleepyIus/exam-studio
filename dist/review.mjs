@@ -29,7 +29,7 @@ export function applyTextCorrections(exam,changes){
  for(const c of changes){const q=exam.questions.find(q=>q.id===c.questionId);if(c.field==='options')(c.groupId?q.groups.find(g=>g.id===c.groupId).choices[c.index]:q.options[c.index]).text=c.after;else q[c.field]=c.after;q.reviewed=false;q.keyConfirmed=false;q.matrixRowsIndependent=false;}
  if(changes.length)exam.attempt=null;
 }
-export function reviewSnapshot(exam){return structuredClone(Object.fromEntries(['extraction','questions','warnings','unassigned','coverage','coverageCounts','importSettings','contexts','attempt','parserVersion','pageCount','coverageReviewed'].map(k=>[k,exam[k]])));}
+export function reviewSnapshot(exam){return structuredClone(Object.fromEntries(['extraction','questions','instructions','warnings','unassigned','coverage','coverageCounts','importSettings','contexts','attempt','parserVersion','pageCount','coverageReviewed'].map(k=>[k,exam[k]])));}
 export function restoreReviewSnapshot(exam,snapshot){Object.assign(exam,structuredClone(snapshot));}
 export function cropValid(rect){return Array.isArray(rect)&&rect.length===4&&rect.every(Number.isFinite)&&rect[0]>=0&&rect[1]>=0&&rect[2]>=.01&&rect[3]>=.01&&rect[0]+rect[2]<=1.000001&&rect[1]+rect[3]<=1.000001;}
 export function exhibitsFor(q){return q.exhibits|| (q.exhibitPage?[{page:q.exhibitPage,title:'Source exhibit',rect:q.exhibitCrop||[0,0,1,1]}]:[]);}

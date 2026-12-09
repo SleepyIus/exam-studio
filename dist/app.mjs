@@ -229,6 +229,18 @@ async function renderSource(){
  }catch(e){if(e.name!=='RenderingCancelledException'&&$('#pdf-loading'))$('#pdf-loading').textContent='Could not display the PDF: '+e.message;}
 }
 function instructions(q){if(isFields(q))return 'Complete every field using the requested format and units.';if(q.type==='highlight')return q.selectCount?'Highlight exactly '+q.selectCount+' findings.':'Highlight all applicable findings.';if(q.type==='ordering')return 'Add every step in the order you choose. You can move steps up or down.';if(q.type==='cloze')return 'Choose one answer for each blank.';if(isGrouped(q))return 'Complete each response group below.';return q.type==='matrix'?(q.matrix.mode==='single'?'Select one answer in each row.':'Select all that apply in each row. Every row requires at least one selection.'):q.type==='single'?'Choose one answer.':q.type==='multiple'?'Select all that apply.':q.type==='selectN'?`Select exactly ${q.selectCount} answers.`:'Enter a numeric answer.';}
+function refreshAnswerProgress(){
+ const questions=sessionQuestions(),attempt=current.attempt,total=questions.length;
+ const done=questions.filter(q=>answered(q,attempt.answers[q.id])).length;
+ const count=$('.progress-number');if(count)count.innerHTML=`${done}<span> / ${total} answered</span>`;
+ const track=$('.progress-track > div');if(track)track.style.width=done/total*100+'%';
+ const compact=$('.assessment-jump > strong');if(compact)compact.textContent=`${done} of ${total} complete`;
+ for(const button of document.querySelectorAll('.question-number')){
+  const i=Number(button.dataset.index),q=questions[i],complete=answered(q,attempt.answers[q.id]);
+  button.classList.toggle('answered',complete);
+  button.setAttribute('aria-label',`Question ${i+1}, ${complete?'answered':'unanswered'}${attempt.flags.includes(q.id)?', flagged':''}`);
+ }
+}
 function examView(){
  const q=activeQ(),attempt=current.attempt,total=sessionQuestions().length,done=sessionQuestions().filter(x=>answered(x,attempt.answers[x.id])).length,answer=attempt.answers[q.id];
  const grid=()=>sessionQuestions().map((x,i)=>`<button data-action="jump" data-index="${i}" class="question-number ${i===position?'current':''} ${answered(x,attempt.answers[x.id])?'answered':''} ${attempt.flags.includes(x.id)?'flagged':''}" aria-label="Question ${i+1}${answered(x,attempt.answers[x.id])?', answered':', unanswered'}${attempt.flags.includes(x.id)?', flagged':''}" ${i===position?'aria-current="step"':''} ${canNavigateAttempt(attempt,i,total)?'':'disabled'}>${i+1}${attempt.flags.includes(x.id)?`<span class="question-flag" aria-hidden="true">${icon('flag')}</span>`:''}</button>`).join('');
@@ -270,6 +282,7 @@ async function importPDF(file){if(!file)return;if(file.size>20*1024*1024){toast(
  const bytes=new Uint8Array(await file.arrayBuffer());if(!new TextDecoder().decode(bytes.slice(0,1024)).includes('%PDF-'))throw Error('Please choose a PDF document.');
  const documentId=uid(),pages=await extractPDF(bytes,(n,total)=>$('#busy-message').textContent=`Reading page ${n} of ${total}…`),parsed=parseExam(pages,{documentId});
  current={id:uid(),title:file.name.replace(/\.pdf$/i,'').replace(/[_-]+/g,' '),createdAt:Date.now(),updatedAt:Date.now(),source:{name:file.name,bytes},documentId,extraction:extractionRecord(pages),parserVersion:parsed.parserVersion,coverage:parsed.coverage,coverageCounts:parsed.coverageCounts,pageCount:pages.length,coverageReviewed:false,importSettings:{},contexts:[],keySource:null,questions:parsed.questions,warnings:parsed.warnings,unassigned:parsed.unassigned,history:[]};
+ if(parsed.instructions)current.instructions=parsed.instructions;
  position=0;sourcePage=1;sourceKind='source';sourceBlock=null;await persist();hideBusy();showSetup();
  }catch(e){hideBusy();toast('Import could not finish: '+e.message);}}
 async function attachKey(){const file=await pickFile('.pdf,application/pdf');if(!file)return;if(file.size>20*1024*1024){toast('Choose a PDF smaller than 20 MB.');return;}
@@ -463,7 +476,7 @@ $('#app').addEventListener('input',e=>{
  if(view==='review'&&el.dataset.matrixText){const m=activeQ().matrix,list=el.dataset.matrixText==='row'?m.rows:m.columns;list.find(x=>x.id===el.dataset.id).text=el.value;setEdited();const grid=document.querySelector('.matrix-editor .matrix-scroll');if(grid)grid.outerHTML=matrixGrid(activeQ(),activeQ().matrix.key,true);showValidation();return;}
  if(view==='review'&&(el.dataset.groupField==='prompt'||el.dataset.groupChoice)){const g=activeQ().groups.find(g=>g.id===el.dataset.groupId);if(el.dataset.groupChoice)g.choices.find(c=>c.id===el.dataset.groupChoice).text=el.value;else g.prompt=el.value;setEdited();return;}
  if(view==='review'&&el.dataset.option!==undefined){activeQ().options[Number(el.dataset.option)].text=el.value;setEdited();return;}
- if(el.id==='numeric-response'){current.attempt.answers[activeQ().id]=el.value;scheduleSave();return;}
+ if(el.id==='numeric-response'){current.attempt.answers[activeQ().id]=el.value;refreshAnswerProgress();scheduleSave();return;}
 });
 $('#app').addEventListener('change',async e=>{const el=e.target;
  try{if(await bank.change(el))return;}catch(error){toast(error.message);render();return;}
@@ -487,7 +500,8 @@ $('#app').addEventListener('change',async e=>{const el=e.target;
  if(el.dataset.field==='type'){const q=activeQ();q.type=el.value;if(isFields(q)){q.fields??=blankFields();q.fieldKey={};}if(q.type==='matrix')q.matrix??=blankMatrix();if(isGrouped(q)){if(!q.groups||(q.type==='bowtie'&&q.groups.length!==3))q.groups=blankGroups(q.type);if(q.type==='cloze')q.groups=q.groups.map(({selectCount,...g})=>({...g,mode:'single'}));q.groupKey={};}q.answer=[];q.numericAnswer='';setEdited();render();return;}
  if(el.dataset.key){const q=activeQ(),v=el.dataset.key;q.answer=el.checked?(q.type==='single'?[v]:[...new Set([...q.answer,v])]):q.answer.filter(a=>a!==v);setEdited();if(q.type==='single')document.querySelectorAll('[data-key]').forEach(x=>x.checked=q.answer.includes(x.dataset.key));return;}
  if(el.name==='answer'){const q=activeQ(),a=current.attempt,old=a.answers[q.id]||[];if(q.type==='single')a.answers[q.id]=[el.value];else{if(el.checked&&q.type==='selectN'&&old.length>=q.selectCount){el.checked=false;toast(`Select exactly ${q.selectCount} answers. Deselect one to change your choice.`);return;}a.answers[q.id]=el.checked?[...old,el.value]:old.filter(x=>x!==el.value);}await persist();render();return;}
- if(el.id==='numeric-response'){render();}
+ // Numeric input already updates progress in place. Replacing the form on
+ // blur would remove Next/Submit between pointer-down and its click event.
 });
 document.addEventListener('dragover',e=>{if(view==='library'){e.preventDefault();$('#drop-zone')?.classList.add('dragging');}});
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)$('#drop-zone')?.classList.remove('dragging');});
@@ -517,6 +531,7 @@ async function editRules(){
  const oldCount=current.questions.length,newCount=parsed.questions.length;
  if(!await modal('Review the rebuilt draft',`<p><strong>${oldCount} current questions → ${newCount} proposed questions.</strong></p><p>${parsed.questions.filter(q=>q.type==='unsupported').length} need another interaction format; ${parsed.unassigned.length} source blocks remain unassigned.</p><ol>${parsed.questions.slice(0,8).map(q=>`<li>${esc(q.number)} · ${esc(TYPES[q.type])}: ${esc(q.prompt.slice(0,180))}</li>`).join('')}</ol><p>These are structural diagnostics, not an accuracy score. Applying replaces question edits and shared-information links. You can undo this operation.</p>`,'Apply rebuilt draft'))return;
  checkpoint();current.extraction=extracted;current.questions=parsed.questions;current.warnings=parsed.warnings;current.unassigned=parsed.unassigned;current.coverage=parsed.coverage;current.coverageCounts=parsed.coverageCounts;current.pageCount=parsed.pageCount;current.parserVersion=parsed.parserVersion;current.coverageReviewed=false;current.importSettings=rules;current.contexts=[];current.attempt=null;position=0;sourcePage=1;sourceBlock=null;coverageOffset=0;
+ if(parsed.instructions&&!current.instructions)current.instructions=parsed.instructions;
  if(name){const p={id:profileId||uid(),name,rules};const next=layoutProfiles.filter(x=>x.id!==p.id);next.push(p);layoutProfiles=validateProfiles(next);saveProfiles(layoutProfiles);}
  await persist();render();toast('Rebuilt draft saved. Review before practicing.');
 }
