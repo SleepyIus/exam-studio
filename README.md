@@ -13,7 +13,7 @@ A browser-based tool that turns practice PDFs into interactive exams. Import a d
 - Organize a question bank by course and exam block, archive materials, and build custom exams from several sources.
 - Use focused retakes, short sessions, optional answer shuffling, forward-only navigation, a reading bar, and answer-choice strikeout with a line extending across the answer row. Answered-and-flagged progress tiles split diagonally, with flag color in the upper-right half.
 - Use a compact exam header with the title, Settings, and Save & exit. The floating Settings panel contains Native/ATI appearance, reading bar, text size, spacing, and strikeout. Question numbers scroll within a compact navigation panel, keeping progress and submission controls separate.
-- Save progress locally and transfer complete backups by JSON file or copy/paste, including attached original PDFs. Optionally connect your Google Drive for manual or automatic backups while the app is open.
+- Save progress locally and transfer complete backups by JSON file or copy/paste, including attached original PDFs.
 - Use **Your exams**, **Question bank**, **Import exam**, and **Tools & backup** in one tab row in either theme. Saved exams open first; the tabs stay visible while scrolling. Find help under Tools & backup.
 - After submission, copy answers for AI review, download text, or export an answered PDF or annotated original PDF. Reports preserve shuffled answer mappings and supplied-key status.
 
@@ -32,8 +32,6 @@ Open [Exam Studio locally](http://127.0.0.1:4173/) and keep the server running. 
 PDF processing happens in your browser. Each device, browser profile, and site address has a separate library; there is no account synchronization. Clearing browser site data removes saved exams. Use **Export backup** to keep a copy or move your library to another device.
 
 In **Tools & backup → Export backup**, choose **Download JSON file** or **Copy backup text**. Both include the same attached original PDFs, keys, saved progress, and completed reports; the dialog lists the PDFs included. On the receiving device, open **Restore backup**, choose the file or paste the complete text, check it, then restore. Imports are separate copies and do not overwrite existing exams. **Import exam → Paste backup** opens the same paste option. Copy/paste supports backups up to 10 MB; use the file option for larger backups. New backups include a transfer check that detects changed or incomplete data. PDFs that were never attached cannot be included.
-
-**Google Drive backup:** open Tools & backup, connect your own Drive, then choose **Back up now** or enable automatic backup while the app is open. PDFs travel inside the backup. On another device, connect the same account and choose **Restore from Drive**. Reconnection is required after closing the app or when Google authorization expires; restoring adds copies and does not merge devices. Google registration is currently limited to configured test accounts while public rollout is finalized. See [connection setup](docs/GOOGLE-DRIVE.md) and [privacy details](https://sleepyius.github.io/exam-studio/privacy.html).
 
 On iPad or iPhone, use Safari's **Add to Home Screen** to create a shortcut with the Exam Studio logo. Export a backup before replacing an existing shortcut, and retain the old shortcut until you have confirmed your exams are available in the new one.
 

@@ -21,12 +21,6 @@ Exam Studio is a reusable browser app for importing practice exams and taking th
 - Snapshot new attempt content at start and freeze its completed report on submission. Retain reports with the last 20 history entries, including backup/restore and access after edits or restarts. Clearly label legacy reconstruction instead of claiming a historical snapshot exists.
 - Preserve original PDF design and order when annotating. Only draw exact, unique complete choice-line matches for basic choice interactions. Use an appended response report for advanced formats, wrapped or ambiguous choices, and missing coordinates. Resolve originals by a saved SHA-256 digest; download mixed sources individually. Never overwrite source files.
 
-## Google Drive backup checkpoint
-
-Implemented locally: optional Drive connection, manual/automatic complete snapshots, per-browser five-copy retention, checksum verification, restore through the existing checked flow, and visible status/errors. Use only the `drive.file` scope and keep tokens in memory. Default automatic backup off; require reconnect after reload/expiry and disable automatic backup when the account changes. Preserve local practice and existing file/copy transfers.
-
-Google Cloud registration and the public browser client ID are configured. Live owner-account consent, upload, download verification, and restoration passed with a synthetic library: three exams, four PDFs, saved responses, and completed reports were preserved exactly. All 485 automated tests pass. Google audience remains in Testing; public rollout and live receiving-device validation remain separate checks. See [setup](GOOGLE-DRIVE.md).
-
 ## Constraints
 
 Never invent clinical content. Grade only usable supplied keys, label unchecked keys unverified, and leave absent/conflicting keys ungraded. Exact-match scoring is not official ATI scoring.

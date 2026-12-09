@@ -1,5 +1,3 @@
-import {createDriveUI} from './drive-ui.mjs';
-import {LIBRARY_REVISION_KEY} from './drive-backup.mjs';
 import {captureAttemptContent,buildAttemptReport} from './attempt-report.mjs';
 import {showAnswerExports} from './export-ui.mjs';
 import {showBackupExport,showBackupRestore} from './backup-ui.mjs';
@@ -24,7 +22,7 @@ import {parseExam,parseAnswerKey,applyKey,linesFromPages} from './parser.mjs';
 import {extractPDF,openPDF} from './pdf.mjs';
 import {extractionRecord} from './pdf-geometry.mjs';
 import {diagnosticSummary} from './extraction-data.mjs';
-import {getExams,saveExam,saveExams,deleteExam,saveWorkspace,getProfiles,saveProfiles,getWorkspace} from './storage.mjs';
+import {getExams,saveExam,saveExams,deleteExam,saveWorkspace,getProfiles,saveProfiles} from './storage.mjs';
 
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const icons={book:'<path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-2H4zM13 7a3 3 0 0 1 3-3h5v15h-5a4 4 0 0 0-3 2"/>',plus:'<path d="M12 5v14M5 12h14"/>',file:'<path d="M14 3H5v18h14V8zM14 3v6h5M8 13h8M8 17h5"/>',upload:'<path d="M12 16V3m-4 4 4-4 4 4M4 15v6h16v-6"/>',check:'<path d="m5 12 4 4L19 6"/>',flag:'<path d="M5 21V3m0 1c5-4 8 4 14 0v10c-6 4-9-4-14 0"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/><path d="m8 12 3 3 5-6"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/>',dots:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',download:'<path d="M12 3v13m-4-4 4 4 4-4M4 17v4h16v-4"/>',alert:'<path d="m12 3 10 18H2zM12 9v5M12 17h.01"/>',close:'<path d="m6 6 12 12M6 18 18 6"/>',search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',chevron:'<path d="m9 5 7 7-7 7"/>',edit:'<path d="m15 4 5 5M4 20l4-1L21 6l-5-5L3 14z"/>'};
@@ -37,14 +35,6 @@ const sessionQuestions=()=>attemptQuestions(current);
 const activeQ=()=>current?(view==='exam'?sessionQuestions():current.questions)[position]:null;
 const bank=createBankUI({fallbackWorkspace:defaultWorkspace,report:message=>{storageError=message;},exams:()=>exams,persist,modal,render,show:()=>selectLibraryTab('bank'),open:e=>{current=e;position=0;showSetup();}});
 const study=createStudyTools({question:activeQ,attempt:()=>current?.attempt,persist,toast});
-const drive=createDriveUI({restore:restoreData,toast,getSnapshot:async()=>{
- await flush();
- if(saving||storageError)throw Error('Finish saving local changes before making a Drive backup.');
- const revision=localStorage.getItem(LIBRARY_REVISION_KEY);
- const saved=await getExams(),profiles=getProfiles(),workspace=getWorkspace();
- if(revision!==localStorage.getItem(LIBRARY_REVISION_KEY))throw Error('Your library changed while preparing the backup. Try again after saving finishes.');
- return {exams:saved,profiles,workspace,revision};
-}});
 let readingQuestion=null;
 document.addEventListener('exam-theme-change',e=>{if(!e.detail.persisted)toast('Theme changed for this session. Browser storage is unavailable, so the preference could not be saved.');});
 function revealCurrentQuestion(grid){
@@ -87,7 +77,7 @@ function render(){
    grid.scrollTop=navigationScroll[i]||0;
    if(key!==readingQuestion)revealCurrentQuestion(grid);
   });
-  study.mount(view==='exam',key!==readingQuestion);readingQuestion=key;drive.mount();
+  study.mount(view==='exam',key!==readingQuestion);readingQuestion=key;
 }
 const libraryTabs=[['exams','Your exams'],['bank','Question bank'],['import','Import exam'],['tools','Tools & backup']];
 let libraryTab='exams';
@@ -128,7 +118,6 @@ function libraryView(){
    <div class="page-heading"><div><h1>Tools & backup</h1><p>Move your progress between devices or prepare your next exam.</p></div></div>
    <div class="library-tools-grid">
     <section class="library-tool-card"><span class="library-tool-icon">${icon('download')}</span><h2>Keep your progress</h2><p>Back up your exams, answers, and original PDFs. Restore the file on another device to continue.</p><div class="library-tool-actions">${button('Export backup','export-all','primary',exams.length?'':'disabled')}${button('Restore backup','restore','secondary')}</div><p class="helper">Saved in this browser. Devices do not sync automatically.</p></section>
-    ${drive.card()}
     <section class="library-tool-card"><span class="library-tool-icon">${icon('file')}</span><h2>Make your next import simpler</h2><p>Use the optional creation prompt to ask your AI for an exam file alongside the PDF, with questions, keys, and tables in place.</p><div class="library-tool-actions">${button('Get creation prompt','creation-guide','primary')}${button('Try an exam file','structured-demo','secondary')}</div></section>
    </div>
    <div class="library-help">${button('About Exam Studio','help','quiet')}<span>Help, supported formats, and storage.</span></div>

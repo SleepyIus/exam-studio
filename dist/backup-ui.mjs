@@ -32,7 +32,7 @@ export async function showBackupExport(exams,profiles,workspace){
  }catch(error){status('Backup could not be prepared: '+error.message);}
  finally{loading=false;}
 }
-export function showBackupRestore({restore,paste=false,load}){
+export function showBackupRestore({restore,paste=false}){
  let working=false,checked=null;
  const el=dialog('Restore backup',`<div data-backup-input><p>Choose a backup file or paste copied backup text. Your existing exams will stay intact.</p><div class="export-actions"><button type="button" class="btn secondary" data-backup-choose>Choose backup file</button><input type="file" accept=".json,application/json" data-backup-file hidden></div><label for="backup-paste">Or paste backup text</label><textarea id="backup-paste" data-backup-paste rows="6" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste the complete text from Copy backup text"></textarea><p class="helper">For backups larger than 10 MB, choose the downloaded file.</p><div class="export-actions"><button type="button" class="btn primary" data-backup-check disabled>Check backup</button></div></div><button type="button" class="btn quiet small" data-backup-change hidden>Choose another backup</button><section data-backup-summary hidden></section><p role="status" aria-live="polite" data-backup-status></p><button type="button" class="btn primary" data-backup-restore hidden>Restore backup</button>`);
  const find=s=>el.querySelector(s),area=find('[data-backup-paste]'),file=find('[data-backup-file]'),status=message=>find('[data-backup-status]').textContent=message;
@@ -57,6 +57,5 @@ export function showBackupRestore({restore,paste=false,load}){
   if(!checked||working)return;disable(true);status('Restoring exams and attached PDFs…');
   try{await restore(checked);el.close();}catch(error){status('Backup could not be restored: '+error.message);disable(false);}
  };
- if(load)check(load);
- else if(paste)area.focus();
+ if(paste)area.focus();
 }
