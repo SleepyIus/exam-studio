@@ -45,7 +45,7 @@ The answered PDF uses a clean layout and includes available exhibits. The annota
 
 Support for a question control does not guarantee recognition of every PDF layout. Scans and ambiguous layouts can need manual correction. Optional import tools preserve the source PDF for comparison. Saved edits are not automatically rebuilt.
 
-The importer separates blank answer sheets from questions and recognizes numbered exam-key headings. Printed numeric response units stay with the question. Clearly bounded inline vector plots can be attached as cropped source figures; other graphics may still require manual attachment.
+The importer separates blank answer sheets from questions and recognizes numbered exam-key headings. Cover blueprints stay separate from exam questions. Competency labels beside explicit keys are treated as metadata. Printed numeric response units stay with the question. Clearly bounded inline vector plots, bar graphs, and ruled reference tables can be attached as cropped source excerpts; other graphics may still require manual attachment.
 
 PDF export includes locally bundled fonts for Latin, Greek, and common mathematical symbols. If a character cannot be represented, export stops with an explanation; text export preserves the original character. Missing exhibit images are explicitly labeled. An annotated original requires the matching source PDF to remain available. Export validation includes synthetic tests, local browser checks, and automated testing across the complete local exam collection. These checks verify recorded responses and document preservation, not the clinical accuracy of supplied answers.
 

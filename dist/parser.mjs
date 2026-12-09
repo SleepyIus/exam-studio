@@ -7,14 +7,14 @@ import {isGrouped} from './response-groups.mjs';
 import {recognizeMatrix,matchMatrixKey,matchIndexedMatrixKey} from './matrix-import.mjs';
 import {blankQuestion} from './core.mjs';
 import {unionBoxes} from './pdf-geometry.mjs';
-import {inlineVectorExhibit} from './inline-exhibit.mjs';
+import {inlineVectorExhibit,inlineTableExhibit} from './inline-exhibit.mjs';
 
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const numberId=s=>String(Number(s));
 const keyHeading=/^(?:(?:(?:(?:exam|test|quiz)\s+\d+\s+|quick\s+)?answer\s*key|scoring\s+and\s+answer\s*key)(?:\s+(?:and|&|with)\s+.+|\s*:\s*.+|,\s*.+|\s*[|·–-]\s*\d+\s*[-–]\s*\d+)?|answers(?: begin here)?(?:\s*(?:and|&|with)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*|\s+for\s+every\s+response|\s*[|:·]\s*.+)?|solutions)\s*:?$/i;
 const sheetHeading=/^answer\s*(?:sheet|record)\b/i;
 const questionsHeading=/^(?:practice\s+)?questions(?:\s+\d+\s*[-–]\s*\d+.*)?\s*:?$/i;
-const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and (?:clinical notes|scope)|blueprint (?:and coverage|skills and review tracker)|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
+const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and (?:clinical notes|scope|authoring notes)|competency review map|blueprint (?:and coverage|skills and review tracker)|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
 const sectionHeading=/^(?:section|part|exam|test)\s+([A-Z]|\d+)(?:\s*[:|–-]\s*.*)?$/i;
 const choiceStart=/^(?:\[\s*[xX✓]?\s*\]|[☐□☑✓○◯])?\s*\(?([A-Ha-h])\s*[).:]\s+(.+)$/;
 const answerLine=/^(?:correct\s*(?:answers?|response)|answers?|key)\s*:\s*(.*)$/i;
@@ -127,7 +127,8 @@ function bareChoice(line,following,expected='A'){
 }
 function hasChoiceBank(lines){return lines.some((l,i)=>choiceStart.test(l.text)||bareChoice(l,lines.slice(i+1)));}
 function keyValue(text){
- const raw=clean(text).replace(/[.;]$/,'');
+ // A printed competency identifier is metadata, not another answer.
+ const raw=clean(text).replace(/\s*\|\s*Competency\s+\d+(?:\.\d+)*$/i,'').replace(/[.;]$/,'');
  if(/^[A-H]{2,8}$/.test(raw))return {answer:[...raw]};
  if(/^[A-H](?:\s*(?:,|&|and|\/|\s)\s*[A-H])*$/i.test(raw))return {answer:raw.toUpperCase().match(/[A-H]/g)};
  if(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))return {numericAnswer:raw};
@@ -179,11 +180,11 @@ export function parseAnswerKey(input,options={}){
  for(let keyIndex=0;keyIndex<keyRows.length;keyIndex++){
   const line=keyRows[keyIndex];
   const text=line.text.trim();if(!text)continue;
+  if(keyHeading.test(text)){ended=false;inRationale=/rationales|explanations/i.test(text);previous=null;continue;}
   if(endHeading.test(text)){ended=true;previous=null;continue;}if(ended){unmatched.push(line);continue;}
   if(furniture.test(text)||/^page \d+/i.test(text))continue;
   const sh=text.match(sectionHeading);if(sh){section=clean(text).toLowerCase();previous=null;continue;}
   groupLines.push({...line,sectionId:section||line.sectionId||''});
-  if(keyHeading.test(text)){inRationale=/^(?:answer )?rationales|^explanations/i.test(text);previous=null;continue;}
   const matrixRow=text.match(/^(?:Question|Q)\s*(\d{1,3})\s+matrix\s+key\s*:\s*(.+?)\s*=>\s*(.+)$/i);
   if(matrixRow){
    const n=numberId(matrixRow[1]),id=section?section+'::'+n:n,old=entries.get(id),row={row:matrixRow[2].trim(),columns:matrixRow[3].split(';').map(x=>x.trim())};
@@ -295,7 +296,7 @@ export function parseExam(pages,settings={}){
   if(settings.keyStartPage&&line.page>=settings.keyStartPage){state='key';keySeen=true;}
   if((settings.questionStartPage&&line.page<settings.questionStartPage)||(settings.questionEndPage&&line.page>settings.questionEndPage&&state!=='key')){mark(line,'excluded','Outside the confirmed question page range',null);continue;}
   if((settings.ignoreLines||[]).includes(text)){mark(line,'excluded','Excluded by a saved layout rule',null);continue;}
-  if(exhibitAxes.has(line.id)){mark(line,'question','Axis label preserved in source figure');continue;}
+  if(exhibitAxes.has(line.id)){mark(line,'question','Text preserved in source figure or table');continue;}
   if(keyHeading.test(text)){state='key';keySeen=true;keyLines.push(line);mark(line,'key','Answer section heading',null);continue;}
   if(state==='key'){keyLines.push({...line,sectionId});mark(line,'key','Supplied answer material; associations require review',null);continue;}
   if((/^STOP$/i.test(text)||/^Done\?\s*Turn the page/i.test(text))&&questions.length){state='separator';q=null;mark(line,'section','End-of-test separator',null);continue;}
@@ -304,6 +305,15 @@ export function parseExam(pages,settings={}){
   if(state==='appendix'){mark(line,'unassigned','After the question section',null);continue;}
   if(sheetHeading.test(text)){state='sheet';q=null;mark(line,'answer-sheet','Blank response sheet',null);continue;}
   if(questionsHeading.test(text)){state='questions';activeCase='';q=null;mark(line,'section','Question section heading',null);continue;}
+  if(!questions.length&&/^(?:(?:practice|exam|test)\s+)?blueprint$/i.test(text)){state='blueprint';mark(line,'section','Introductory exam blueprint',null);continue;}
+  if(state==='blueprint'){
+   // Only a question section or a stem with its own response bank ends a blueprint.
+   const candidate=heading(text),following=[];
+   for(const block of lines.slice(index+1,index+18)){if(block.page!==line.page||heading(block.text)&&block.x<=line.x+4)break;following.push(block);}
+   const labels=following.map(block=>block.text.match(choiceStart)?.[1]?.toUpperCase());
+   if(candidate?.body&&labels.includes('A')&&labels.includes('B'))state='questions';
+   else {mark(line,'section','Introductory exam blueprint',null);continue;}
+  }
   if(badge.test(text)&&next&&/^\d{1,3}$/.test(next.text)&&line.page===next.page&&Math.abs(line.y-next.y)<6){pendingBadge=text;mark(line,'section','Format label above question number',null);continue;}
   // A printed numeric response unit is part of the question, even when its
   // blank is drawn as underscores. It establishes the requested unit for keys.
@@ -386,7 +396,7 @@ export function parseExam(pages,settings={}){
     if(block.page!==line.page||block.column!==line.column||keyHeading.test(block.text)||answerLine.test(block.text)||rationaleLine.test(block.text)||caseHeading.test(block.text)||heading(block.text)&&block.x<=line.x+4)break;
     ownBlocks.push(block);
    }
-   const figure=inlineVectorExhibit(pages[line.page-1],ownBlocks);
+   const figure=inlineVectorExhibit(pages[line.page-1],ownBlocks)||inlineTableExhibit(pages[line.page-1],ownBlocks);
    if(figure){q.exhibits=[figure.ref];for(const id of figure.axisIds)exhibitAxes.add(id);}
    if(pendingContext.length){
     const text=pendingContext.map(line=>line.text).join('\n'),range=printedCaseRange(pendingContext,h.number),caseId=timedCase(pendingContext[0].text)||stagedCase(pendingContext[0].text);
@@ -412,7 +422,7 @@ export function parseExam(pages,settings={}){
    questions.push(q);part='prompt';mark(line,'question','Question heading');continue;
   }
   if(state==='sheet'){mark(line,'answer-sheet','Blank response sheet',null);continue;}
-  if(q&&next&&heading(next.text)&&!/^\d+\s+(?:questions|items)\b/i.test(next.text)&&!/^([A-H])(?:\s|[.):])/.test(text)&&text.length<100&&!/[.!?]$/.test(text)&&line.h>next.h*1.1){q=null;activeCase='';mark(line,'section','Larger topic heading before a question',null);continue;}
+  if(q&&/[a-z]/i.test(text)&&next&&(heading(next.text)?.body||isStrong(heading(next.text)))&&!/^\d+\s+(?:questions|items)\b/i.test(next.text)&&!/^([A-H])(?:\s|[.):])/.test(text)&&text.length<100&&!/[.!?]$/.test(text)&&line.h>next.h*1.1){q=null;activeCase='';mark(line,'section','Larger topic heading before a question',null);continue;}
   // A topic heading immediately above a printed question range is section furniture.
   if(next&&next.page===line.page&&!choiceStart.test(text)&&questionsHeading.test(next.text)){q=null;mark(line,'section','Title above a question range',null);continue;}
   if(state==='context'&&!q){mark(line,'context','Possible shared case information; verify scope',null);pendingContext.push(coverage.at(-1));continue;}
@@ -484,5 +494,5 @@ export function parseExam(pages,settings={}){
  if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
- return {questions,...(instructions?{instructions}:{}),warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:12,settings:{...settings},pageCount:pages.length};
+ return {questions,...(instructions?{instructions}:{}),warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:13,settings:{...settings},pageCount:pages.length};
 }
