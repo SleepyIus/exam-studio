@@ -12,6 +12,13 @@ import {inlineVectorExhibit,inlineTableExhibit} from './inline-exhibit.mjs';
 const clean=s=>String(s).replace(/\u00a0/g,' ').replace(/[ \t]+/g,' ').trim();
 const numberId=s=>String(Number(s));
 const keyHeading=/^(?:(?:(?:(?:exam|test|quiz)\s+\d+\s+|quick\s+)?answer\s*key|scoring\s+and\s+answer\s*key)(?:\s+(?:and|&|with)\s+.+|\s*:\s*.+|,\s*.+|\s*[|·–-]\s*\d+\s*[-–]\s*\d+)?|answers(?: begin here)?(?:\s*(?:and|&|with)\s*rationales)?|correct\s*answers|(?:answer\s+)?rationales(?:\s+and\s+.*|\s+for\s+every\s+response|\s*[|:·]\s*.+)?|solutions)\s*:?$/i;
+const keySectionPrefix=/^(?:part|section)\s+(?:\d+|[A-Z]|[IVX]+)\s*[·•:|.–—-]\s*/i;
+const isKeyHeading=text=>keyHeading.test(text.replace(keySectionPrefix,''));
+const chapterLabel=/^ch(?:apter|\.)?\s+\d+\s*[·•:|–—-]\s*\S/i;
+const questionLabel=/^(?:Question\s+|Q\s*)(\d{1,3})\s*:?$/i;
+const chapterBeforeQuestion=(text,next)=>chapterLabel.test(text)&&questionLabel.test(next?.text||'');
+const gridTitle=/^(?:quick(?:[- ]glance)?\s+)?answer\s+grid\s*:?$/i;
+const gridRow=/^(?:\d{1,3}[.)]?\s+[A-H](?:[A-H]|\s*,\s*[A-H])*\s*\*?\s*)+$/;
 const sheetHeading=/^answer\s*(?:sheet|record)\b/i;
 const questionsHeading=/^(?:practice\s+)?questions(?:\s+\d+\s*[-–]\s*\d+.*)?\s*:?$/i;
 const endHeading=/^(?:references(?: and .*)?|source (?:registry|locator|references|map)|sources and (?:clinical notes|scope|authoring notes)|competency review map|blueprint (?:and coverage|skills and review tracker)|review by content area|topic review checklist|coverage(?: and .*)?|unscored (?:review|items).*|appendix.*)\s*:?$/i;
@@ -100,7 +107,7 @@ export function linesFromPages(pages,settings={}) {
    if(s.extractionIssue){ignored.push(s);return false;}
    if(caseFooters.has(s.id)){ignored.push({...s,reason:'Case-stage footer identified by page position, type size and page number'});return false;}
    const barePageNumber=/^\d{1,3}$/.test(s.text)&&s.y>s.height*.94&&(repeated.get('#')?.size||0)>1&&(s.x>s.width*.8||segments.filter(x=>Math.abs(x.y-s.y)<3).length===1);
-   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!keyHeading.test(s.text)&&!(s.y<s.height*.1&&caseHeading.test(s.text))&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(repetitionKey(s.text))?.size||0)>1;
+   const repeatedEdge=s.edge&&!heading(s.text)&&!choiceStart.test(s.text)&&!isKeyHeading(s.text)&&!(s.y<s.height*.1&&caseHeading.test(s.text))&&!/^[A-H](?:[, ]+[A-H])*$/.test(s.text)&&(repeated.get(repetitionKey(s.text))?.size||0)>1;
    if(barePageNumber||(/^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s+(?:questions|items))$/i.test(s.text)&&s.edge)||repeatedEdge){ignored.push({...s,reason:'Repeated page header or footer'});return false;}return true;
   });
   if(settings.columns!=='single'&&pages[index].layout?.ordered){const regions=pages[index].layout.regions;columnPages.push(index+1);return segments.map(s=>({...s,column:regions.find(r=>r.id===s.regionId)?.order??0})).sort((a,b)=>a.column-b.column||a.y-b.y||a.x-b.x);}
@@ -153,6 +160,44 @@ function numericKeyForQuestion(question,raw){
  return null;
 }
 
+// Only skip introductory directions if a labeled grid with actual answers
+// follows. All lines remain available in the source coverage view.
+function gridPrefaceEnd(rows,start){
+ if(!/^for each (?:question|item)\s*:/i.test(rows[start+1]?.text||''))return start;
+ for(let i=start+2;i<=start+5&&i<rows.length;i++){
+  const text=rows[i].text;
+  if(gridTitle.test(text)&&gridRow.test(rows[i+1]?.text||''))return i;
+  if(heading(text)||answerLine.test(text)||isKeyHeading(text)||sectionHeading.test(text)||endHeading.test(text))break;
+ }
+ return start;
+}
+
+// In a worked answer section the stem is repeated, followed by an explicit
+// answer and option-by-option explanations. Keep the entire block together so
+// numbers in the stem, decorative glyphs and explanation steps cannot become IDs.
+const workedAnswerLabel=/^(?:[^a-z\s]\s+)?correct answer\s*:\s*/i;
+function workedAnswer(rows,start){
+ const number=rows[start].text.match(questionLabel)?.[1];
+ if(!number)return null;
+ let end=start+1,marker=-1,answerIndex=-1,ambiguous=false;
+ for(;end<rows.length;end++){
+  const text=rows[end].text;
+  if(/^(?:question\s+|review\s+|q\s*)\d+\b/i.test(text)||chapterBeforeQuestion(text,rows[end+1])||
+     sectionHeading.test(text)||isKeyHeading(text)||endHeading.test(text)||gridTitle.test(text)||gridRow.test(text))break;
+  if(/^rationales? for each (?:option|choice)\s*:?$/i.test(text))marker=end;
+  if(workedAnswerLabel.test(text)){
+   if(answerIndex!==-1)ambiguous=true;
+   answerIndex=end;
+  }
+ }
+ if(marker<0)return null;
+ const join=(from,to)=>clean(rows.slice(from,to).map(row=>row.text).join(' '));
+ const answer=!ambiguous&&answerIndex>start&&answerIndex<marker&&join(answerIndex,marker).replace(workedAnswerLabel,'').match(/^([A-H])[.)]\s+(.+)$/i);
+ return {number,end,source:rows[answerIndex]||rows[start],prompt:join(start+1,answerIndex<0?marker:answerIndex),
+  label:answer?answer[1].toUpperCase():'',choice:answer?answer[2]:'',
+  rationale:rows.slice(marker+1,end).map(row=>row.text).join('\n')};
+}
+
 // Geometric table cells can be split across segments; restore each row before matching IDs.
 export function parseAnswerKey(input,options={}){
  const entries=new Map(),issues=[],unmatched=[],groupLines=[];let previous=null,section=options.sectionId||'',inRationale=false,ended=false;
@@ -180,10 +225,24 @@ export function parseAnswerKey(input,options={}){
  for(let keyIndex=0;keyIndex<keyRows.length;keyIndex++){
   const line=keyRows[keyIndex];
   const text=line.text.trim();if(!text)continue;
-  if(keyHeading.test(text)){ended=false;inRationale=/rationales|explanations/i.test(text);previous=null;continue;}
+  if(isKeyHeading(text)){
+   ended=false;inRationale=/rationales|explanations/i.test(text);previous=null;
+   keyIndex=gridPrefaceEnd(keyRows,keyIndex);continue;
+  }
   if(endHeading.test(text)){ended=true;previous=null;continue;}if(ended){unmatched.push(line);continue;}
   if(furniture.test(text)||/^page \d+/i.test(text))continue;
   const sh=text.match(sectionHeading);if(sh){section=clean(text).toLowerCase();previous=null;continue;}
+  if(chapterBeforeQuestion(text,keyRows[keyIndex+1])){previous=null;continue;}
+  if(gridTitle.test(text)&&gridRow.test(keyRows[keyIndex+1]?.text||'')){previous=null;continue;}
+  const review=workedAnswer(keyRows,keyIndex);
+  if(review){
+   const {number,end,source,label,prompt,choice,rationale}=review;
+   put(number,label?{answer:[label]}:{unreadable:source.text},source,'rationale');
+   if(previous.review)previous.conflict=true;
+   previous.review={prompt,choice};
+   previous.rationale=rationale;
+   previous=null;inRationale=false;keyIndex=end-1;continue;
+  }
   groupLines.push({...line,sectionId:section||line.sectionId||''});
   const matrixRow=text.match(/^(?:Question|Q)\s*(\d{1,3})\s+matrix\s+key\s*:\s*(.+?)\s*=>\s*(.+)$/i);
   if(matrixRow){
@@ -193,7 +252,7 @@ export function parseAnswerKey(input,options={}){
    else {old.conflict=true;issues.push('Conflicting key formats for matrix question '+n+'.');}
    previous=entries.get(id);continue;
   }
-  if(/^(?:\d{1,3}[.)]?\s+[A-H](?:[A-H]|\s*,\s*[A-H])*\s*\*?\s*)+$/.test(text)){
+  if(gridRow.test(text)){
    for(const pair of text.matchAll(/(\d{1,3})[.)]?\s+([A-H](?:[A-H]|\s*,\s*[A-H])*)\s*\*?/g))put(pair[1],keyValue(pair[2]),line);
    previous=null;inRationale=false;continue;
   }
@@ -258,6 +317,9 @@ export function applyKey(questions,key){
   if(matches.length!==1){warnings.push(`Key entry ${number} does not match exactly one question${entry.sectionId?' in '+entry.sectionId:''}.`);continue;}
   const q=matches[0];if(q.type==='ordering'){q.keyStatus='supplied-unreadable';if(entry.rationale)q.rationale=entry.rationale;continue;}if(isGrouped(q)){q.groupKey={};q.keyStatus='supplied-unreadable';continue;}q.keyStatus='supplied-unreadable';
   if(entry.conflict){q.answer=[];q.numericAnswer='';q.issues.push('Conflicting answer-key entries. Confirm manually.');continue;}
+  if(entry.review&&(q.type!=='single'||entry.review.prompt!==clean(q.prompt)||entry.review.choice!==q.options.find(o=>o.label===entry.answer?.[0])?.text)){
+   q.answer=[];q.numericAnswer='';q.issues.push('The repeated question or answer text in the key does not match the original. Confirm manually.');continue;
+  }
   if(entry.rationale)q.rationale=entry.rationale;
   if(q.type==='fields'){q.keySourcePage=entry.sourcePage;q.fieldKey=readFieldKey(q.fields,entry.unreadable)||{};if(Object.keys(q.fieldKey).length)q.keyStatus='candidate';else q.issues.push('The supplied values could not be matched to every response field.');continue;}
   if(q.type==='matrix'){const candidate=matchMatrixKey(q.matrix,entry.matrixRows)||matchIndexedMatrixKey(q.matrix,entry.unreadable,{allowOrdinalColumns:q.matrixImportRule==='labeled-response-bank'});q.matrix.key=candidate||{};q.keySourcePage=entry.sourcePage;if(candidate)q.keyStatus='candidate';else q.issues.push('Matrix key rows or columns could not be matched completely. Set up the key from the source.');continue;}
@@ -297,8 +359,9 @@ export function parseExam(pages,settings={}){
   if((settings.questionStartPage&&line.page<settings.questionStartPage)||(settings.questionEndPage&&line.page>settings.questionEndPage&&state!=='key')){mark(line,'excluded','Outside the confirmed question page range',null);continue;}
   if((settings.ignoreLines||[]).includes(text)){mark(line,'excluded','Excluded by a saved layout rule',null);continue;}
   if(exhibitAxes.has(line.id)){mark(line,'question','Text preserved in source figure or table');continue;}
-  if(keyHeading.test(text)){state='key';keySeen=true;keyLines.push(line);mark(line,'key','Answer section heading',null);continue;}
+  if(isKeyHeading(text)){state='key';keySeen=true;keyLines.push(line);mark(line,'key','Answer section heading',null);continue;}
   if(state==='key'){keyLines.push({...line,sectionId});mark(line,'key','Supplied answer material; associations require review',null);continue;}
+  if(chapterBeforeQuestion(text,next)){mark(line,'section','Chapter label above a question',null);continue;}
   if((/^STOP$/i.test(text)||/^Done\?\s*Turn the page/i.test(text))&&questions.length){state='separator';q=null;mark(line,'section','End-of-test separator',null);continue;}
   if(state==='separator'){mark(line,'section','Instructions between questions and answers',null);continue;}
   if(endHeading.test(text)&&questions.length){state='appendix';mark(line,'unassigned','Reference or appendix section',null);continue;}
@@ -393,7 +456,7 @@ export function parseExam(pages,settings={}){
    const ownBlocks=[line];
    for(let j=index+1;j<lines.length;j++){
     const block=lines[j];
-    if(block.page!==line.page||block.column!==line.column||keyHeading.test(block.text)||answerLine.test(block.text)||rationaleLine.test(block.text)||caseHeading.test(block.text)||heading(block.text)&&block.x<=line.x+4)break;
+    if(block.page!==line.page||block.column!==line.column||isKeyHeading(block.text)||answerLine.test(block.text)||rationaleLine.test(block.text)||caseHeading.test(block.text)||heading(block.text)&&block.x<=line.x+4)break;
     ownBlocks.push(block);
    }
    const figure=inlineVectorExhibit(pages[line.page-1],ownBlocks)||inlineTableExhibit(pages[line.page-1],ownBlocks);
@@ -494,5 +557,5 @@ export function parseExam(pages,settings={}){
  if(!pages.some(p=>p.items.some(i=>i.text.trim())))warnings.push('This PDF has no readable text layer. Scanned pages require manual question entry.');
  const unassigned=coverage.filter(l=>l.role==='unassigned').map(l=>({id:l.id,text:l.text,page:l.page,reason:l.reason}));
  const counts=Object.fromEntries([...new Set(coverage.map(x=>x.role))].map(role=>[role,coverage.filter(x=>x.role===role).length]));
- return {questions,...(instructions?{instructions}:{}),warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:13,settings:{...settings},pageCount:pages.length};
+ return {questions,...(instructions?{instructions}:{}),warnings:[...new Set(warnings)],unassigned,columnPages,coverage,coverageCounts:counts,parserVersion:14,settings:{...settings},pageCount:pages.length};
 }
