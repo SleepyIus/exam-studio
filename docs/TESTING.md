@@ -16,7 +16,7 @@ Export checks cover all 11 supported interaction types, shuffled labels and matr
 
 ## Browser checks
 
-For changes that affect practice or saved data, exercise the affected controls in both Native and ATI-inspired themes. Check import → setup → answer → save → reload → resume → submit. Confirm answers remain hidden before submission and grading labels distinguish unverified and ungraded questions.
+For changes that affect practice or saved data, exercise the affected controls in both Native and ATI-inspired themes. Check import → setup → answer → save → reload → resume → submit. Confirm answers remain hidden before submission by default. With Immediate feedback on, check that only a completed, explicitly checked response reveals feedback. Verify shuffled labels, unverified and ungraded states, and that checked responses stay locked after switching feedback off or restoring progress.
 
 For source or bank changes, verify case dependencies, source-PDF associations, independent custom copies, archive/restore behavior, and backup restoration. Use synthetic material in automated tests.
 

@@ -95,3 +95,39 @@
 .shuffle-exceptions summary { cursor:pointer; font-size:.875rem; font-weight:600; }
 .shuffle-exceptions ul { max-height:25vh; overflow:auto; padding-left:22px; line-height:1.6; font-size:.875rem; }
 .source-label-map { overflow-wrap:anywhere; }
+
+/* Keep checking optional and adjacent to the question's existing controls. */
+.question-tools,.answer-actions { flex-wrap:wrap; }
+.answer-actions { display:flex; align-items:center; gap:8px 16px; }
+.answer-actions [data-action="check-answer"] { min-height:44px; border-color:currentColor; }
+.locked-response { min-width:0; padding:0; margin:0; border:0; }
+.locked-response :is(.answer-option,input,select,button) { cursor:default; }
+.locked-response :is(input,select,button):disabled { opacity:1; color:inherit; -webkit-text-fill-color:currentColor; }
+.locked-response .sequence-actions,.locked-response .strike-button { display:none; }
+.locked-response .answer-option.key-choice { border-color:#668e55; background:#eff7f0; }
+.locked-response .answer-option.wrong-choice { border-color:#c87569; background:#fff4f0; }
+.locked-response :is(.key-choice,.wrong-choice) .choice-check { display:inline-flex; opacity:1; color:#206243; }
+.locked-response .wrong-choice .choice-check { color:#953327; }
+[data-theme="native"] .locked-response .wrong-choice .answer-letter { background:#953327; border-color:#953327; }
+.locked-response .key-choice:not(.chosen) .choice-check::before { content:"Missed"; font-size:.8125rem; margin-inline-end:4px; }
+.locked-response .key-choice:not(.chosen) .choice-check { align-items:center; flex-shrink:0; }
+.locked-note { color:var(--muted); font-size:.875rem; }
+.answer-feedback {
+ --result-color:#206243;
+ margin-top:16px; padding:16px 20px; border-inline-start:4px solid var(--result-color);
+ background:#eff7f0; border-radius:6px; overflow-wrap:anywhere; scroll-margin-block:20px;
+}
+.answer-feedback.incorrect { --result-color:#953327; background:#fff4f0; }
+.answer-feedback h3 { color:var(--result-color); font-size:1.12em; margin:0; }
+.answer-feedback h4 { margin:10px 0 2px; font-size:.95em; }
+.answer-feedback p { margin:0; white-space:pre-wrap; }
+.answer-feedback .rationale p:not(.helper) { font:inherit; }
+.answer-feedback .rationale { background:none; margin:12px 0 0; padding:0; border:0; }
+.answer-feedback .source-label-map { margin-bottom:8px; }
+.feedback-ungraded { margin:12px 0 0; }
+[data-theme="ati"] .answer-feedback { border-radius:2px; }
+@media(max-width:480px) {
+ .question-tools { gap:6px; }
+ .answer-actions { gap:6px; }
+ .answer-feedback { padding:12px; }
+}

@@ -62,6 +62,10 @@ export function practiceSummary(exam) {
     supplied:available.filter(hasSuppliedKey).length,confirmed:available.filter(hasKey).length};
 }
 export function answered(q,v) {return isFields(q)?completeFields(q.fields,v):q.type==='highlight'?completeHighlight(q,v):q.type==='ordering'?completeOrder(q.options,v):isGrouped(q)?completeGroupedResponse(q.groups,v):q.type==='matrix'?completeMatrix(q.matrix,v):q.type==='numeric'?isFiniteNumber(v):Array.isArray(v)&&v.length>0;}
+// A partial select-N response counts toward progress but cannot be locked yet.
+export function completeResponse(q,value) {
+  return answered(q,value) && (q.type!=='selectN'||value.length===q.selectCount);
+}
 export function scoreQuestion(q,v) {
   if(!hasKey(q)) return 'ungraded';
   if(!answered(q,v)) return 'unanswered';
@@ -72,8 +76,27 @@ export function scoreQuestion(q,v) {
   if(q.type==='numeric') return Math.abs(Number(v)-Number(q.numericAnswer))<=q.tolerance+Number.EPSILON*Math.max(1,Math.abs(Number(q.numericAnswer)))*4?'correct':'incorrect';
   return v.length===q.answer.length && new Set(v).size===v.length && q.answer.every(a=>v.includes(a))?'correct':'incorrect';
 }
+function scoreAttemptQuestion(q,attempt,value) {
+  return scoreQuestion({...q,keyConfirmed:keyForAttempt(q,attempt)},value);
+}
+export function answerLocked(q,attempt) {
+  return attempt.checkedQuestionIds?.includes(q.id)===true;
+}
+export function feedbackState(q,attempt) {
+  const locked=answerLocked(q,attempt);
+  if(!attempt.immediateFeedback||attempt.finishedAt)return locked?'locked':'hidden';
+  if(!keyForAttempt(q,attempt))return 'ungraded';
+  const value=attempt.answers[q.id];
+  if(!completeResponse(q,value))return 'incomplete';
+  return locked?scoreAttemptQuestion(q,attempt,value):'ready';
+}
+export function checkAnswer(q,attempt) {
+  if(feedbackState(q,attempt)!=='ready')return false;
+  (attempt.checkedQuestionIds??=[]).push(q.id);
+  return true;
+}
 export function scoreExam(exam,answers) {
-  const questions=attemptQuestions(exam),items=questions.map(q=>({id:q.id,status:scoreQuestion({...q,keyConfirmed:keyForAttempt(q,exam.attempt)},answers[q.id])}));
+  const questions=attemptQuestions(exam),items=questions.map(q=>({id:q.id,status:scoreAttemptQuestion(q,exam.attempt,answers[q.id])}));
   const graded=items.filter(x=>x.status!=='ungraded').length;
   const correct=items.filter(x=>x.status==='correct').length;
   const unverified=questions.filter(q=>!hasKey(q)&&keyForAttempt(q,exam.attempt)).length;
@@ -134,6 +157,7 @@ export function validateBackup(data) {
       }
       if(a.strikeouts!==undefined&&(!a.strikeouts||typeof a.strikeouts!=='object'||Array.isArray(a.strikeouts)||Object.entries(a.strikeouts).some(([id,labels])=>{const q=e.questions.find(q=>q.id===id);return !q||!['single','multiple','selectN'].includes(q.type)||!Array.isArray(labels)||new Set(labels).size!==labels.length||labels.some(l=>!q.options.some(o=>o.label===l));})))throw Error('Invalid saved strikeouts.');
       if(a.allowPrevious!==undefined&&typeof a.allowPrevious!=='boolean')throw Error('Invalid saved previous-question setting in backup.');
+      if(a.immediateFeedback!==undefined&&typeof a.immediateFeedback!=='boolean')throw Error('Invalid immediate feedback setting in backup.');
       if(a.gradingMode!==undefined&&!['confirmed','supplied'].includes(a.gradingMode))throw Error('Invalid saved grading mode in backup.');
       if(!a.answers||typeof a.answers!=='object'||Array.isArray(a.answers)||!Array.isArray(a.flags)||a.flags.some(id=>!ids.has(id))||!Number.isInteger(a.position)||a.position<0||a.position>=e.questions.length||!Number.isFinite(a.startedAt)||(a.finishedAt!==undefined&&!Number.isFinite(a.finishedAt))) throw Error('Invalid saved attempt in backup.');
       validateAttemptOrder(e,a);
@@ -143,6 +167,11 @@ export function validateBackup(data) {
         const q=e.questions.find(q=>q.id===id);
         if(!q||!selectedIds.has(id)||(isFields(q)?!validFieldResponse(q.fields,value):q.type==='highlight'?!validHighlight(q,value):q.type==='ordering'?!validOrder(q.options,value):isGrouped(q)?!validGroupedResponse(q.groups,value):q.type==='matrix'?!validMatrixResponse(q.matrix,value):q.type==='numeric'?typeof value!=='string':!Array.isArray(value)||value.some(label=>!q.options.some(o=>o.label===label)))) throw Error('Invalid saved answer in backup.');
       }
+      const checked=a.checkedQuestionIds;
+      if(checked!==undefined&&(!Array.isArray(checked)||checked.length>selectedIds.size||new Set(checked).size!==checked.length||checked.some(id=>{
+        const q=e.questions.find(q=>q.id===id);
+        return !selectedIds.has(id)||!keyForAttempt(q,a)||!completeResponse(q,a.answers[id]);
+      })))throw Error('Invalid checked responses in backup.');
     }
     if(e.history!==undefined&&(!Array.isArray(e.history)||e.history.length>20||e.history.some(h=>!Number.isFinite(h.finishedAt)||!Number.isInteger(h.correct)||!Number.isInteger(h.graded)||h.correct<0||h.graded<h.correct||!(h.percent===null||Number.isFinite(h.percent)&&h.percent>=0&&h.percent<=100)))) throw Error('Invalid score history in backup.');
     if(e.history?.some(h=>h.unverified!==undefined&&(!Number.isInteger(h.unverified)||h.unverified<0||h.unverified>h.graded)))throw Error('Invalid unverified score history in backup.');

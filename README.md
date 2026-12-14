@@ -1,6 +1,6 @@
 # Exam Studio
 
-A browser-based tool that turns practice PDFs into interactive exams. Import a document, choose your settings, and practice with answers hidden until submission.
+A browser-based tool that turns practice PDFs into interactive exams. Review answers after submission or check them one question at a time.
 
 **[Open Exam Studio](https://sleepyius.github.io/exam-studio/)**
 
@@ -36,6 +36,8 @@ In **Tools & backup → Export backup**, choose **Download JSON file** or **Copy
 On iPad or iPhone, use Safari's **Add to Home Screen** to create a shortcut with the Exam Studio logo. Export a backup before replacing an existing shortcut, and retain the old shortcut until you have confirmed your exams are available in the new one.
 
 Scores use supplied answer keys. Unchecked keys are labeled **Unverified**; missing or conflicting keys remain ungraded. The app does not generate answers or rationales.
+
+Answers stay hidden until submission by default. Turn on **Immediate feedback** in setup or in **Settings** during practice. Complete a response and select **Check answer** to lock it for this attempt and see the result, the keyed answer, and any supplied explanation. You can move on without checking. Turning feedback off hides the results and keeps checked responses locked.
 
 **Export answers** is available on the results screen; **Saved reports** opens retained completed attempts from the library. Choose whether to include scores, supplied answers, and rationales. New reports preserve the content used for the attempt and remain in the last 20 attempts through edits, restarts, and backups. Older attempts without a content snapshot are explicitly labeled reconstructed; old score-only history cannot recover missing responses.
 

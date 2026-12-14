@@ -1,4 +1,4 @@
-import {TYPES, answered, hasKey, keyForAttempt, scoreExam} from './core.mjs';
+import {TYPES, completeResponse, hasKey, keyForAttempt, scoreExam} from './core.mjs';
 import {attemptQuestions, displayChoices, displayMatrixRows, hasChoiceOrder, sourceLabelMap} from './shuffle.mjs';
 import {sourceForQuestion} from './question-bank.mjs';
 import {contextsFor, exhibitsFor} from './review.mjs';
@@ -73,7 +73,7 @@ export async function buildAttemptReport(exam) {
     if(q.context) blocks.push({label:'Supporting information',text:q.context});
     blocks.push(...choicesText(q,attempt));
     const placement=planOriginalMarks(original,q,value);
-    items.push({id:q.id,index:index+1,type:TYPES[q.type],prompt:q.prompt,blocks,response:responseText(q,value,attempt),complete:!!answered(q,value)&&(q.type!=='selectN'||value.length===q.selectCount),flagged:attempt.flags.includes(q.id),status:score.items[index].status,
+    items.push({id:q.id,index:index+1,type:TYPES[q.type],prompt:q.prompt,blocks,response:responseText(q,value,attempt),complete:completeResponse(q,value),flagged:attempt.flags.includes(q.id),status:score.items[index].status,
       keyStatus:usable?(hasKey(q)?'Checked key':'Unverified supplied key'):'Ungraded - no usable key under this attempt\'s scoring setting',
       key:usable?responseText(q,key,attempt)+(q.type==='numeric'&&q.tolerance?' (tolerance ± '+q.tolerance+')':''):null,
       rationale:q.rationale || '',mapping:hasChoiceOrder(q,attempt)?sourceLabelMap(q,attempt):'',
@@ -81,7 +81,8 @@ export async function buildAttemptReport(exam) {
       exhibits:structuredClone(exhibitsFor(q)),...placement});
   }
   return {version:1,id:crypto.randomUUID(),title:content.title,startedAt:attempt.startedAt,finishedAt:attempt.finishedAt,
-    provenance:frozen?'Saved from the content and order used for this attempt.':'Legacy attempt: reconstructed from currently saved content; an original content snapshot was not available.',
+    provenance:(frozen?'Saved from the content and order used for this attempt.':'Legacy attempt: reconstructed from currently saved content; an original content snapshot was not available.')+
+      (attempt.checkedQuestionIds?.length?' Responses checked and locked before submission: '+attempt.checkedQuestionIds.length+'.':''),
     score:{correct:score.correct,graded:score.graded,ungraded:score.ungraded,unverified:score.unverified,percent:score.percent},sources,items};
 }
 export function reportSections(report,{includeKey=true,sourceId=''}={}) {
